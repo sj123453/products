@@ -1,0 +1,16 @@
+/* Pentad design tokens. Green = Build (Move, Fuel, Rest, Mind). Orange = Plan. Later files override earlier ones. */
+:root{
+ --bg:#06080c;--bg2:#0a0e14;--card:#0f141c;--card2:#151c27;--line:#1d2633;--line2:#2b384a;
+ --ink:#eef3f9;--mut:#9aa7ba;--dim:#7b8aa0;
+ --build:#35f28a;--plan:#ff8a2b;--now:#ff4d6d;--danger:#ff5d6c;
+ --move:#35f28a;--fuel:#b8f23a;--rest:#2fe3c0;--mind:#52d3f7;
+ --font:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+ --serif:'Cinzel','Trajan Pro',Georgia,serif;
+ --r1:12px;--r2:18px;--r3:26px;
+ --nav-w:232px;--rail-w:312px;
+ --ease:cubic-bezier(.2,.8,.2,1);
+ --meander:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 10.5H10.5V1.5H3V8H7.5V4.5H5.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+.pg{--c:var(--acc)}
+.p-move{--c:var(--move)}.p-fuel{--c:var(--fuel)}.p-rest{--c:var(--rest)}.p-mind{--c:var(--mind)}.p-plan{--c:var(--plan)}
+.app[data-sec=build]{--acc:var(--build)}.app[data-sec=plan]{--acc:var(--plan)}.app{--acc:var(--build)}
