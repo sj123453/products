@@ -17,6 +17,8 @@ A single subscription for fitness and wellbeing, marketed from two TikTok/YouTub
 - Pillar colours stay inside the green family for Build (neon green, lime, mint, aqua) with orange for Plan; each pillar also has its own icon and label so colour is never the only signal.
 - Greek touches: meander strip on hero cards and the rail, five pillar columns that fill as you complete things, laurel level badge, ranks (Initiate to Titan), Cinzel for small eyebrow labels.
 - Gamification: 15 daily quests (3 per pillar), XP and levels, streak with earned freezes (forgiving by design), pillar-full and day-complete bonuses, trophies derived from real state. No purchasable randomness.
+- Navigation (owner request): the five pillars are a vertical slider on the left with a thumb that slides between stops; pages slide in the direction of travel. Phone: bottom bar with a sliding indicator, plus swipe.
+- UI sweep: neon is reserved for the slider, pillar columns, rings and primary buttons. Cards are flat, one header pattern on every page, Cinzel only for the wordmark.
 - Phone: bottom tab bar (Home, Move, Fuel, Rest, Mind, Plan), Coach and profile in the header, "Up next" bar opening a day sheet in place of the rail.
 - Container queries (not viewport widths) decide when two-column pages collapse, so the pages stay readable beside the rail.
 - Sample data is clearly a preview; the coach is a rules-based stand-in labelled "Demo coach".

@@ -1,6 +1,6 @@
 /* Settings */
 PAGES.settings=()=>{const L=level();
- return `<header class="ph"><div><div class="eb" style="color:var(--build)">Profile</div><h1>Settings</h1></div></header>
+ return `${head('user','Settings','Your profile and targets.')}
  <div class="grid g2"><div class="stack">
   <section class="card"><h2>You</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">${lauBadge(L.lvl)}<div><b>${L.rank}</b><div class="mut num" style="font-size:13px">${S.xp.toLocaleString()} XP · ${S.streak}-day streak · ${S.freezes} freezes</div></div></div>
    <form data-f="set"><div class="fld"><label for="s-n">Name</label><input class="inp" id="s-n" name="name" value="${esc(S.set.name)}" required></div>

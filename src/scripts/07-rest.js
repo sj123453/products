@@ -5,7 +5,7 @@ const syncWind=()=>{S.events.filter(e=>e.k==='wind').forEach(e=>{e.start=mins(S.
 
 PAGES.rest=()=>{const ls=lastSleep(),tg=sleepTarget(),sb=sleepBars(),avg=S.hist.sleep.reduce((a,b)=>a+b,0)/7,debt=S.hist.sleep.reduce((a,h)=>a+Math.max(0,tg-h),0),wd=mins(S.set.bed)-30;
  return `${pageHead('rest','Rest','Sleep on a schedule, wind down on purpose.',railBtn())}
- <section class="card neon"><i class="mean top"></i><div class="sleeph"><div class="ring">${ringSvg(Math.min(1,ls/tg),150,14)}<div class="rt"><b class="num">${hrs(ls)}</b><small>last night</small></div></div>
+ <section class="card tint"><div class="sleeph"><div class="ring">${ringSvg(Math.min(1,ls/tg),150,14)}<div class="rt"><b class="num">${hrs(ls)}</b><small>last night</small></div></div>
   <div style="flex:1;min-width:230px"><div class="stats"><div class="stat"><b class="num">${Math.round(ls/tg*100)}%</b><small>of your goal</small></div><div class="stat"><b class="num">${hrs(avg)}</b><small>7-night average</small></div><div class="stat"><b class="num">${hrs(debt)}</b><small>short this week</small></div></div></div></div></section>
  <div class="grid g21 mt"><div class="stack">
   <section class="card"><h2>Last seven nights<small>Goal ${hrs(tg)}</small></h2><div class="bars" style="margin-top:22px"><i class="tg" style="--p:${Math.min(1,tg/10)}"><span>Goal</span></i>${sb.map(b=>`<div class="b ${b.hi?'hi':''}"><div class="pl"><i style="height:${Math.min(100,b.h/10*100)}%"></i></div><span class="lb num">${b.l}</span></div>`).join('')}</div></section>

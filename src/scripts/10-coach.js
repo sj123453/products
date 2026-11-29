@@ -27,7 +27,7 @@ const SUGG=['Plan my evening','How did I sleep?','What should I eat?','I feel st
 
 PAGES.coach=()=>{const c=ctxNow();CA=[];
  if(!S.chat.length)S.chat=[{r:'ai',t:`${insight().t}. ${insight().d}`,actions:[]}];
- return `<header class="ph"><div><div class="eb" style="color:var(--build)">Coach</div><h1>Ask anything</h1><p>I can see all five pillars, so my answers use your real day.</p></div><div class="phr">${railBtn()}</div></header>
+ return `${head('coach','Coach','Sees all five pillars, so answers use your real day.',railBtn())}
  <div class="ctx"><span class="chip p-move">${ico('move',14)}${esc(c.move.workout)} ${c.move.sets[0]}/${c.move.sets[1]}</span><span class="chip p-fuel">${ico('fuel',14)}${c.fuel.kcal} kcal · ${c.fuel.protein} g P</span><span class="chip p-rest">${ico('rest',14)}${hrs(c.rest.lastNightH)}</span><span class="chip p-mind">${ico('mind',14)}${c.mind.mood?moodNames[c.mind.mood]:'No check-in'}</span><span class="chip p-plan">${ico('plan',14)}${c.plan.next?esc(c.plan.next.title)+' '+c.plan.next.at:'Clear day'}</span></div>
  <div class="coach"><div class="chat" id="chat" aria-live="polite">${S.chat.map(msgHTML).join('')}</div>
   <div class="sug">${SUGG.map(s=>`<button class="chip n" data-a="csug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>

@@ -4,6 +4,8 @@ One app for the five pillars of a good life: **Move, Fuel, Rest, Mind, Plan**, w
 Green is Build (Move, Fuel, Rest, Mind). Orange is Plan. A slim calendar rail shows today on every laptop page
 (always on in Plan, optional elsewhere); on a phone it becomes an "Up next" bar that opens the day.
 
+Switching pillars: a vertical slider on the left (drag the thumb, click a stop, or use the arrow keys); on a phone the bottom bar has a sliding indicator and you can swipe sideways.
+
 This is the front-end build: UI, UX and gamification on sample data saved in the browser. No backend, accounts, payments or live AI yet.
 
 ## Run it

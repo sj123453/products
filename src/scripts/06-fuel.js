@@ -5,7 +5,7 @@ const macroRow=(n,v,g,c)=>`<div class="r"><span>${n}</span>${bar(v/g,c)}<em clas
 
 PAGES.fuel=()=>{const t=fuelTot(),left=S.set.kcal-t.k,pl=Math.max(0,S.set.p-t.p);
  return `${pageHead('fuel','Fuel','Food and water, kept simple.',railBtn())}
- <section class="card neon"><i class="mean top"></i><div class="fuelh"><div class="ring">${ringSvg(t.k/S.set.kcal,160,14)}<div class="rt"><b class="num">${Math.max(0,left).toLocaleString()}</b><small>kcal left</small></div></div>
+ <section class="card tint"><div class="fuelh"><div class="ring">${ringSvg(t.k/S.set.kcal,160,14)}<div class="rt"><b class="num">${Math.max(0,left).toLocaleString()}</b><small>kcal left</small></div></div>
   <div class="mac">${macroRow('Protein',t.p,S.set.p,'var(--move)')}${macroRow('Carbs',t.c,S.set.c,'var(--fuel)')}${macroRow('Fat',t.f,S.set.f,'var(--rest)')}<p class="mut num" style="font-size:13px">${t.k.toLocaleString()} of ${S.set.kcal.toLocaleString()} kcal eaten</p></div></div></section>
  <div class="grid g21 mt"><div class="stack">
   <section class="card"><h2>Today’s meals<button class="btn sm pri" data-a="mealnew">${ico('plus',16)}Add food</button></h2>
