@@ -1,6 +1,7 @@
 /* shared page pieces + Home */
 const railBtn=()=>`<button class="ib deskonly ${S.railOn?'on':''}" data-a="rail" aria-pressed="${S.railOn}" aria-label="${S.railOn?'Hide':'Show'} calendar side panel" title="${S.railOn?'Hide':'Show'} calendar panel">${ico('cal',20)}</button>`;
-const head=(ic,title,sub,right='')=>`<header class="ph"><div class="pht"><div class="pic">${ico(ic,24)}</div><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div></div><div class="phr">${right}</div></header>`;
+const statusPills=()=>`<div class="stp deskonly"><span class="chip p-plan" title="Day streak">${ico('flame',14)}<span class="num">${S.streak}</span></span><span class="chip p-move num" title="Total XP">${S.xp.toLocaleString()} XP</span></div>`;
+const head=(ic,title,sub,right='')=>`<header class="ph"><div class="pht"><div class="pic">${ico(ic,26)}</div><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div></div><div class="phr">${statusPills()}${right}</div></header>`;
 const pageHead=(p,title,sub,right='',ic)=>head(ic||PL[p].ic,title,sub,right);
 const colsHTML=()=>`<div class="cols">${PK.map(p=>{const g=prog(p);return `<a class="col p-${p}${g.pct===1?' full':''}" href="#/${p}" aria-label="${PL[p].n}: ${g.d} of ${g.n} done"><i class="cap"></i><div class="shaft"><i style="height:${g.pct*100}%"></i></div><i class="base"></i><b>${PL[p].n}</b><small class="num">${g.d}/${g.n}</small></a>`}).join('')}</div>`;
 const qrow=a=>{const done=a.f(),at=a.man?`data-a="man" data-id="${a.id}"`:`data-a="go" data-r="${a.r||a.p}"`;
@@ -16,7 +17,7 @@ const trophies=()=>[['Reach 1,000 XP','bolt',S.xp>=1000],['Seven-day streak','fl
 
 PAGES.home=()=>{const L=level(),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',td=dow(),ins=insight();
  const qs=[...ACTS].sort((a,b)=>a.f()-b.f()).slice(0,8);
- return `<section class="card tint hero p-plan" style="--c:var(--build)"><i class="mean top"></i><div class="hl"><div class="hd">${DAYL[td]} ${new Date().getDate()} ${MONL[new Date().getMonth()]}</div><h1>${g}, ${esc(S.set.name)}</h1><p>${dayScore()===0?'Fresh day. Pick a pillar to start.':`${dayScore()} of ${ACTS.length} quests done today.`}</p></div>
+ return `<section class="hero p-plan" style="--c:var(--build)"><div class="hl"><div class="hd">${DAYL[td]} ${new Date().getDate()} ${MONL[new Date().getMonth()]}</div><h1>${g}, ${esc(S.set.name)}</h1><p>${dayScore()===0?'Fresh day. Pick a pillar to start.':`${dayScore()} of ${ACTS.length} quests done today.`}</p></div>
   <div class="hr"><div class="stk" title="${S.freezes} streak freezes left">${ico('flame',20)}<span class="num">${S.streak}</span><small>day streak · ${S.freezes} freezes</small></div>
   <div style="display:flex;gap:12px;align-items:center">${lauBadge(L.lvl)}<div class="xpb"><b>${L.rank}</b><small class="num">${L.into} / ${L.need} XP to level ${L.lvl+1}</small>${bar(L.pct,'var(--build)')}</div></div></div></section>
  <div class="grid g21 mt">

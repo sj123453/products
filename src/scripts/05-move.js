@@ -1,13 +1,13 @@
 /* Move: today's workout, steps, activity feed (Strava-style) */
 const REST={end:0};
 const setTxt=s=>(s[0]==null?'':s[0]+(typeof s[0]==='number'?' kg ':' '))+(s[0]==null?'':'× ')+s[1]+(s[2]||'');
-const routeSvg=i=>{const p=ROUTES[i%3].map(x=>x.join(',')).join(' '),a=ROUTES[i%3][0],b=ROUTES[i%3].slice(-1)[0];return `<svg class="rte" viewBox="0 0 100 60" fill="none" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="${p}" style="filter:drop-shadow(0 0 4px var(--c))"/><circle cx="${a[0]}" cy="${a[1]}" r="3" fill="var(--c)" stroke="none"/><circle cx="${b[0]}" cy="${b[1]}" r="3" fill="#fff" stroke="none"/></svg>`};
+const routeSvg=i=>{const p=ROUTES[i%3].map(x=>x.join(',')).join(' '),a=ROUTES[i%3][0],b=ROUTES[i%3].slice(-1)[0];return `<svg class="rte" viewBox="0 0 100 60" fill="none" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="${p}"/><circle cx="${a[0]}" cy="${a[1]}" r="3" fill="var(--c)" stroke="none"/><circle cx="${b[0]}" cy="${b[1]}" r="3" fill="#fff" stroke="none"/></svg>`};
 const weekMove=()=>{const td=dow();return DAYS.map((d,i)=>({d:d[0],v:i<td?S.hist.move[6-(td-i)]:i===td?moveMins():0,t:i===td}))};
 
 PAGES.move=()=>{const w=S.workout,done=setsDone(),tot=setsTotal(),wm=weekMove(),mx=Math.max(60,...wm.map(x=>x.v)),run=REST.end>Date.now();
  return `${pageHead('move','Move','Train, walk and run. Everything feeds your streak.',railBtn())}
  <div class="grid g21"><div class="stack">
-  <section class="card tint"><h2>${esc(w.name)}<small>~${w.est} min · ${w.ex.length} exercises</small></h2>
+  <section class="card focus"><h2>${esc(w.name)}<small>~${w.est} min · ${w.ex.length} exercises</small></h2>
    <div class="gp" style="margin-bottom:6px">${bar(done/tot)}<small class="num" style="width:auto">${done}/${tot} sets</small></div>
    <div style="display:flex;gap:10px;align-items:center;margin:12px 0 8px;flex-wrap:wrap"><span class="rtc ${run?'live':''}" id="rt">${ico('clock',17)}<span id="rtt">${run?'Rest '+Math.ceil((REST.end-Date.now())/1000)+'s':'Rest timer · starts after each set'}</span></span>${done===tot?'<span class="chip">Workout complete</span>':''}</div>
    ${w.ex.map((e,ei)=>`<div class="ex"><h3>${esc(e.n)}${S.d.prs[ei]?'<span class="chip p-plan">New PR</span>':''}${e.pr?`<span class="dim" style="font-size:12px;font-weight:600;margin-left:auto">Best ${e.pr} kg</span>`:''}</h3><div class="sets">${e.sets.map((s,si)=>`<button class="set ${S.d.sets[ei+'-'+si]?'on':''}" data-a="set" data-k="${ei}-${si}" aria-pressed="${!!S.d.sets[ei+'-'+si]}"><small>Set ${si+1}</small>${setTxt(s)}</button>`).join('')}</div></div>`).join('')}

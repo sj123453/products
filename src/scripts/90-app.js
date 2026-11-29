@@ -6,6 +6,9 @@ const ORD=['home',...PK];
 const base=r=>r==='calendar'?'plan':r;
 const STEP=56;
 let lastRoute='';
+const skinOf=()=>S.skin==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):(S.skin||'light');
+const applySkin=()=>{document.documentElement.dataset.skin=skinOf();const m=document.querySelector('meta[name=theme-color]');m&&(m.content=skinOf()==='dark'?'#07090d':'#f6f7fb')};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.skin==='auto')applySkin()});
 
 /* built once so the slider thumb can animate between stops */
 function chromeInit(){
@@ -20,7 +23,7 @@ function chromeInit(){
  slideEvents()}
 
 function chromeUpdate(r){const b=base(r),i=PK.indexOf(b),L=level(),a=$('#app');
- a.dataset.sec=PLANR.includes(r)?'plan':PL[r]?'build':'';a.classList.toggle('norail',!showRail(r));
+ a.dataset.sec=PLANR.includes(r)?'plan':PL[r]?'build':'';a.style.setProperty('--pc',`var(--${PK.includes(b)?b:'build'})`);$('.colmain').style.setProperty('--pc',`var(--${PK.includes(b)?b:'build'})`);a.classList.toggle('norail',!showRail(r));
  $$('[data-n]').forEach(e=>{const on=e.dataset.n===b||(e.dataset.n==='settings'&&r==='settings');e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
  const s=$('#slid');s.classList.toggle('off',i<0);if(i>=0){s.style.setProperty('--i',i);s.style.setProperty('--c',`var(--${PK[i]})`);$('.sl-fill',s).style.height=i*STEP+'px'}
  $$('.sl-stop small',s).forEach((e,k)=>{const g=prog(PK[k]);e.textContent=g.d+'/'+g.n});
@@ -60,4 +63,4 @@ addEventListener('hashchange',()=>{paint()});
 setInterval(()=>{if(REST.end){const s=Math.ceil((REST.end-Date.now())/1000),el=$('#rtt'),box=$('#rt');if(s<=0){REST.end=0;el&&(el.textContent='Rest over. Next set');box&&box.classList.remove('live')}else if(el){el.textContent='Rest '+s+'s';box&&box.classList.add('live')}}},1000);
 setInterval(()=>{renderRail();renderUpn()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderRail();renderUpn()}});
-chromeInit();paint();
+applySkin();chromeInit();paint();

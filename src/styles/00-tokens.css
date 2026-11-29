@@ -1,20 +1,43 @@
-/* Pentad design tokens. Green = Build (Move, Fuel, Rest, Mind). Orange = Plan. Later files override earlier ones.
-   Neon is kept for: the pillar slider, the five columns, rings and bars, primary buttons. Everything else is flat. */
+/* Pentad design tokens. Look: clean and light like Gizmo (white cards, slate ink, chunky headings, one thin coloured outline
+   on the card that matters). Green = Build (Move, Fuel, Rest, Mind). Orange = Plan. Dark skin is the same system, switched in Settings.
+   --c is a pillar's fill colour, --cx is the same colour made readable as text or icons on the current surface. */
 :root{
- --bg:#07090d;--bg2:#0b0f15;--card:#0e131a;--card2:#141b25;--hair:rgba(255,255,255,.07);--line:#1b2330;--line2:#283243;
- --ink:#eef3f9;--mut:#9aa7ba;--dim:#7b8aa0;
- --build:#35f28a;--plan:#ff8a2b;--now:#ff4d6d;--danger:#ff5d6c;
- --move:#35f28a;--fuel:#b8f23a;--rest:#2fe3c0;--mind:#52d3f7;
- --font:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
- --serif:'Cinzel','Trajan Pro',Georgia,serif;
- --r1:12px;--r2:16px;--r3:20px;
+ --bg:#f6f7fb;--bg2:#f0f3f8;--card:#fff;--card2:#fff;
+ --hair:rgba(15,23,43,.08);--line:#e6eaf1;--line2:#d3dae5;
+ --ink:#0f172b;--mut:#45556c;--dim:#66758b;
+ --t1:rgba(15,23,43,.035);--t2:rgba(15,23,43,.06);--t3:rgba(15,23,43,.1);
+ --btn:#1d293d;--btn-h:#0f172b;--btn-ink:#fff;--on:#07140d;--toast:#1d293d;
+ --bar:rgba(255,255,255,.88);--scrim:rgba(15,23,43,.45);
+ --glow:0%;--grain:0;
+ --build:#22c55e;--move:#22c55e;--fuel:#84cc16;--rest:#14b8a6;--mind:#0ea5e9;--plan:#f97316;
+ --build-x:#15803d;--move-x:#15803d;--fuel-x:#4d7c0f;--rest-x:#0f766e;--mind-x:#0369a1;--plan-x:#c2410c;
+ --now:#ef4444;--danger:#dc2626;
+ --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+ --display:'Rubik','Inter',system-ui,sans-serif;
+ --r1:12px;--r2:18px;--r3:24px;
  --nav-w:240px;--rail-w:312px;
  --z-sticky:30;--z-tabs:40;--z-sheet:90;--z-modal:100;--z-toast:120;--z-fx:130;
  --ease:cubic-bezier(.2,.8,.2,1);
- --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 18px 40px -28px rgba(0,0,0,.9);
- --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+ --shadow:0 1px 2px rgba(15,23,43,.05),0 10px 28px -14px rgba(15,23,43,.14);
+ --grain-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
  --meander:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 10.5H10.5V1.5H3V8H7.5V4.5H5.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");
 }
-.pg{--c:var(--acc)}
-.p-move{--c:var(--move)}.p-fuel{--c:var(--fuel)}.p-rest{--c:var(--rest)}.p-mind{--c:var(--mind)}.p-plan{--c:var(--plan)}
-.app[data-sec=build]{--acc:var(--build)}.app[data-sec=plan]{--acc:var(--plan)}.app{--acc:var(--build)}
+/* dark skin: set by Settings (Dark, or Auto when the device is dark) */
+:root[data-skin=dark]{
+ color-scheme:dark;
+ --bg:#07090d;--bg2:#0b0f15;--card:#0e131a;--card2:#141b25;
+ --hair:rgba(255,255,255,.07);--line:#1b2330;--line2:#283243;
+ --ink:#eef3f9;--mut:#9aa7ba;--dim:#7b8aa0;
+ --t1:rgba(255,255,255,.035);--t2:rgba(255,255,255,.06);--t3:rgba(255,255,255,.1);
+ --btn:#eef3f9;--btn-h:#fff;--btn-ink:#0f172b;--toast:#141b25;
+ --bar:rgba(7,9,13,.88);--scrim:rgba(2,4,8,.72);
+ --glow:45%;--grain:.05;
+ --build:#35f28a;--move:#35f28a;--fuel:#b8f23a;--rest:#2fe3c0;--mind:#52d3f7;--plan:#ff8a2b;
+ --build-x:#35f28a;--move-x:#35f28a;--fuel-x:#b8f23a;--rest-x:#2fe3c0;--mind-x:#52d3f7;--plan-x:#ff8a2b;
+ --now:#ff4d6d;
+ --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 18px 40px -28px rgba(0,0,0,.9);
+}
+.pg{--c:var(--acc);--cx:var(--acc-x)}
+.p-move{--c:var(--move);--cx:var(--move-x)}.p-fuel{--c:var(--fuel);--cx:var(--fuel-x)}.p-rest{--c:var(--rest);--cx:var(--rest-x)}.p-mind{--c:var(--mind);--cx:var(--mind-x)}.p-plan{--c:var(--plan);--cx:var(--plan-x)}
+.app{--acc:var(--build);--acc-x:var(--build-x)}
+.app[data-sec=plan]{--acc:var(--plan);--acc-x:var(--plan-x)}

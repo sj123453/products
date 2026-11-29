@@ -7,6 +7,6 @@ Plain-language requests ("make the Move page greener", "add a sleep tip card"). 
 3. Check laptop (1280) and phone (390) widths for every change and say so in the reply.
 4. CSS order is load-bearing: restyle in the latest file that touches the thing, not in `00-tokens.css`.
 5. New scripts need a number that places them before `90-app.js`. Keep the terse single-line style.
-6. Colour rules: green = Build pillars, orange = Plan, one colour per pillar via `p-*` classes. Greek touches stay small (meander strip, columns, laurel, rank names).
+6. Colour rules: green = Build pillars, orange = Plan, one colour per pillar via `p-*` classes (`--c` for fills, `--cx` for coloured text and icons). Light is the default skin, dark is `[data-skin=dark]`; never hard-code colours, use tokens. Keep it clean: white cards, one `.focus` outline per page. Greek touches stay small (meander strip, columns, laurel, rank names).
 7. Honest copy: sample data is labelled as a preview; the coach is labelled as a demo until the AI is connected.
 8. Commit with a short message saying what changed for the user. Do not open a PR unless asked.

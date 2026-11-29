@@ -7,12 +7,12 @@ const promptToday=()=>PROMPTS[Math.floor(Date.now()/864e5)%PROMPTS.length];
 PAGES.mind=()=>{const m=S.d.mood,wm=[...S.hist.mood.slice(0,6),m],td=dow();
  return `${pageHead('mind','Mind','Check in, breathe, write one line.',railBtn())}
  <div class="grid g2"><div class="stack">
-  <section class="card tint"><h2>How are you feeling?<small>${m?moodNames[m]:'Tap one'}</small></h2><div class="moods">${[1,2,3,4,5].map(k=>`<button class="mood ${m===k?'on':''}" data-a="mood" data-k="${k}" aria-pressed="${m===k}">${face(k)}${moodNames[k]}</button>`).join('')}</div>
-   <div class="wk7" style="margin-top:18px">${wm.map((v,i)=>`<div class="d ${i===6?'today':''}" style="color:${v?'var(--mind)':'var(--dim)'}">${v?face(v).replace('width="34" height="34"','width="26" height="26"'):'<span style="height:26px;display:grid;place-items:center">·</span>'}${DAYS[(td-(6-i)+7)%7].slice(0,2)}</div>`).join('')}</div></section>
+  <section class="card focus"><h2>How are you feeling?<small>${m?moodNames[m]:'Tap one'}</small></h2><div class="moods">${[1,2,3,4,5].map(k=>`<button class="mood ${m===k?'on':''}" data-a="mood" data-k="${k}" aria-pressed="${m===k}">${face(k)}${moodNames[k]}</button>`).join('')}</div>
+   <div class="wk7" style="margin-top:18px">${wm.map((v,i)=>`<div class="d ${i===6?'today':''}" style="color:${v?'var(--mind-x)':'var(--dim)'}">${v?face(v).replace('width="34" height="34"','width="26" height="26"'):'<span style="height:26px;display:grid;place-items:center">·</span>'}${DAYS[(td-(6-i)+7)%7].slice(0,2)}</div>`).join('')}</div></section>
   <section class="card"><h2>Journal<small>${S.d.journal?'Written today':'One line is enough'}</small></h2><p class="mut" style="margin-bottom:10px">${promptToday()}</p><form data-f="jr"><textarea class="inp" name="t" placeholder="Write here" aria-label="Journal entry" required></textarea><div class="acts" style="margin-top:12px"><button class="btn pri p-mind" type="submit">Save entry</button></div></form>
    ${S.journal.slice(0,3).map(j=>`<div class="jr"><small>${esc(j.date)}</small>${esc(j.text)}</div>`).join('')}</section>
  </div><div class="stack">
-  <section class="card tint"><h2>Breathe<small class="num">${S.d.breaths} min today</small></h2><div class="seg" style="margin-bottom:6px;max-width:100%;overflow:auto">${Object.entries(BRT).map(([k,v])=>`<button class="${BR.tech===k?'on':''}" data-a="tech" data-k="${k}" ${BR.on?'disabled':''}>${v.n}</button>`).join('')}</div>
+  <section class="card"><h2>Breathe<small class="num">${S.d.breaths} min today</small></h2><div class="seg" style="margin-bottom:6px;max-width:100%;overflow:auto">${Object.entries(BRT).map(([k,v])=>`<button class="${BR.tech===k?'on':''}" data-a="tech" data-k="${k}" ${BR.on?'disabled':''}>${v.n}</button>`).join('')}</div>
    <div class="breath"><div class="orb" id="orb"><i style="${BR.on?'':'transform:scale(.75)'}"></i><b id="orbt">${BR.on?'':'2 min'}</b><small id="orbs">${BR.on?'':'Ready'}</small></div><button class="btn pri p-mind" data-a="breath">${ico(BR.on?'pause':'play',17)}${BR.on?'Stop':'Start'}</button></div></section>
  </div></div>`};
 
