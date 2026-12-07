@@ -65,3 +65,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').inne
 const ACT={},FORM={},PAGES={};
 const hrs=h=>Math.floor(h)+'h '+pad(Math.round((h%1)*60))+'m';
 const route=()=>{const r=(location.hash.replace(/^#\/?/,'')||'home').split('/')[0];return PAGES[r]?r:'home'};
+
+const nav=h=>{if(location.hash==='#/'+h)paint();else location.hash='#/'+h};

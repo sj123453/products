@@ -1,0 +1,82 @@
+/* The workout logger: previous values beside every set, one tap to log, live PRs, rest timer, finish summary. */
+const REST={end:0,dur:90};
+/* weights are stored in kg; shown and typed in the chosen unit */
+const U=()=>S.lift.unit;
+const dw=k=>{if(k===''||k==null)return'';const lb=U()==='lb',v=lb?k*2.20462:k,q=lb?2:4;return String(Math.round(v*q)/q)};
+const kgOf=v=>{v=parseFloat(String(v).replace(',','.'));if(!(v>=0))return '';return U()==='lb'?Math.round(v/2.20462*100)/100:v};
+const fw=k=>dw(k)+' '+U();
+const volTxt=k=>{const v=U()==='lb'?k*2.20462:k;return Math.round(v).toLocaleString()+' '+U()};
+const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+
+function newSession(name,tpl,ex){S.lift.active={id:uid(),name,tpl:tpl||null,start:Date.now(),ex:ex.map(e=>({id:e.id,sets:Array.from({length:e.s||3},()=>({w:'',r:'',done:0}))}))};save();nav('session')}
+const prevFor=(id,i)=>{const p=lastPerf(id);return p?(p[i]||p[p.length-1]):null};
+const prevTxt=(L,p)=>!p?'-':L.t==='time'?p.r+'s':L.t==='bw'?(p.w?'+'+dw(p.w)+' × ':'BW × ')+p.r:dw(p.w)+' × '+p.r;
+
+function exCard(X,ei){const L=EXI[X.id],lib=L,tgt=(S.lift.tpl[S.lift.active.tpl]||{ex:[]}).ex.find(e=>e.id===X.id),h=bestE1(X.id);
+ return `<section class="card sx p-move"><div class="sxh"><div><h3>${esc(L.n)}</h3><p><span class="chip">${MNAME[L.m]}</span>${tgt?`<small class="num">target ${tgt.s} × ${tgt.r}</small>`:`<small class="num">${L.r} reps</small>`}</p></div><div class="sxa"><button class="ib q" data-a="scue" data-e="${ei}" aria-label="Form cue for ${esc(L.n)}" aria-pressed="${!!X.cue}">${ico('coach',18)}</button><button class="ib q" data-a="sexdel" data-e="${ei}" aria-label="Remove ${esc(L.n)}">${ico('x',18)}</button></div></div>
+ ${X.cue?`<p class="cue">${esc(L.cue)}</p>`:''}
+ ${h?`<p class="best num">Best estimated 1RM ${fw(h)}</p>`:`<p class="best">First time logged. Whatever you do is your baseline.</p>`}
+ <div class="sg"><div class="sr sh2"><span>Set</span><span>Previous</span><span>${L.t==='time'?'Sec':L.t==='bw'?'+'+U():U()}</span><span>${L.t==='time'?'':'Reps'}</span><span class="vh">Done</span></div>
+ ${X.sets.map((s,i)=>{const p=prevFor(X.id,i);return `<div class="sr ${s.done?'on':''}"><span class="sn num">${i+1}</span><span class="sp num">${prevTxt(L,p)}</span>
+  ${L.t==='time'?`<input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Seconds for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}"><span></span>`:`<input class="sin" data-e="${ei}" data-i="${i}" data-f="w" inputmode="decimal" aria-label="${L.t==='bw'?'Added weight':'Weight'} for set ${i+1}" placeholder="${p?dw(p.w):L.t==='bw'?'0':''}" value="${s.w===''?'':dw(s.w)}"><input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Reps for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}">`}
+  <button class="sck ${s.done?'on':''}" data-a="sset" data-e="${ei}" data-i="${i}" aria-pressed="${!!s.done}" aria-label="${s.done?'Undo':'Log'} set ${i+1}">${ico('check',22)}</button>${s.pr?`<span class="prb" title="Personal record">${hexMark('kept',22)}<b>PR</b></span>`:''}</div>`}).join('')}</div>
+ <div class="sfa"><button class="btn sm ghost" data-a="sadd" data-e="${ei}">${ico('plus',16)}Add set</button>${X.sets.length>1?`<button class="btn sm ghost" data-a="sdel" data-e="${ei}">Remove last set</button>`:''}</div></section>`}
+
+PAGES.session=()=>{const A=S.lift.active;
+ if(!A)return `${head('move','Workout','Nothing in progress.')}<section class="card"><h2>Start a workout</h2><p class="mut" style="margin-bottom:16px">Your last numbers are filled in for you, so logging a set is one tap.</p><div class="phr">${plannedKey()?`<button class="btn pri" data-a="startToday">Start ${esc(S.lift.tpl[plannedKey()].name)}</button>`:''}<button class="btn" data-a="build">Build a workout</button><button class="btn ghost" data-a="startEmpty">Empty workout</button></div></section>`;
+ const tot=A.ex.reduce((n,e)=>n+e.sets.length,0),done=A.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
+ return `<div class="sess"><header class="sh"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b><small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small></div><button class="btn pri sm" data-a="finish">Finish</button></header>
+ <div class="spr"><div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${tot}" aria-label="Sets done"><i style="width:${tot?done/tot*100:0}%"></i></div><small class="num">${done} of ${tot} sets</small></div>
+ <div class="sxs">${A.ex.map(exCard).join('')}</div>
+ <button class="btn adde" data-a="sadde">${ico('plus',18)}Add exercise</button>
+ <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><small>Rest</small><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></div>`};
+
+/* timers: called every second from the shell */
+function restTick(){const A=S.lift.active,el=$('#el');if(A&&el)el.textContent=fmtT((Date.now()-A.start)/1000);
+ const rb=$('#rbar');if(!rb)return;const left=(REST.end-Date.now())/1000;if(REST.end&&left<=0){REST.end=0;rb.hidden=true;toast('<b>Rest over</b><span>Next set</span>','move')}else if(REST.end){rb.hidden=false;$('#rtime').textContent=fmtT(left)}else rb.hidden=true}
+
+/* typing in a set box only updates the model */
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sin')||!S.lift.active)return;const s=S.lift.active.ex[+t.dataset.e].sets[+t.dataset.i];
+ if(t.dataset.f==='w')s.w=kgOf(t.value);else s.r=t.value===''?'':Math.max(0,parseInt(t.value)||0)});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('sin'))save()});
+
+function summary(A){const sets=[],prs=[],mus={};let vol=0;A.ex.forEach(X=>{const L=EXI[X.id],ds=X.sets.filter(s=>s.done);if(!ds.length)return;ds.forEach(s=>{vol+=(+s.w||0)*(+s.r||0)});if(ds.some(s=>s.pr))prs.push(X.id);sets.push(...ds);mus[L.m]=(mus[L.m]||0)+ds.length;L.s.slice(0,1).forEach(m=>{mus[m]=(mus[m]||0)+ds.length*.5})});
+ return{n:sets.length,vol:Math.round(vol),prs,mus,dur:Math.max(1,Math.round((Date.now()-A.start)/60000))}}
+const hits=m=>Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>MNAME[x[0]]);
+
+Object.assign(ACT,{
+ startToday(){if(S.lift.active){nav('session');return}const k=plannedKey();if(!k){ACT.build();return}const T=S.lift.tpl[k];newSession(T.name,k,T.ex)},
+ resume(){nav('session')},
+ startTpl(d){const T=S.lift.tpl[d.k];closeModal();newSession(T.name,d.k,T.ex)},
+ startEmpty(){closeModal();newSession('Workout',null,[])},
+ sset(d,t){const A=S.lift.active,X=A.ex[+d.e],s=X.sets[+d.i],L=EXI[X.id];
+  if(!s.done){const p=prevFor(X.id,+d.i);let w=s.w,r=s.r;if(r===''&&p)r=p.r;if(w===''||w==null)w=p?p.w:(L.t==='w'?'':0);
+   if(r===''||!(+r>0)||(L.t==='w'&&w==='')){toast(`<b>Add ${L.t==='w'?'weight and reps':L.t==='time'?'seconds':'reps'}</b>`,'move');const inp=$(`.sin[data-e="${d.e}"][data-i="${d.i}"]`);inp&&inp.focus();return}
+   s.w=w===''?0:w;s.r=r;s.done=1;
+   if(L.t==='w'){const est=e1rm(s.w,s.r),prior=Math.max(bestE1(X.id),...X.sets.filter(x=>x.done&&x!==s).map(x=>e1rm(x.w,x.r)),0);if(prior>0&&est>prior+.05)s.pr=1}
+   REST.dur=L.big?150:90;REST.end=Date.now()+REST.dur*1000;save();paint();if(s.pr){burst($(`.sck[data-e="${d.e}"][data-i="${d.i}"]`),'move');toast(`<b>New PR</b><span>${esc(L.n)} · est 1RM ${fw(e1rm(s.w,s.r))}</span>`,'move')}}
+  else{s.done=0;delete s.pr;save();paint()}},
+ sadd(d){const X=S.lift.active.ex[+d.e],l=X.sets[X.sets.length-1];X.sets.push({w:l&&l.done?l.w:'',r:l&&l.done?l.r:'',done:0});save();paint()},
+ sdel(d){const X=S.lift.active.ex[+d.e];if(X.sets.length>1)X.sets.pop();save();paint()},
+ scue(d){const X=S.lift.active.ex[+d.e];X.cue=!X.cue;save();paint()},
+ sexdel(d){S.lift.active.ex.splice(+d.e,1);save();paint()},
+ sadde(){openPicker(id=>{S.lift.active.ex.push({id,sets:Array.from({length:3},()=>({w:'',r:'',done:0}))});save();closeModal();paint()})},
+ rplus(){REST.end+=15000;restTick()},rminus(){REST.end=Math.max(Date.now()+1000,REST.end-15000);restTick()},rskip(){REST.end=0;restTick()},
+ leave(){openModal(`<h2>Leave workout?</h2><p class="mut" style="margin-bottom:16px">Your sets are saved. You can come back to this workout from Move.</p><div class="acts"><button class="btn ghost" data-a="discard">Discard workout</button><button class="btn pri" data-a="leave2">Leave it paused</button></div>`)},
+ leave2(){closeModal();nav('move')},
+ discard(){S.lift.active=null;REST.end=0;save();closeModal();nav('move')},
+ finish(){const A=S.lift.active,m=summary(A);if(!m.n){toast('<b>Log at least one set first</b>','move');return}
+  openModal(`<h2>Finish workout?<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><div class="stats" style="margin-bottom:14px"><div class="stat"><b class="num">${m.dur}</b><small>minutes</small></div><div class="stat"><b class="num">${m.n}</b><small>sets</small></div><div class="stat"><b class="num">${volTxt(m.vol)}</b><small>volume</small></div></div>
+  ${m.prs.length?`<div class="prl">${m.prs.map(id=>`<span class="chip p-plan">${hexMark('kept',14)}${esc(EXI[id].n)}</span>`).join('')}</div><p class="mut" style="margin:8px 0 14px">${m.prs.length} personal record${m.prs.length>1?'s':''}. Nice work.</p>`:''}
+  <p class="mut" style="margin-bottom:16px">Worked: ${hits(m.mus).slice(0,5).join(', ')}</p><div class="acts"><button class="btn ghost" data-a="mclose">Keep going</button><button class="btn pri" data-a="finish2">Save workout</button></div>`)},
+ finish2(){const A=S.lift.active,m=summary(A),ex=A.ex.map(X=>({id:X.id,sets:X.sets.filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0,done:1}))})).filter(X=>X.sets.length),rec={id:A.id,date:todayStr(),at:Date.now(),name:A.name,tpl:A.tpl,dur:m.dur,ex,vol:m.vol,prs:m.prs};
+  S.lift.sessions.push(rec);S.lift.active=null;REST.end=0;S.xp+=10*m.prs.length;save();closeModal();nav('move');update();toast(`<b>Workout saved</b><span>${m.n} sets · ${volTxt(m.vol)}</span>`,'move')}
+});
+
+/* exercise picker: search plus muscle filter; calls back with the exercise id */
+let PICK={cb:null,q:'',m:''};
+function pickerList(){return LIB.filter(e=>(!PICK.m||e.m===PICK.m)&&(!PICK.q||e.n.toLowerCase().includes(PICK.q.toLowerCase())))}
+function pickerHTML(){return pickerList().map(e=>`<button class="pk" data-a="pick" data-id="${e.id}"><span><b>${esc(e.n)}</b><small>${MNAME[e.m]} · ${e.eq}</small></span>${bestE1(e.id)?`<small class="num">1RM ${fw(bestE1(e.id))}</small>`:''}</button>`).join('')||'<p class="mut" style="padding:16px 0">No exercise matches.</p>'}
+function openPicker(cb){PICK={cb,q:'',m:''};openModal(`<h2>Add exercise<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><input class="inp" id="pk-q" type="search" placeholder="Search exercises" aria-label="Search exercises" style="margin-bottom:12px"><div class="chips" id="pk-m">${['',...MUSCLES].map(m=>`<button class="chip n ${m===''?'on':''}" data-a="pkm" data-m="${m}">${m?MNAME[m]:'All'}</button>`).join('')}</div><div class="pkl" id="pk-l">${pickerHTML()}</div>`,'wide')}
+document.addEventListener('input',e=>{if(e.target.id==='pk-q'){PICK.q=e.target.value;$('#pk-l').innerHTML=pickerHTML()}});
+Object.assign(ACT,{pkm(d){PICK.m=d.m;$$('#pk-m .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===d.m));$('#pk-l').innerHTML=pickerHTML()},pick(d){PICK.cb&&PICK.cb(d.id)}});

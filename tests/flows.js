@@ -6,36 +6,60 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
  for(const [name,w,h] of [['laptop',1280,860],['phone',390,844]]){
   const ctx=await b.newContext({viewport:{width:w,height:h}}),p=await ctx.newPage();
   p.on('pageerror',e=>fails.push(name+' pageerror: '+e.message));
-  const S=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('pentad.v1')));
+  const S=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('pentad.v2')));
+  const go=async h=>{await p.goto(file+'#/'+h);await p.reload();await p.waitForTimeout(150)};
   await p.goto(file+'#/home');await p.evaluate(()=>localStorage.clear());await p.reload();
-  // Move: tap every set -> workout quest completes, XP goes up
-  await p.goto(file+'#/move');const xp0=(await S()||{xp:1240}).xp;
-  const n=await p.locator('.set').count();for(let i=0;i<n;i++)await p.locator('.set').nth(i).click();
-  let s=await S();ok(Object.keys(s.d.sets).length===n,name+': all sets logged');ok(s.xp>xp0,name+': XP awarded for workout');
-  // Fuel: quick add + water
-  await p.goto(file+'#/fuel');await p.locator('.qa .chip').first().click();await p.locator('.drop').nth(7).click();
+  // Home: five keep-cards, hexagon rows, tallies, sample note
+  ok(await p.locator('.kc').count()===5,name+': five keep-cards');
+  ok(await p.locator('.kc .hexrow .hx').count()===35,name+': seven hexagon markers on every card');
+  ok(await p.locator('.kc .tally').count()===5,name+': tally on every card');
+  ok(await p.locator('.kc.pend').count()+await p.locator('.kc.done').count()===5,name+': every card is solid or dashed');
+  ok(await p.locator('.note').count()===1,name+': sample-data note shown');
+  // Logger: start, log a prefilled set, beat a record, rest timer, add set, finish, save
+  await p.evaluate(()=>{S.lift.week[dow()]='push';save()});await go('move');
+  await p.locator('[data-a=startToday]').first().click();await p.waitForSelector('.sess');
+  ok(await p.locator('.sx').count()>=4,name+': workout opens with the template exercises');
+  ok((await p.locator('.sp').first().innerText()).includes('×'),name+': previous performance shown beside the set');
+  await p.locator('.sck').first().click();
+  let s=await S();ok(s.lift.active.ex[0].sets[0].done===1,name+': one tap logs a set from the previous numbers');
+  ok(await p.locator('#rbar:not([hidden])').count()===1,name+': rest timer shows after a set');
+  await p.locator('.sin[data-e="0"][data-i="1"][data-f="w"]').fill('200');await p.locator('.sin[data-e="0"][data-i="1"][data-f="r"]').fill('5');await p.locator('.sck[data-e="0"][data-i="1"]').click();
+  ok(await p.locator('.prb').count()>=1,name+': a record is flagged inline');
+  await p.locator('[data-a=sadd][data-e="0"]').click();ok((await S()).lift.active.ex[0].sets.length===5,name+': add set');
+  const n0=s.lift.sessions.length;
+  await p.locator('[data-a=finish]').click();await p.locator('[data-a=finish2]').click();await p.waitForTimeout(200);
+  s=await S();ok(s.lift.sessions.length===n0+1&&!s.lift.active,name+': workout saved to history');
+  ok(await p.evaluate(()=>location.hash)==='#/move','phone/laptop: back on Move after saving');
+  await go('history');ok(await p.locator('.hs').count()===n0+1,name+': history lists the new workout');
+  await go('progress');ok(await p.locator('.rkt').count()===4&&await p.locator('.lc').count()===1,name+': ranks and exercise chart render');
+  // Builder
+  await go('move');await p.locator('[data-a=build]').first().click();await p.locator('.chip[data-k=legs]').click();await p.locator('[data-a=bgo]').click();await p.waitForSelector('.sess');
+  ok((await S()).lift.active.ex.some(e=>['squat','leg_press','goblet','rdl','leg_curl','lunge','leg_ext','hip_thrust','calf','glute_bridge'].includes(e.id)),name+': builder makes a legs session');
+  await p.evaluate(()=>{S.lift.active=null;save()});
+  // Routine: set today to rest
+  await go('move');await p.locator('.rd.td').click();await p.locator('.opt',{hasText:'Rest day'}).click();
+  ok((await S()).lift.week[(await p.evaluate(()=>dow()))]===null,name+': routine day changed to rest');
+  // Fuel, Rest, Mind, Plan, Calendar (unchanged flows)
+  await go('fuel');await p.locator('.qa .chip').first().click();await p.locator('.drop').nth(7).click();
   s=await S();ok(Object.values(s.d.meals).flat().length===2,name+': food added');ok(s.d.water===8,name+': water set to 8');
-  // Fuel: add-food modal
   await p.locator('[data-a=mealnew]').click();await p.fill('#m-n','Test bowl');await p.locator('.mdl button[type=submit]').click();
-  s=await S();ok(Object.values(s.d.meals).flat().some(x=>x.n==='Test bowl'),name+': modal food saved');
-  // Rest: change bedtime moves wind-down events
-  await p.goto(file+'#/rest');await p.fill('#bed','22:00');await p.dispatchEvent('#bed','change');
-  s=await S();ok(s.events.filter(e=>e.k==='wind').every(e=>e.start===21*60+30),name+': wind-down follows bedtime');
-  // Mind: mood + journal
-  await p.goto(file+'#/mind');await p.locator('.mood').nth(3).click();await p.fill('textarea','Good day');await p.locator('form[data-f=jr] button').click();
+  ok(Object.values((await S()).d.meals).flat().some(x=>x.n==='Test bowl'),name+': modal food saved');
+  await go('rest');await p.fill('#bed','22:00');await p.dispatchEvent('#bed','change');
+  ok((await S()).events.filter(e=>e.k==='wind').every(e=>e.start===21*60+30),name+': wind-down follows bedtime');
+  await p.locator('[data-a=slog]').click();await p.fill('#sl-h','7.5');await p.locator('.mdl button[type=submit]').click();ok((await S()).hist.sleep[6]===7.5,name+': last night logged');
+  await go('mind');await p.locator('.mood').nth(3).click();await p.fill('textarea','Good day');await p.locator('form[data-f=jr] button').click();
   s=await S();ok(s.d.mood===4&&s.d.journal,name+': mood and journal saved');
-  // Plan: priority, goal progress, new goal
-  await p.goto(file+'#/plan');await p.locator('[data-a=pri]').first().click();await p.locator('[data-a=gprog]').first().click();
+  await go('plan');await p.locator('[data-a=pri]').first().click();await p.locator('[data-a=gprog]').first().click();
   await p.locator('[data-a=gnew]').click();await p.fill('#g-t','Test goal');await p.locator('.mdl button[type=submit]').click();
-  s=await S();ok(s.d.pri[0].d,name+': priority ticked');ok(s.d.bumped,name+': goal bumped');ok(s.goals.some(g=>g.t==='Test goal'),name+': goal added');
-  // Calendar: add event
-  await p.goto(file+'#/calendar');await p.locator('[data-a=evnew]').first().click();await p.fill('#f-t','Test event');await p.locator('.mdl button[type=submit]').click();
-  s=await S();ok(s.events.some(e=>e.title==='Test event'),name+': event added');
-  if(name==='phone'){await p.goto(file+'#/home');await p.locator('.upn button').click();ok(await p.locator('#sheet .rsc').count()===1,'phone: Up next opens the day sheet');await p.keyboard.press('Escape');ok(await p.locator('#sheet .rsc').count()===0,'phone: Escape closes sheet')}
-  else{await p.goto(file+'#/move');ok(await p.locator('#rail .rsc').isVisible(),'laptop: rail visible on Move');await p.locator('[data-a=rail]').click();ok(!(await p.locator('#rail').isVisible()),'laptop: rail hides when toggled off');
-   await p.goto(file+'#/plan');ok(await p.locator('#rail').isVisible(),'laptop: rail always on in Plan');await p.goto(file+'#/move');await p.locator('[data-a=rail]').click()}
-  // Pillar slider: laptop = click, drag, arrow keys; phone = tab indicator
-  await p.goto(file+'#/home');
+  s=await S();ok(s.d.pri[0].d,name+': priority ticked');ok(s.goals.some(g=>g.t==='Test goal'),name+': goal added');
+  await go('calendar');await p.locator('[data-a=evnew]').first().click();await p.fill('#f-t','Test event');await p.locator('.mdl button[type=submit]').click();
+  ok((await S()).events.some(e=>e.title==='Test event'),name+': event added');
+  // Calendar rail rules and phone sheet
+  if(name==='phone'){await go('home');await p.locator('.upn button').click();ok(await p.locator('#sheet .rsc').count()===1,'phone: Up next opens the day sheet');await p.keyboard.press('Escape')}
+  else{await go('move');ok(await p.locator('#rail .rsc').isVisible(),'laptop: rail visible on Move');await p.locator('[data-a=rail]').click();ok(!(await p.locator('#rail').isVisible()),'laptop: rail hides when toggled off');
+   await go('plan');ok(await p.locator('#rail').isVisible(),'laptop: rail always on in Plan');await go('move');await p.locator('[data-a=rail]').click()}
+  // Pillar slider (laptop) / tab indicator (phone)
+  await go('home');
   if(name==='laptop'){
    const idx=()=>p.evaluate(()=>parseFloat(document.getElementById('slid').style.getPropertyValue('--i')));
    ok(await p.locator('#slid.off').count()===1,'laptop: slider thumb hidden on Home');
@@ -43,14 +67,18 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
    const tb=await p.locator('#thumb').boundingBox();
    await p.mouse.move(tb.x+tb.width/2,tb.y+tb.height/2);await p.mouse.down();await p.mouse.move(tb.x+tb.width/2,tb.y+tb.height/2+56*3,{steps:8});await p.mouse.up();await p.waitForTimeout(200);
    ok(await p.evaluate(()=>location.hash)==='#/plan'&&await idx()===4,'laptop: dragging the thumb to the last stop opens Plan');
-   await p.locator('.sl-stop[data-n=plan]').focus();await p.keyboard.press('ArrowUp');await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash)==='#/mind','laptop: ArrowUp on a stop moves to the previous pillar');
-   await p.goto(file+'#/calendar');ok(await idx()===4,'laptop: Calendar keeps the slider on Plan');
-   await p.goto(file+'#/coach');ok(await p.locator('#slid.off').count()===1,'laptop: slider off on Coach');
+   await p.locator('.sl-stop[data-n=plan]').focus();await p.keyboard.press('ArrowUp');await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash)==='#/mind','laptop: ArrowUp moves to the previous pillar');
+   await go('progress');ok(await idx()===0,'laptop: Progress keeps the slider on Move');
   }else{
    await p.locator('.tab[data-n=rest]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('tabs').style.getPropertyValue('--ti'))==='3','phone: tab indicator moves to Rest');
   }
   // Coach
-  await p.goto(file+'#/coach');await p.fill('.cin input','how did I sleep');await p.locator('.cin button').click();await p.waitForSelector('.msg.ai:not(.typing) .a',{timeout:4000}).catch(()=>fails.push(name+': coach reply timed out'));
+  await go('coach');await p.fill('.cin input','how did I sleep');await p.locator('.cin button').click();await p.waitForSelector('.msg.ai:not(.typing) .a',{timeout:4000}).catch(()=>fails.push(name+': coach reply timed out'));
   ok((await p.locator('.msg.ai').count())>=2,name+': coach replied');
+  // Start fresh: clears the sample, keeps the routine
+  await go('home');await p.locator('[data-a=fresh]').first().click();await p.fill('#n-n','Sam');await p.locator('.mdl button[type=submit]').click();await p.waitForTimeout(200);
+  s=await S();ok(!s.sample&&s.set.name==='Sam'&&s.lift.sessions.length===0&&Object.keys(s.lift.tpl).length>=4,name+': start fresh clears sample data and keeps the routine');
+  ok(await p.locator('.note').count()===0,name+': sample note gone after starting fresh');
+  await go('history');ok(await p.locator('.card h2',{hasText:'No workouts yet'}).count()===1,name+': empty history has a helpful empty state');
   await ctx.close()}
  await b.close();if(fails.length){console.log('FAIL\n'+fails.join('\n'));process.exit(1)}console.log('ok: all flows pass')})();

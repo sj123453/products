@@ -1,9 +1,10 @@
 /* shell: router, the pillar slider, events, ticker */
 const LOGO='<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="3.600" height="14" rx="1.200"/><rect x="6.400" y="5" width="3.600" height="18" rx="1.200"/><rect x="11.800" y="2" width="3.600" height="21" rx="1.200" style="color:var(--plan)"/><rect x="17.200" y="6" width="3.600" height="17" rx="1.200"/><rect x="22.600" y="11" width="3.600" height="12" rx="1.200"/></svg>';
 const PLANR=['plan','calendar'];
-const showRail=r=>PLANR.includes(r)||S.railOn;
+const showRail=r=>r!=='session'&&(PLANR.includes(r)||S.railOn);
 const ORD=['home',...PK];
-const base=r=>r==='calendar'?'plan':r;
+const MOVER=['session','history','progress'];
+const base=r=>r==='calendar'?'plan':MOVER.includes(r)?'move':r;
 const STEP=56;
 let lastRoute='';
 const skinOf=()=>S.skin==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):(S.skin||'light');
@@ -23,7 +24,7 @@ function chromeInit(){
  slideEvents()}
 
 function chromeUpdate(r){const b=base(r),i=PK.indexOf(b),L=level(),a=$('#app');
- a.dataset.sec=PLANR.includes(r)?'plan':PL[r]?'build':'';a.style.setProperty('--pc',`var(--${PK.includes(b)?b:'build'})`);$('.colmain').style.setProperty('--pc',`var(--${PK.includes(b)?b:'build'})`);a.classList.toggle('norail',!showRail(r));
+ a.dataset.sec=PLANR.includes(r)?'plan':PK.includes(b)?'build':'';a.dataset.route=r;a.style.setProperty('--pc',`var(--${PK.includes(b)?b:'build'})`);$('.colmain').style.setProperty('--pc',`var(--${PK.includes(b)?b:'build'})`);a.classList.toggle('norail',!showRail(r));
  $$('[data-n]').forEach(e=>{const on=e.dataset.n===b||(e.dataset.n==='settings'&&r==='settings');e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
  const s=$('#slid');s.classList.toggle('off',i<0);if(i>=0){s.style.setProperty('--i',i);s.style.setProperty('--c',`var(--${PK[i]})`);$('.sl-fill',s).style.height=i*STEP+'px'}
  $$('.sl-stop small',s).forEach((e,k)=>{const g=prog(PK[k]);e.textContent=g.d+'/'+g.n});
@@ -42,7 +43,7 @@ function slideEvents(){const sl=$('#slid'),th=$('#thumb');let d=null;
  sl.addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(!k)return;const i=PK.indexOf(base(route()));if(i<0)return;const n=clamp(i+k,0,PK.length-1);if(n===i)return;e.preventDefault();location.hash='#/'+PK[n];$$('.sl-stop',sl)[n].focus()})}
 
 const dirOf=(a,b)=>{const x=ORD.indexOf(base(a)),y=ORD.indexOf(base(b));return x<0||y<0||x===y?0:Math.sign(y-x)};
-function paint(){const r=route(),fresh=r!==lastRoute,y=scrollY,cls=PL[r]?'p-'+r:r==='calendar'?'p-plan':'';
+function paint(){const r=route(),fresh=r!==lastRoute,y=scrollY,cls=PL[r]?'p-'+r:r==='calendar'?'p-plan':MOVER.includes(r)?'p-move':'';
  if(lastRoute==='mind'&&r!=='mind')stopBreath();
  const dir=fresh&&lastRoute?dirOf(lastRoute,r):0,wide=matchMedia('(min-width:1000px)').matches,an=!fresh?'':dir===0?'fade':wide?(dir>0?'dn':'up'):(dir>0?'rt':'lf');
  $('#main').innerHTML=`<section class="pg ${cls} ${an}">${PAGES[r]()}</section>`;
@@ -60,7 +61,7 @@ addEventListener('hashchange',()=>{paint()});
  m.addEventListener('touchstart',e=>{const t=e.touches[0];x=t.clientX;y=t.clientY;ok=!e.target.closest('input,textarea,select,.rsc,.seg,.tl,.wkc,.bars,.sets')},{passive:true});
  m.addEventListener('touchend',e=>{if(!ok||matchMedia('(min-width:1000px)').matches)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;if(Math.abs(dx)<90||Math.abs(dy)>45)return;const i=ORD.indexOf(base(route()));if(i<0)return;const n=i+(dx<0?1:-1);if(n>=0&&n<ORD.length)location.hash='#/'+ORD[n]},{passive:true})})();
 
-setInterval(()=>{if(REST.end){const s=Math.ceil((REST.end-Date.now())/1000),el=$('#rtt'),box=$('#rt');if(s<=0){REST.end=0;el&&(el.textContent='Rest over. Next set');box&&box.classList.remove('live')}else if(el){el.textContent='Rest '+s+'s';box&&box.classList.add('live')}}},1000);
+setInterval(restTick,1000);
 setInterval(()=>{renderRail();renderUpn()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderRail();renderUpn()}});
 applySkin();chromeInit();paint();

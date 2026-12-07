@@ -1,31 +1,63 @@
-/* Move: today's workout, steps, activity feed (Strava-style) */
-const REST={end:0};
-const setTxt=s=>(s[0]==null?'':s[0]+(typeof s[0]==='number'?' kg ':' '))+(s[0]==null?'':'× ')+s[1]+(s[2]||'');
-const routeSvg=i=>{const p=ROUTES[i%3].map(x=>x.join(',')).join(' '),a=ROUTES[i%3][0],b=ROUTES[i%3].slice(-1)[0];return `<svg class="rte" viewBox="0 0 100 60" fill="none" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="${p}"/><circle cx="${a[0]}" cy="${a[1]}" r="3" fill="var(--c)" stroke="none"/><circle cx="${b[0]}" cy="${b[1]}" r="3" fill="#fff" stroke="none"/></svg>`};
-const weekMove=()=>{const td=dow();return DAYS.map((d,i)=>({d:d[0],v:i<td?S.hist.move[6-(td-i)]:i===td?moveMins():0,t:i===td}))};
+/* Move: today's workout, the week, recovery honeycomb, recent sessions; routine editor and session builder */
+const moveSeg=cur=>`<div class="seg p-move">${[['move','Today'],['history','History'],['progress','Progress']].map(([k,n])=>`<a class="${cur===k?'on':''}" href="#/${k}">${n}</a>`).join('')}</div>`;
+const relDay=date=>{const t=todayStr();if(date===t)return'Today';if(date===iso(addD(new Date(),-1)))return'Yesterday';const d=fromIso(date);return DAYS[dIdx(d)]+' '+d.getDate()+' '+MONL[d.getMonth()].slice(0,3)};
+const estMin=T=>Math.round(T.ex.reduce((n,e)=>n+e.s,0)*3.4+6);
+const recCol=p=>p>=.85?'var(--build)':p>=.5?'var(--fuel)':'var(--plan)';
 
-PAGES.move=()=>{const w=S.workout,done=setsDone(),tot=setsTotal(),wm=weekMove(),mx=Math.max(60,...wm.map(x=>x.v)),run=REST.end>Date.now();
- return `${pageHead('move','Move','Train, walk and run. Everything feeds your streak.',railBtn())}
- <div class="grid g21"><div class="stack">
-  <section class="card focus"><h2>${esc(w.name)}<small>~${w.est} min · ${w.ex.length} exercises</small></h2>
-   <div class="gp" style="margin-bottom:6px">${bar(done/tot)}<small class="num" style="width:auto">${done}/${tot} sets</small></div>
-   <div style="display:flex;gap:10px;align-items:center;margin:12px 0 8px;flex-wrap:wrap"><span class="rtc ${run?'live':''}" id="rt">${ico('clock',17)}<span id="rtt">${run?'Rest '+Math.ceil((REST.end-Date.now())/1000)+'s':'Rest timer · starts after each set'}</span></span>${done===tot?'<span class="chip">Workout complete</span>':''}</div>
-   ${w.ex.map((e,ei)=>`<div class="ex"><h3>${esc(e.n)}${S.d.prs[ei]?'<span class="chip p-plan">New PR</span>':''}${e.pr?`<span class="dim" style="font-size:12px;font-weight:600;margin-left:auto">Best ${e.pr} kg</span>`:''}</h3><div class="sets">${e.sets.map((s,si)=>`<button class="set ${S.d.sets[ei+'-'+si]?'on':''}" data-a="set" data-k="${ei}-${si}" aria-pressed="${!!S.d.sets[ei+'-'+si]}"><small>Set ${si+1}</small>${setTxt(s)}</button>`).join('')}</div></div>`).join('')}
-  </section>
-  <section class="card"><h2>Activity<button class="btn sm" data-a="actnew">${ico('plus',16)}Log activity</button></h2>
-   ${S.acts.map(a=>`<div class="act"><div style="--c:var(--move)">${routeSvg(a.route)}</div><div style="flex:1;min-width:0"><b>${esc(a.type)} · ${a.when}</b><div class="m"><span><b class="num">${a.km}</b> km</span><span><b class="num">${a.min}</b> min</span><span><b class="num">${(a.min/a.km).toFixed(1)}</b> min/km</span></div></div><button class="chip p-plan" data-a="kudo" data-id="${a.id}" aria-label="Give kudos">${ico('flame',14)}${a.kudos}</button></div>`).join('')}</section>
- </div><div class="stack">
-  <section class="card"><h2>Steps</h2><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div class="ring">${ringSvg(S.d.steps/S.set.steps,132,12)}<div class="rt"><b class="num">${S.d.steps.toLocaleString()}</b><small>of ${S.set.steps.toLocaleString()}</small></div></div><div style="flex:1;min-width:130px"><p class="mut" style="margin-bottom:12px">${S.d.steps>=S.set.steps?'Goal reached.':`${(S.set.steps-S.d.steps).toLocaleString()} to go.`}</p><button class="btn sm" data-a="walk">${ico('route',16)}Log a walk</button></div></div></section>
-  <section class="card"><h2>This week<small>${wm.reduce((n,x)=>n+x.v,0)} active min</small></h2><div class="bars">${wm.map(x=>`<div class="b ${x.t?'hi':''}"><div class="pl"><i style="height:${Math.max(4,x.v/mx*100)}%"></i></div><span class="lb">${x.d}</span></div>`).join('')}</div></section>
-  <section class="card flat"><div class="stats"><div class="stat"><b class="num">${S.workout.ex.reduce((n,e)=>n+e.sets.length,0)}</b><small>Sets today</small></div><div class="stat"><b class="num">${S.streak}</b><small>Day streak</small></div><div class="stat"><b class="num">${Object.keys(S.d.prs).length}</b><small>PRs today</small></div></div></section>
- </div></div>`};
+function todayCard(){const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],done=sessionsOn(todayStr());
+ if(A){const tot=A.ex.reduce((n,e)=>n+e.sets.length,0),d=A.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
+  return `<section class="card focus p-move"><div class="tk">Workout in progress</div><h2 class="tbig">${esc(A.name)}</h2><div class="gp" style="margin:6px 0 18px">${bar(tot?d/tot:0)}<small class="num" style="width:auto">${d} of ${tot} sets</small></div><div class="phr"><button class="btn pri" data-a="resume">${ico('play',16)}Resume workout</button><button class="btn ghost" data-a="leave">Discard</button></div></section>`}
+ if(done.length){const s=done[done.length-1];return `<section class="card p-move"><div class="tk">Done today</div><h2 class="tbig">${esc(s.name)}</h2><div class="stats" style="margin:14px 0"><div class="stat"><b class="num">${s.dur}</b><small>minutes</small></div><div class="stat"><b class="num">${s.ex.reduce((n,e)=>n+e.sets.length,0)}</b><small>sets</small></div><div class="stat"><b class="num">${volTxt(s.vol)}</b><small>volume</small></div></div>${s.prs.length?`<div class="prl">${s.prs.map(id=>`<span class="chip p-plan">${hexMark('kept',14)}${esc(EXI[id].n)}</span>`).join('')}</div>`:''}<div class="phr" style="margin-top:14px"><button class="btn sm" data-a="build">Train again</button></div></section>`}
+ if(!k||!T)return `<section class="card p-move"><div class="tk">Today</div><h2 class="tbig">Rest day</h2><p class="mut" style="margin:6px 0 18px">Nothing planned. Recovery is part of the plan.</p><div class="phr"><button class="btn" data-a="build">Build a workout</button><button class="btn ghost" data-a="rday" data-d="${dow()}">Change today</button></div></section>`;
+ return `<section class="card focus p-move"><div class="tk">Today · about ${estMin(T)} min</div><h2 class="tbig">${esc(T.name)}</h2><ul class="exl">${T.ex.map(e=>{const L=EXI[e.id],p=prevFor(e.id,0);return `<li><span>${esc(L.n)}</span><small class="num">${e.s} × ${e.r}${p&&L.t==='w'?' · last '+dw(p.w):''}</small></li>`}).join('')}</ul><div class="phr" style="margin-top:18px"><button class="btn pri" data-a="startToday">${ico('play',16)}Start workout</button><button class="btn" data-a="build">Build another</button></div></section>`}
 
+function weekCard(){const wd=weekDays();
+ return `<section class="card p-move"><h2>Last 7 days<small class="num">${weekCount()} of ${weekTarget()} sessions this week</small></h2>${hexRow('move')}<div class="rtn">${wd.map(x=>{const k=S.lift.week[x.i],T=k&&S.lift.tpl[k];return `<button class="rd ${x.today?'td':''}" data-a="rday" data-d="${x.i}" aria-label="${DAYL[x.i]}: ${T?T.name:'rest'}. Change"><small>${DAYS[x.i]}</small><b>${T?esc(T.name.replace(/ Day$/,'')):'Rest'}</b></button>`}).join('')}</div><div class="phr" style="margin-top:14px"><button class="btn sm" data-a="editw">${ico('edit',16)}Edit workouts</button></div></section>`}
+
+function recoveryCard(){const r=recovery(),rows=[MUSCLES.slice(0,3),MUSCLES.slice(3,7),MUSCLES.slice(7)];
+ return `<section class="card p-move"><h2>Muscle recovery<small>ready when green</small></h2><div class="hcomb">${rows.map(row=>`<div class="hrow">${row.map(m=>{const x=r[m];return `<div class="hc" style="--c:${recCol(x.pct)}" role="img" aria-label="${MNAME[m]}: ${x.days==null?'fresh':Math.round(x.pct*100)+' percent recovered'}"><b>${MNAME[m]}</b><small class="num">${x.days==null?'fresh':Math.round(x.pct*100)+'%'}</small></div>`}).join('')}</div>`).join('')}</div></section>`}
+
+function recentCard(){const L=[...S.lift.sessions].sort((a,b)=>a.date<b.date?1:-1).slice(0,3);
+ return `<section class="card p-move"><h2>Recent<a class="lk" href="#/history">All history</a></h2>${L.length?L.map(s=>`<div class="rs"><div><b>${esc(s.name)}</b><small>${relDay(s.date)} · ${s.dur} min</small></div><span class="num">${volTxt(s.vol)}</span>${s.prs.length?`<span class="chip p-plan">${hexMark('kept',14)}${s.prs.length}</span>`:''}</div>`).join(''):'<p class="mut">No workouts yet. Your first one shows up here.</p>'}</section>`}
+
+function ranksCard(){return `<section class="card p-move"><h2>Lift ranks<a class="lk" href="#/progress">Progress</a></h2>${BIG4.map(b=>{const e=bestE1(b.id),r=rankOf(e,S.lift.bw,b.curve);return `<div class="rk"><div><b>${b.n}</b><small>${r?`${r.tier} ${r.sub}`:'Not ranked yet'}</small></div>${r?bar(r.pct):`<small class="dim">Log it once</small>`}</div>`}).join('')}</section>`}
+
+PAGES.move=()=>`${pageHead('move','Move','Train, log, recover.',moveSeg('move')+railBtn())}
+ <div class="grid g21"><div class="stack">${todayCard()}${weekCard()}</div><div class="stack">${recentCard()}${ranksCard()}</div></div><div class="mt">${recoveryCard()}</div>`;
+
+/* ---------- routine: pick what a weekday is ---------- */
 Object.assign(ACT,{
- set(d,t){const [ei,si]=d.k.split('-').map(Number),k=d.k,on=!S.d.sets[k],ex=S.workout.ex[ei],s=ex.sets[si];S.d.sets[k]=on;if(!on)delete S.d.sets[k];
-  let pr=false;if(on){REST.end=Date.now()+75000;if(typeof s[0]==='number'&&ex.pr!=null&&s[0]>ex.pr&&!S.d.prs[ei]){S.d.prs[ei]=1;pr=true}}else REST.end=0;
-  update(t);if(pr){burst($(`[data-k="${k}"]`),'plan');toast(`<b>New PR</b><span>${esc(ex.n)} ${s[0]} kg</span>`,'plan')}},
- walk(d,t){S.d.steps+=2600;update(t)},
- kudo(d,t){const a=S.acts.find(x=>x.id===d.id);a.kudos++;save();t.innerHTML=ico('flame',14)+a.kudos},
- actnew(){openModal(`<h2>Log activity<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><form data-f="act"><div class="fld"><label for="a-t">Type</label><select class="inp" id="a-t" name="type"><option>Run</option><option>Walk</option><option>Ride</option><option>Swim</option></select></div><div class="frow"><div class="fld"><label for="a-k">Distance (km)</label><input class="inp" id="a-k" name="km" type="number" step="0.1" min="0.1" value="5" required></div><div class="fld"><label for="a-m">Time (min)</label><input class="inp" id="a-m" name="min" type="number" min="1" value="30" required></div></div><div class="acts"><button class="btn pri p-move" type="submit">Save</button></div></form>`)}
+ rday(d){const i=+d.d,cur=S.lift.week[i];openModal(`<h2>${DAYL[i]}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><div class="opts">${Object.entries(S.lift.tpl).map(([k,T])=>`<button class="opt ${cur===k?'on':''}" data-a="setday" data-d="${i}" data-k="${k}"><b>${esc(T.name)}</b><small>${T.ex.length} exercises · about ${estMin(T)} min</small></button>`).join('')}<button class="opt ${!cur?'on':''}" data-a="setday" data-d="${i}" data-k=""><b>Rest day</b><small>Nothing planned</small></button></div><div class="acts"><button class="btn" data-a="editw">Edit workouts</button></div>`)},
+ setday(d){S.lift.week[+d.d]=d.k||null;syncLift();save();closeModal();update(0,1)},
+ editw(){openModal(`<h2>Your workouts<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><div class="opts">${Object.entries(S.lift.tpl).map(([k,T])=>`<button class="opt" data-a="tpl" data-k="${k}"><b>${esc(T.name)}</b><small>${T.ex.map(e=>EXI[e.id].n).slice(0,4).join(', ')}${T.ex.length>4?'…':''}</small></button>`).join('')}</div><div class="acts"><button class="btn" data-a="tpl" data-k="">${ico('plus',16)}New workout</button><button class="btn pri" data-a="build">Build one</button></div>`)},
+ tpl(d){const k=d.k||('w'+uid().slice(0,4)),T=S.lift.tpl[k]||{name:'New workout',ex:[]};TPLE={k,T:JSON.parse(JSON.stringify(T)),isNew:!S.lift.tpl[k]};tplModal()},
+ tdel(){const k=TPLE.k;Object.keys(S.lift.tpl).length<2?toast('<b>Keep at least one workout</b>'):(delete S.lift.tpl[k],S.lift.week=S.lift.week.map(x=>x===k?null:x),syncLift(),save(),closeModal(),update(0,1))},
+ tsave(){const e=TPLE;e.T.name=($('#t-n').value.trim()||'Workout');S.lift.tpl[e.k]=e.T;if(e.isNew&&!S.lift.week.includes(e.k)){}syncLift();save();closeModal();update(0,1)},
+ tadd(){TPLE.T.name=$('#t-n').value;openPicker(id=>{TPLE.T.ex.push({id,s:3,r:EXI[id].r});tplModal()})},
+ trm(d){TPLE.T.name=$('#t-n').value;TPLE.T.ex.splice(+d.i,1);tplModal()},
+ tup(d){const i=+d.i;if(i>0){TPLE.T.name=$('#t-n').value;const a=TPLE.T.ex;[a[i-1],a[i]]=[a[i],a[i-1]];tplModal()}}
 });
-Object.assign(FORM,{act(f){const v=Object.fromEntries(new FormData(f)),km=+v.km,min=+v.min;S.acts.unshift({id:uid(),type:v.type,km,min,when:'Today',route:S.acts.length%3,kudos:0});if(v.type==='Run'||v.type==='Walk')S.d.steps+=Math.round(km*1300);closeModal();update();toast(`<b>${v.type} logged</b><span>${km} km</span>`,'move')}});
+let TPLE=null;
+function tplModal(){const {T,isNew}=TPLE;openModal(`<h2>${isNew?'New workout':'Edit workout'}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><div class="fld"><label for="t-n">Name</label><input class="inp" id="t-n" value="${esc(T.name)}"></div>
+ <div class="tex">${T.ex.map((e,i)=>`<div class="te"><span><b>${esc(EXI[e.id].n)}</b><small>${MNAME[EXI[e.id].m]}</small></span><input class="inp ts" aria-label="Sets" inputmode="numeric" value="${e.s}" data-a="noop" data-tsi="${i}" data-tf="s"><span class="x">×</span><input class="inp tr" aria-label="Reps" value="${esc(e.r)}" data-tsi="${i}" data-tf="r"><button class="ib q" data-a="tup" data-i="${i}" aria-label="Move up">${ico('chev',16,'up')}</button><button class="ib q" data-a="trm" data-i="${i}" aria-label="Remove">${ico('x',16)}</button></div>`).join('')||'<p class="mut">No exercises yet.</p>'}</div>
+ <div class="acts" style="margin-top:12px"><button class="btn ghost" data-a="tadd">${ico('plus',16)}Add exercise</button>${isNew?'':'<button class="btn ghost" data-a="tdel">Delete</button>'}<button class="btn pri" data-a="tsave">Save</button></div>`,'wide')}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.tsi!=null&&TPLE){const x=TPLE.T.ex[+t.dataset.tsi];if(t.dataset.tf==='s')x.s=Math.max(1,Math.min(10,parseInt(t.value)||1));else x.r=t.value}});
+
+/* ---------- session builder (Areviax idea: muscle-balanced, compounds first) ---------- */
+let BLD={type:'push',mins:60,eq:'gym',seed:1,res:null};
+function bldModal(){BLD.res=buildSession(BLD.type,BLD.mins,BLD.eq,BLD.seed*977);
+ const chip=(g,k,n,cur)=>`<button class="chip n ${cur===k?'on':''}" data-a="bset" data-g="${g}" data-k="${k}" aria-pressed="${cur===k}">${n}</button>`;
+ openModal(`<h2>Build a workout<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2>
+ <div class="bf"><small>Focus</small><div class="chips">${Object.entries(SESSION_TYPES).map(([k,t])=>chip('type',k,t.n,BLD.type)).join('')}</div></div>
+ <div class="bf"><small>Time</small><div class="chips">${[30,45,60,75].map(m=>chip('mins',m,m+' min',BLD.mins)).join('')}</div></div>
+ <div class="bf"><small>Equipment</small><div class="chips">${[['gym','Full gym'],['dumbbell','Dumbbells'],['bodyweight','Bodyweight']].map(([k,n])=>chip('eq',k,n,BLD.eq)).join('')}</div></div>
+ <ul class="exl bx">${BLD.res.ex.map(e=>`<li><span>${esc(EXI[e.id].n)}<small class="dim"> ${MNAME[EXI[e.id].m]}</small></span><small class="num">${e.s} × ${e.r}</small></li>`).join('')}</ul>
+ <div class="acts"><button class="btn ghost" data-a="bshuf">Reshuffle</button><button class="btn" data-a="bsave">Save as workout</button><button class="btn pri" data-a="bgo">Start now</button></div>`,'wide')}
+Object.assign(ACT,{
+ build(){closeModal();bldModal()},
+ bset(d){BLD[d.g]=d.g==='mins'?+d.k:d.k;BLD.seed++;bldModal()},
+ bshuf(){BLD.seed++;bldModal()},
+ bgo(){const r=BLD.res;closeModal();newSession(r.name,null,r.ex)},
+ bsave(){const r=BLD.res,k='b'+uid().slice(0,4);S.lift.tpl[k]={name:r.name,ex:r.ex};save();closeModal();update(0,1);toast(`<b>Saved</b><span>${esc(r.name)}</span>`,'move')},
+ noop(){}
+});

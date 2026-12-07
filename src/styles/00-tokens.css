@@ -12,8 +12,8 @@
  --build:#22c55e;--move:#22c55e;--fuel:#84cc16;--rest:#14b8a6;--mind:#0ea5e9;--plan:#f97316;
  --build-x:#15803d;--move-x:#15803d;--fuel-x:#4d7c0f;--rest-x:#0f766e;--mind-x:#0369a1;--plan-x:#c2410c;
  --now:#ef4444;--danger:#dc2626;
- --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
- --display:'Rubik','Inter',system-ui,sans-serif;
+ --font:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+ --display:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
  --r1:12px;--r2:18px;--r3:24px;
  --nav-w:240px;--rail-w:312px;
  --z-sticky:30;--z-tabs:40;--z-sheet:90;--z-modal:100;--z-toast:120;--z-fx:130;
