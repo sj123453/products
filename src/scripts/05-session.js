@@ -12,24 +12,24 @@ function newSession(name,tpl,ex){S.lift.active={id:uid(),name,tpl:tpl||null,star
 const prevFor=(id,i)=>{const p=lastPerf(id);return p?(p[i]||p[p.length-1]):null};
 const prevTxt=(L,p)=>!p?'-':L.t==='time'?p.r+'s':L.t==='bw'?(p.w?'+'+dw(p.w)+' × ':'BW × ')+p.r:dw(p.w)+' × '+p.r;
 
-function exCard(X,ei){const L=EXI[X.id],lib=L,tgt=(S.lift.tpl[S.lift.active.tpl]||{ex:[]}).ex.find(e=>e.id===X.id),h=bestE1(X.id);
- return `<section class="card sx p-move"><div class="sxh"><div><h3>${esc(L.n)}</h3><p><span class="chip">${MNAME[L.m]}</span>${tgt?`<small class="num">target ${tgt.s} × ${tgt.r}</small>`:`<small class="num">${L.r} reps</small>`}</p></div><div class="sxa"><button class="ib q" data-a="scue" data-e="${ei}" aria-label="Form cue for ${esc(L.n)}" aria-pressed="${!!X.cue}">${ico('coach',18)}</button><button class="ib q" data-a="sexdel" data-e="${ei}" aria-label="Remove ${esc(L.n)}">${ico('x',18)}</button></div></div>
+function exCard(X,ei){const L=EXI[X.id],tgt=(S.lift.tpl[S.lift.active.tpl]||{ex:[]}).ex.find(e=>e.id===X.id),h=bestE1(X.id),dn=X.sets.filter(s=>s.done).length,cur=Math.max(0,...X.sets.filter(s=>s.done&&L.t==='w').map(s=>e1rm(s.w,s.r))),pr=X.sets.some(s=>s.pr);
+ return `<section class="card sx p-move"><div class="sxh"><div><h3>${esc(L.n)}</h3><p><span class="chip n">${MNAME[L.m]}</span><small class="num">${dn} of ${X.sets.length} sets · target ${tgt?tgt.s+' × '+tgt.r:L.r}</small></p></div><div class="sxa"><button class="ib q" data-a="scue" data-e="${ei}" aria-label="Form cue for ${esc(L.n)}" aria-pressed="${!!X.cue}">${ico('coach',18)}</button><button class="ib q" data-a="sexdel" data-e="${ei}" aria-label="Remove ${esc(L.n)}">${ico('x',18)}</button></div></div>
  ${X.cue?`<p class="cue">${esc(L.cue)}</p>`:''}
- ${h?`<p class="best num">Best estimated 1RM ${fw(h)}</p>`:`<p class="best">First time logged. Whatever you do is your baseline.</p>`}
- <div class="sg"><div class="sr sh2"><span>Set</span><span>Previous</span><span>${L.t==='time'?'Sec':L.t==='bw'?'+'+U():U()}</span><span>${L.t==='time'?'':'Reps'}</span><span class="vh">Done</span></div>
+ ${pr?`<p class="best pr">${hexMark('kept',18)}<b>New best</b><span class="num"> · est 1RM ${fw(cur)}</span></p>`:h?`<p class="best num">Best estimated 1RM ${fw(h)}</p>`:`<p class="best">First time logged. Whatever you do is your baseline.</p>`}
+ <div class="sg"><div class="sr sh2"><span>Set</span><span>Last</span><span>${L.t==='time'?'Sec':L.t==='bw'?'+'+U():U()}</span><span>${L.t==='time'?'':'Reps'}</span><span>Done</span></div>
  ${X.sets.map((s,i)=>{const p=prevFor(X.id,i);return `<div class="sr ${s.done?'on':''}"><span class="sn num">${i+1}</span><span class="sp num">${prevTxt(L,p)}</span>
   ${L.t==='time'?`<input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Seconds for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}"><span></span>`:`<input class="sin" data-e="${ei}" data-i="${i}" data-f="w" inputmode="decimal" aria-label="${L.t==='bw'?'Added weight':'Weight'} for set ${i+1}" placeholder="${p?dw(p.w):L.t==='bw'?'0':''}" value="${s.w===''?'':dw(s.w)}"><input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Reps for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}">`}
-  <button class="sck ${s.done?'on':''}" data-a="sset" data-e="${ei}" data-i="${i}" aria-pressed="${!!s.done}" aria-label="${s.done?'Undo':'Log'} set ${i+1}">${ico('check',22)}</button>${s.pr?`<span class="prb" title="Personal record">${hexMark('kept',22)}<b>PR</b></span>`:''}</div>`}).join('')}</div>
- <div class="sfa"><button class="btn sm ghost" data-a="sadd" data-e="${ei}">${ico('plus',16)}Add set</button>${X.sets.length>1?`<button class="btn sm ghost" data-a="sdel" data-e="${ei}">Remove last set</button>`:''}</div></section>`}
+  <button class="sck ${s.done?'on':''}" data-a="sset" data-e="${ei}" data-i="${i}" aria-pressed="${!!s.done}" aria-label="${s.done?'Undo':'Log'} set ${i+1}">${ico('check',22)}</button>${s.pr?`<span class="prb" title="Personal record">${hexMark('kept',30)}<b>PR</b></span>`:''}</div>`}).join('')}</div>
+ <div class="sfa"><button class="btn sm" data-a="sadd" data-e="${ei}">${ico('plus',16)}Add set</button>${X.sets.length>1?`<button class="btn sm ghost" data-a="sdel" data-e="${ei}">Remove last set</button>`:''}</div></section>`}
 
 PAGES.session=()=>{const A=S.lift.active;
  if(!A)return `${head('move','Workout','Nothing in progress.')}<section class="card"><h2>Start a workout</h2><p class="mut" style="margin-bottom:16px">Your last numbers are filled in for you, so logging a set is one tap.</p><div class="phr">${plannedKey()?`<button class="btn pri" data-a="startToday">Start ${esc(S.lift.tpl[plannedKey()].name)}</button>`:''}<button class="btn" data-a="build">Build a workout</button><button class="btn ghost" data-a="startEmpty">Empty workout</button></div></section>`;
  const tot=A.ex.reduce((n,e)=>n+e.sets.length,0),done=A.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
- return `<div class="sess"><header class="sh"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b><small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small></div><button class="btn pri sm" data-a="finish">Finish</button></header>
+ return `<div class="sess"><header class="sh"><div class="sh1"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b><small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small></div><button class="btn pri sm" data-a="finish">Finish</button></div>
  <div class="spr"><div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${tot}" aria-label="Sets done"><i style="width:${tot?done/tot*100:0}%"></i></div><small class="num">${done} of ${tot} sets</small></div>
+ <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><small>Rest</small><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></header>
  <div class="sxs">${A.ex.map(exCard).join('')}</div>
- <button class="btn adde" data-a="sadde">${ico('plus',18)}Add exercise</button>
- <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><small>Rest</small><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></div>`};
+ <button class="btn adde" data-a="sadde">${ico('plus',18)}Add exercise</button></div>`};
 
 /* timers: called every second from the shell */
 function restTick(){const A=S.lift.active,el=$('#el');if(A&&el)el.textContent=fmtT((Date.now()-A.start)/1000);
@@ -54,12 +54,13 @@ Object.assign(ACT,{
    if(r===''||!(+r>0)||(L.t==='w'&&w==='')){toast(`<b>Add ${L.t==='w'?'weight and reps':L.t==='time'?'seconds':'reps'}</b>`,'move');const inp=$(`.sin[data-e="${d.e}"][data-i="${d.i}"]`);inp&&inp.focus();return}
    s.w=w===''?0:w;s.r=r;s.done=1;
    if(L.t==='w'){const est=e1rm(s.w,s.r),prior=Math.max(bestE1(X.id),...X.sets.filter(x=>x.done&&x!==s).map(x=>e1rm(x.w,x.r)),0);if(prior>0&&est>prior+.05)s.pr=1}
-   REST.dur=L.big?150:90;REST.end=Date.now()+REST.dur*1000;save();paint();if(s.pr){burst($(`.sck[data-e="${d.e}"][data-i="${d.i}"]`),'move');toast(`<b>New PR</b><span>${esc(L.n)} · est 1RM ${fw(e1rm(s.w,s.r))}</span>`,'move')}}
+   REST.dur=L.big?150:90;REST.end=Date.now()+REST.dur*1000;save();paint();if(s.pr)burst($(`.sck[data-e="${d.e}"][data-i="${d.i}"]`),'move')}
   else{s.done=0;delete s.pr;save();paint()}},
  sadd(d){const X=S.lift.active.ex[+d.e],l=X.sets[X.sets.length-1];X.sets.push({w:l&&l.done?l.w:'',r:l&&l.done?l.r:'',done:0});save();paint()},
  sdel(d){const X=S.lift.active.ex[+d.e];if(X.sets.length>1)X.sets.pop();save();paint()},
  scue(d){const X=S.lift.active.ex[+d.e];X.cue=!X.cue;save();paint()},
- sexdel(d){S.lift.active.ex.splice(+d.e,1);save();paint()},
+ sexdel(d){const X=S.lift.active.ex[+d.e];if(X.sets.some(s=>s.done)){openModal(`<h2>Remove ${esc(EXI[X.id].n)}?</h2><p class="mut" style="margin-bottom:16px">Its logged sets will be lost.</p><div class="acts"><button class="btn ghost" data-a="mclose">Keep it</button><button class="btn pri" data-a="sexdel2" data-e="${d.e}">Remove</button></div>`);return}S.lift.active.ex.splice(+d.e,1);save();paint()},
+ sexdel2(d){S.lift.active.ex.splice(+d.e,1);save();closeModal();paint()},
  sadde(){openPicker(id=>{S.lift.active.ex.push({id,sets:Array.from({length:3},()=>({w:'',r:'',done:0}))});save();closeModal();paint()})},
  rplus(){REST.end+=15000;restTick()},rminus(){REST.end=Math.max(Date.now()+1000,REST.end-15000);restTick()},rskip(){REST.end=0;restTick()},
  leave(){openModal(`<h2>Leave workout?</h2><p class="mut" style="margin-bottom:16px">Your sets are saved. You can come back to this workout from Move.</p><div class="acts"><button class="btn ghost" data-a="discard">Discard workout</button><button class="btn pri" data-a="leave2">Leave it paused</button></div>`)},

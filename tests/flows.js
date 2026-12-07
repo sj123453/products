@@ -14,7 +14,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   ok(await p.locator('.kc .hexrow .hx').count()===35,name+': seven hexagon markers on every card');
   ok(await p.locator('.kc .tally').count()===5,name+': tally on every card');
   ok(await p.locator('.kc.pend').count()+await p.locator('.kc.done').count()===5,name+': every card is solid or dashed');
-  ok(await p.locator('.note').count()===1,name+': sample-data note shown');
+  ok(await p.locator('.snote').count()===1,name+': sample-data note shown');
   // Logger: start, log a prefilled set, beat a record, rest timer, add set, finish, save
   await p.evaluate(()=>{S.lift.week[dow()]='push';save()});await go('move');
   await p.locator('[data-a=startToday]').first().click();await p.waitForSelector('.sess');
@@ -37,7 +37,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   ok((await S()).lift.active.ex.some(e=>['squat','leg_press','goblet','rdl','leg_curl','lunge','leg_ext','hip_thrust','calf','glute_bridge'].includes(e.id)),name+': builder makes a legs session');
   await p.evaluate(()=>{S.lift.active=null;save()});
   // Routine: set today to rest
-  await go('move');await p.locator('.rd.td').click();await p.locator('.opt',{hasText:'Rest day'}).click();
+  await go('move');await p.locator('.wc.td').click();await p.locator('.opt',{hasText:'Rest day'}).click();
   ok((await S()).lift.week[(await p.evaluate(()=>dow()))]===null,name+': routine day changed to rest');
   // Fuel, Rest, Mind, Plan, Calendar (unchanged flows)
   await go('fuel');await p.locator('.qa .chip').first().click();await p.locator('.drop').nth(7).click();
@@ -78,7 +78,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   // Start fresh: clears the sample, keeps the routine
   await go('home');await p.locator('[data-a=fresh]').first().click();await p.fill('#n-n','Sam');await p.locator('.mdl button[type=submit]').click();await p.waitForTimeout(200);
   s=await S();ok(!s.sample&&s.set.name==='Sam'&&s.lift.sessions.length===0&&Object.keys(s.lift.tpl).length>=4,name+': start fresh clears sample data and keeps the routine');
-  ok(await p.locator('.note').count()===0,name+': sample note gone after starting fresh');
+  ok(await p.locator('.snote').count()===0,name+': sample note gone after starting fresh');
   await go('history');ok(await p.locator('.card h2',{hasText:'No workouts yet'}).count()===1,name+': empty history has a helpful empty state');
   await ctx.close()}
  await b.close();if(fails.length){console.log('FAIL\n'+fails.join('\n'));process.exit(1)}console.log('ok: all flows pass')})();

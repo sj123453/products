@@ -13,7 +13,8 @@ p{text-wrap:pretty}
 .skip{position:absolute;left:12px;top:-60px;z-index:var(--z-modal);padding:10px 16px;border-radius:12px;background:var(--btn);color:var(--btn-ink);font-weight:700;transition:top .2s}
 .skip:focus{top:12px}
 svg.i{flex:none;display:block}
-.num{font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:lining-nums}
+.sin,.sp,#el,#rtime,.tally,.hexrow small{font-variant-numeric:tabular-nums}
 .mut{color:var(--mut)}.dim{color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 
