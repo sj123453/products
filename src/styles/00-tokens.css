@@ -7,7 +7,7 @@
  --ink:#0f172b;--mut:#45556c;--dim:#5b6a80;
  --t1:rgba(15,23,43,.035);--t2:rgba(15,23,43,.06);--t3:rgba(15,23,43,.1);
  --btn:#1d293d;--btn-h:#0f172b;--btn-ink:#fff;--on:#07140d;--toast:#1d293d;
- --bar:rgba(255,255,255,.88);--scrim:rgba(15,23,43,.45);
+ --bar:rgba(255,255,255,.97);--scrim:rgba(15,23,43,.45);
  --glow:0%;--grain:0;
  --build:#22c55e;--move:#22c55e;--fuel:#84cc16;--rest:#14b8a6;--mind:#0ea5e9;--plan:#f97316;
  --build-x:#15803d;--move-x:#15803d;--fuel-x:#4d7c0f;--rest-x:#0f766e;--mind-x:#0369a1;--plan-x:#c2410c;
@@ -30,7 +30,7 @@
  --ink:#eef3f9;--mut:#9aa7ba;--dim:#7b8aa0;
  --t1:rgba(255,255,255,.035);--t2:rgba(255,255,255,.06);--t3:rgba(255,255,255,.1);
  --btn:#eef3f9;--btn-h:#fff;--btn-ink:#0f172b;--toast:#141b25;
- --bar:rgba(7,9,13,.88);--scrim:rgba(2,4,8,.72);
+ --bar:rgba(7,9,13,.97);--scrim:rgba(2,4,8,.72);
  --glow:45%;--grain:.05;
  --build:#35f28a;--move:#35f28a;--fuel:#b8f23a;--rest:#2fe3c0;--mind:#52d3f7;--plan:#ff8a2b;
  --build-x:#35f28a;--move-x:#35f28a;--fuel-x:#b8f23a;--rest-x:#2fe3c0;--mind-x:#52d3f7;--plan-x:#ff8a2b;

@@ -13,7 +13,7 @@ const pages=['home','move','history','progress','session','fuel','rest','mind','
    if(p==='session'){await pg.evaluate(()=>{S.lift.week[dow()]='push';save();ACT.startToday()});await pg.waitForSelector('.sess');for(let i=0;i<4;i++)await pg.locator('.sck').nth(i).click({timeout:3000}).catch(()=>{})}await pg.waitForTimeout(350);
    const ov=await pg.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(ov>1)errs.push(`${name} ${p}: horizontal overflow ${ov}px`);
    const bad=await pg.evaluate(()=>/NaN|undefined|\[object/.test(document.body.innerText));if(bad)errs.push(`${name} ${p}: page text contains NaN/undefined`);
-   const wide=await pg.evaluate(()=>{const m=document.querySelector('#main').getBoundingClientRect().right;return [...document.querySelectorAll('#main *')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>m+1).slice(0,3).map(e=>e.tagName+'.'+e.className)});if(wide.length)errs.push(`${name} ${p}: content past main edge: ${wide.join(', ')}`);
+   const wide=await pg.evaluate(()=>{const m=document.querySelector('#main').getBoundingClientRect().right;return [...document.querySelectorAll('#main *')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>m+1&&!e.closest('.scroll')).slice(0,3).map(e=>e.tagName+'.'+e.className)});if(wide.length)errs.push(`${name} ${p}: content past main edge: ${wide.join(', ')}`);
    await pg.screenshot({path:path.join(out,`${name}-${p}.png`),fullPage:p!=='coach'})}
   await ctx.close()}
  await b.close();if(errs.length){console.log(errs.join('\n'));process.exit(1)}console.log('ok: '+pages.length*4+' screens (light and dark), no errors')})();

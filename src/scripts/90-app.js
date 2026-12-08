@@ -19,7 +19,7 @@ function chromeInit(){
  <div class="ng">Pillars</div>
  <div class="slid off" id="slid" role="group" aria-label="Pillars"><i class="sl-track"><i class="sl-fill"></i></i>${PK.map(p=>`<a class="sl-stop p-${p}" data-n="${p}" href="#/${p}" title="${PL[p].n}"><span class="sl-node">${ico(PL[p].ic,21)}</span><b class="lbl">${PL[p].n}</b><small class="num lbl"></small></a>`).join('')}<div class="sl-thumb" id="thumb" aria-hidden="true"></div></div>
  <div class="navfoot"><a class="lv" href="#/settings" aria-label="Profile and settings"></a><p class="pv">Preview with sample data</p></div>`;
- $('#mtop').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a><a class="chip p-plan" href="#/settings" id="mstk"></a><a class="ib" data-n="coach" href="#/coach" aria-label="Coach" style="--c:var(--build)">${ico('coach',20)}</a><a class="ib" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a>`;
+ $('#mtop').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a><a class="ib" data-n="coach" href="#/coach" aria-label="Coach" style="--c:var(--build)">${ico('coach',20)}</a><a class="ib" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a>`;
  $('#tabs').innerHTML=`<i class="tabs-ind"></i>`+ORD.map(k=>`<a class="tab ${k==='home'?'':'p-'+k}" data-n="${k}" href="#/${k}">${ico(k==='home'?'home':PL[k].ic,22)}${k==='home'?'Home':PL[k].n}</a>`).join('');
  slideEvents()}
 
@@ -29,7 +29,7 @@ function chromeUpdate(r){const b=base(r),i=PK.indexOf(b),L=level(),a=$('#app');
  const s=$('#slid');s.classList.toggle('off',i<0);if(i>=0){s.style.setProperty('--i',i);s.style.setProperty('--c',`var(--${PK[i]})`);$('.sl-fill',s).style.height=i*STEP+'px'}
  $$('.sl-stop small',s).forEach((e,k)=>{const g=prog(PK[k]);e.textContent=g.d+'/'+g.n});
  $('.lv').innerHTML=`${lauBadge(L.lvl,1)}<div><b>${L.rank}</b><small class="num">${L.into} / ${L.need} XP</small>${bar(L.pct,'var(--build)')}</div>`;
- $('#mstk').innerHTML=`${ico('flame',14)}<span class="num">${S.streak}</span>`;$('#mstk').setAttribute('aria-label','Streak '+S.streak+' days');
+ 
  const t=$('#tabs'),ti=ORD.indexOf(b);t.classList.toggle('off',ti<0);if(ti>=0){t.style.setProperty('--ti',ti);t.style.setProperty('--c',b==='home'?'var(--ink)':`var(--${b})`)}
  renderUpn();renderRail()}
 

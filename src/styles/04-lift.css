@@ -210,3 +210,71 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .vs{color:var(--mut);font-size:13px;margin-top:10px}
 .hse .prt{font-size:11.5px;color:var(--mut);font-weight:650;margin-left:2px}
 .hsh>span{min-width:76px;text-align:right}
+
+/* ---------- round 3: ink marks, calm colour, visible targets ---------- */
+.dbar .bar i,.spr .bar i{background:var(--ink);box-shadow:none}
+.snote{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;color:var(--mut);font-size:13.5px}
+.sr{grid-template-columns:28px minmax(0,1fr) 72px 60px 52px}
+.sck{width:48px;height:48px;border-color:var(--mut)}
+.sck.on{border-color:var(--btn)}
+.ib.q{background:var(--t2);color:var(--ink)}
+.btn.ghost{box-shadow:inset 0 0 0 1.5px var(--line2)}
+.rbar .btn{min-height:46px}
+.sr.on .sin{border:1.5px solid var(--line2);background:var(--t2)}
+.prb b{color:var(--btn-ink)}
+.prb.in{position:relative;right:auto;top:auto;display:inline-grid;margin-right:4px;width:26px;height:26px}
+.sn2 .sm2{margin-left:8px;height:22px;font-size:11px;vertical-align:middle}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips.scroll .chip{flex:none}
+.prx{display:flex;align-items:center;gap:5px;color:var(--ink);font-weight:650;margin-top:2px}
+.tr{color:var(--mut)}
+.lc .al{font-size:12px}
+.kc .hx small{font-weight:650}
+.sn .prb.in{margin:0;width:28px;height:28px}.sn .prb.in b{font-size:9px}
+
+/* ---------- round 4: pillar strip, start pill, calmer logger, ink charts ---------- */
+.pstrip{display:flex;gap:8px;margin-top:4px}
+.ps{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;color:var(--mut)}
+.ps span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line2)}
+.ps.on span{background:var(--btn);border:2px solid var(--btn);color:var(--btn-ink)}
+.ps small{font-size:12px;font-weight:650}
+.ps.on{color:var(--ink)}
+.dnote{color:var(--mut);font-size:13px;margin-top:12px}
+.dbig h1{font-size:clamp(48px,13vw,68px)}
+.kck.go{width:auto;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.btn{min-height:48px}.btn.sm{min-height:46px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hcw{container-type:inline-size;width:100%}
+.hcomb{--hs:min(84px,calc((100cqw - 20px) / 4))}
+.rdy.sub{margin-top:6px;font-size:13px}
+.sr.nx .sck{border-color:var(--ink);box-shadow:0 0 0 4px var(--t2)}
+.sr.on{background:var(--t1);border-radius:14px}
+.adde{border-style:solid;border-width:1.5px}
+.rbar{background:var(--t2);color:var(--ink)}
+.rbar small{color:var(--mut)}
+.rbar .btn{background:var(--card);color:var(--ink)}
+.rbar .btn.pri{background:var(--btn);color:var(--btn-ink)}
+.rbar span{font-variant-numeric:tabular-nums}
+.lc .ln{stroke:var(--ink)}
+.lc .ar{fill:var(--t2)}
+.lc .pt2{stroke:var(--ink)}
+.dotk{border-color:var(--ink)}
+.spk polyline{stroke:var(--ink)}
+.bars.vol .b i{background:var(--t3)}
+.bars.vol .b.hi i{background:var(--ink)}
+.bars.vol .pl{flex-direction:column;justify-content:flex-end;align-items:center}
+.bars.vol .pl em{font-style:normal;font-size:11px;height:16px;color:var(--mut)}
+.bars.vol .pl i{height:calc((100% - 16px) * var(--h));min-height:3px}
+.bars.vol .lb{height:34px;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.15}
+.bars.vol .lb em{font-style:normal;font-size:11px;color:var(--dim)}
+.chips.scroll{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.lau svg{color:var(--ink)}
+.hwh{padding:0}
+.fn{font-size:12px;color:var(--mut);margin-top:6px}
+.hsh .chip{margin-top:6px;height:auto;min-height:28px;padding:4px 10px;white-space:normal}
+.dbig{row-gap:0;column-gap:14px}
+.dbig h1{font-size:clamp(46px,12vw,64px)}
+.dkept{padding-bottom:2px}
+.dbar{margin-top:14px;padding-top:14px}
+.dnote{margin-top:12px}
+.dh{margin-bottom:22px}

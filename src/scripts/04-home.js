@@ -1,25 +1,25 @@
 /* shared page pieces, the two marks (hexagon day markers, tally streaks), keep-cards, day header, and Home (Today) */
 const railBtn=()=>`<button class="ib deskonly ${S.railOn?'on':''}" data-a="rail" aria-pressed="${S.railOn}" aria-label="${S.railOn?'Hide':'Show'} calendar side panel" title="${S.railOn?'Hide':'Show'} calendar panel">${ico('cal',20)}</button>`;
 const sampleChip=()=>S.sample?'<span class="chip n">Sample data</span>':'';
-const statusPills=()=>`<div class="stp deskonly"><span class="chip n" title="Day streak">${ico('flame',14)}<span class="num">${S.streak}</span></span><span class="chip n num" title="Total XP">${S.xp.toLocaleString()} XP</span></div>`;
+const statusPills=()=>`<div class="stp deskonly"><span class="chip n num" title="Total XP">${S.xp.toLocaleString()} XP</span></div>`;
 const head=(ic,title,sub,right='')=>`<header class="ph"><div class="pht"><div class="pic">${ico(ic,26)}</div><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div></div><div class="phr">${sampleChip()}${statusPills()}${right}</div></header>`;
 const pageHead=(p,title,sub,right='',ic)=>head(ic||PL[p].ic,title,sub,right);
 /* the day header: a small kicker, ONE display line, one status line, a hairline and a slim progress bar (used by Today, Move, History, Progress) */
-const dayHead=o=>`<header class="dh ${o.cls||''}"><div class="dtop"><span class="dwd">${o.k}</span><span class="dtr">${o.chips||''}${sampleChip()}</span></div><div class="dbig"><h1>${o.big}</h1><span class="dkept num">${o.status||''}</span></div>${o.pct!=null?`<div class="dbar"><div class="bar" role="progressbar" aria-valuenow="${Math.round(o.pct*100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(o.label||'Progress')}"><i style="width:${Math.max(0,Math.min(1,o.pct))*100}%"></i></div><b class="num">${o.pl||Math.round(o.pct*100)+'%'}</b></div>`:''}${o.nav?`<div class="dnav">${o.nav}</div>`:''}</header>`;
+const dayHead=o=>`<header class="dh ${o.cls||''}"><div class="dtop"><span class="dwd">${o.k}</span><span class="dtr">${o.chips||''}${sampleChip()}</span></div><div class="dbig"><h1>${o.big}</h1><span class="dkept num">${o.status||''}</span></div>${o.pct!=null?`<div class="dbar"><div class="bar" role="progressbar" aria-valuenow="${Math.round(o.pct*100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(o.label||'Progress')}"><i style="width:${Math.max(0,Math.min(1,o.pct))*100}%"></i></div><b class="num">${o.pl||Math.round(o.pct*100)+'%'}</b></div>`:''}${o.note?`<div class="dnote">${o.note}</div>`:''}${o.nav?`<div class="dnav">${o.nav}</div>`:''}</header>`;
 const colsHTML=()=>`<div class="cols">${PK.map(p=>{const g=prog(p);return `<a class="col p-${p}${g.pct===1?' full':''}" href="#/${p}" aria-label="${PL[p].n}: ${g.d} of ${g.n} done"><i class="cap"></i><div class="shaft"><i style="height:${g.pct*100}%"></i></div><i class="base"></i><b>${PL[p].n}</b><small class="num">${g.d}/${g.n}</small></a>`}).join('')}</div>`;
 
 /* the two marks. Hexagon: filled = kept, double ring = today, hollow = planned, small dot = nothing. Tally: strokes in fives with a gate. */
 const HEX='12,1.5 21.2,6.75 21.2,17.25 12,22.5 2.8,17.25 2.8,6.75';
-const hexMark=(kind,s=24)=>{const a=`<svg class="hx-s" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round">`;
- if(kind==='kept')return a+`<polygon points="${HEX}" fill="var(--c)" stroke="var(--c)" stroke-width="2"/></svg>`;
- if(kind==='today-kept')return a+`<polygon points="${HEX}" fill="none" stroke="var(--c)" stroke-width="1.6"/><polygon points="12,6 17,9 17,15 12,18 7,15 7,9" fill="var(--c)" stroke="var(--c)" stroke-width="1.6"/></svg>`;
+const hexMark=(kind,s=24,col='var(--ink)')=>{const a=`<svg class="hx-s" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round">`;
+ if(kind==='kept')return a+`<polygon points="${HEX}" fill="${col}" stroke="${col}" stroke-width="2"/></svg>`;
+ if(kind==='today-kept')return a+`<polygon points="${HEX}" fill="none" stroke="${col}" stroke-width="1.6"/><polygon points="12,6 17,9 17,15 12,18 7,15 7,9" fill="${col}" stroke="${col}" stroke-width="1.6"/></svg>`;
  if(kind==='today')return a+`<polygon points="${HEX}" fill="none" stroke="var(--mut)" stroke-width="1.6"/><polygon points="12,7 16,9.5 16,14.5 12,17 8,14.5 8,9.5" fill="none" stroke="var(--mut)" stroke-width="1.4"/></svg>`;
- if(kind==='planned')return a+`<polygon points="${HEX}" fill="none" stroke="var(--line2)" stroke-width="1.8"/></svg>`;
- return a+`<polygon points="12,8 15.5,10 15.5,14 12,16 8.5,14 8.5,10" fill="var(--line2)" stroke="var(--line2)" stroke-width="1.5"/></svg>`};
+ if(kind==='planned')return a+`<polygon points="${HEX}" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg>`;
+ return a+`<circle cx="12" cy="12" r="3.6" fill="var(--dim)" fill-opacity=".55"/></svg>`};
 const hexRow=p=>`<div class="hexrow" role="img" aria-label="Last 7 days: ${last7().filter(x=>keptOn(p,x.date)).length} kept">${last7().map(x=>{const k=keptOn(p,x.date);const kind=x.today?(k?'today-kept':'today'):(k?'kept':'none');return `<div class="hx ${x.today?'td':''}">${hexMark(kind,26)}<small>${x.today?'Today':DAYS[x.i]}</small></div>`}).join('')}</div>`;
-function tally(n,groups=2){const W=groups*30,k=Math.min(n,groups*5);let s=`<svg class="tally" width="${W}" height="30" viewBox="0 0 ${W} 30" role="img" aria-label="${n} in a row" stroke-linecap="round">`;
- for(let g=0;g<groups;g++){const x0=g*30+3,inG=Math.max(0,Math.min(5,k-g*5));for(let i=0;i<4;i++)s+=`<line x1="${x0+i*6}" y1="4" x2="${x0+i*6}" y2="26" stroke="${i<inG?'var(--ink)':'var(--line2)'}" stroke-width="${i<inG?3:2.4}"/>`;
-  s+=`<line x1="${x0-3}" y1="23" x2="${x0+25}" y2="7" stroke="${inG>=5?'var(--ink)':'transparent'}" stroke-width="3"/>`}
+function tally(n,groups=2){const W=groups*32,k=Math.min(n,groups*5);let s=`<svg class="tally" width="${W}" height="34" viewBox="0 0 ${W} 34" role="img" aria-label="${n} in a row" stroke-linecap="round">`;
+ for(let g=0;g<groups;g++){const x0=g*32+4,inG=Math.max(0,Math.min(5,k-g*5));for(let i=0;i<4;i++)s+=`<line x1="${x0+i*6.5}" y1="4" x2="${x0+i*6.5}" y2="30" stroke="${i<inG?'var(--ink)':'var(--line2)'}" stroke-width="${i<inG?4:3}"/>`;
+  s+=`<line x1="${x0-3}" y1="27" x2="${x0+25}" y2="8" stroke="${inG>=5?'var(--ink)':'transparent'}" stroke-width="4"/>`}
  return s+'</svg>'}
 
 /* one card per pillar, always the same anatomy: icon tile + name + one line | state control | seven markers | tally, middle text, numeral and unit */
@@ -31,7 +31,7 @@ function keepInfo(p){const done=keptToday(p);
  if(p==='rest')return{done,sub:`Goal ${hrs(sleepTarget())}`,mid:lastSleep()?`${hrs(lastSleep())} last night`:'Not logged',n:st,num:st,unit:u};
  if(p==='mind')return{done,sub:'Mood, breath, journal',mid:S.d.mood?moodNames[S.d.mood]:'Not checked in',n:st,num:st,unit:u};
  return{done,sub:'Your top three',mid:`${priDone()} of 3 done`,n:st,num:st,unit:u}}
-function keepCard(p){const i=keepInfo(p),ctl=i.done?`<span class="kck on" role="img" aria-label="Kept today">${ico('check',26)}</span>`:i.ctl?`<button class="kck go" data-a="${i.ctl==='resume'?'resume':'startToday'}" aria-label="${i.ctl==='resume'?'Resume workout':'Start workout'}">${ico('play',24)}</button>`:`<a class="kck" href="#/${p}" aria-label="Open ${PL[p].n}">${ico('plus',26)}</a>`;
+function keepCard(p){const i=keepInfo(p),ctl=i.done?`<span class="kck on" role="img" aria-label="Kept today">${ico('check',26)}</span>`:i.ctl?`<button class="kck go" data-a="${i.ctl==='resume'?'resume':'startToday'}" aria-label="${i.ctl==='resume'?'Resume workout':'Start workout'}">${ico('play',18)}<span>${i.ctl==='resume'?'Resume':'Start'}</span></button>`:`<a class="kck" href="#/${p}" aria-label="Open ${PL[p].n}">${ico('plus',26)}</a>`;
  return `<article class="kc ${i.done?'done':'pend'} p-${p}"><div class="kh"><div class="kic">${ico(PL[p].ic,26)}</div><div class="kt"><h3><a href="#/${p}">${PL[p].n}</a></h3><p>${esc(i.sub)}</p></div>${ctl}</div>${hexRow(p)}<div class="kf">${tally(i.n)}<span class="km num">${esc(i.mid)}</span><span class="kn"><b class="num">${i.num}</b><small>${i.unit}</small></span></div></article>`}
 
 function insight(){const ls=lastSleep(),tg=sleepTarget(),ft=fuelTot(),pl=S.set.p-ft.p,wd=hm(mins(S.set.bed)-30);
@@ -40,11 +40,12 @@ function insight(){const ls=lastSleep(),tg=sleepTarget(),ft=fuelTot(),pl=S.set.p
  if(pl>40)return{p:'fuel',t:`${pl} g of protein still to go`,d:'A Greek yoghurt and a shake would close most of the gap.',a:[['Open Fuel','go','fuel']]};
  return{p:'plan',t:'You’re on track today',d:`${PK.filter(keptToday).length} of 5 pillars kept. Take a look at tomorrow before you finish.`,a:[['Open Plan','go','plan']]}}
 
+const pstrip=()=>`<div class="pstrip" role="list">${PK.map(p=>{const k=keptToday(p);return `<a class="ps ${k?'on':''}" role="listitem" href="#/${p}" aria-label="${PL[p].n}: ${k?'kept':'not yet'}"><span>${ico(PL[p].ic,22)}</span><small>${PL[p].n}</small></a>`}).join('')}</div>`;
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
- return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of 5 kept',pct:kept/5,label:'Pillars kept today',cls:'p-move',chips:`<span class="chip n num" title="Level ${L.lvl}">Lv ${L.lvl} · ${L.rank}</span>`})}
+ return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of 5 kept',pct:kept/5,label:'Pillars kept today',cls:'p-move',note:pstrip(),chips:`<span class="chip n num" title="Level ${L.lvl}">Lv ${L.lvl} · ${L.rank}</span>`})}
  <div class="kcs">${PK.map(keepCard).join('')}</div>
  <section class="card p-${ins.p} tint mt"><div class="ins"><div class="ic">${ico('coach',22)}</div><div><span class="chip n" style="margin-bottom:8px">Demo coach</span><b>${esc(ins.t)}</b><p>${esc(ins.d)}</p><div class="a">${ins.a.map(x=>`<button class="btn sm ${x[2]==='coach'?'':'pri'}" data-a="${x[1]}" data-r="${x[2]}">${x[0]}</button>`).join('')}</div></div></div></section>
- ${S.sample?`<p class="snote">You are looking at sample data. <button class="lnk" data-a="fresh">Start fresh</button> to track your own training.</p>`:''}`};
+ ${S.sample?`<div class="snote"><span>You are looking at sample data.</span><button class="btn sm" data-a="fresh">Start fresh</button></div>`:''}`};
 
 Object.assign(ACT,{
  go(d){location.hash='#/'+d.r},

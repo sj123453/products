@@ -14,7 +14,7 @@ p{text-wrap:pretty}
 .skip:focus{top:12px}
 svg.i{flex:none;display:block}
 .num{font-variant-numeric:lining-nums}
-.sin,.sp,#el,#rtime,.tally,.hexrow small{font-variant-numeric:tabular-nums}
+#el,#rtime,.tally,.hexrow small{font-variant-numeric:tabular-nums}
 .mut{color:var(--mut)}.dim{color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 

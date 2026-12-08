@@ -37,6 +37,7 @@ const IC={
  bolt:'<path d="M13 3L5 13.500h6L10 21l8-10.500h-6z"/>',
  route:'<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.500"/>',
  pause:'<path d="M8 5v14M16 5v14"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>',
  play:'<path d="M7 4.500v15l12-7.500z"/>'
 };
 const ico=(n,s=20,x='')=>`<svg class="i ${x}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
