@@ -56,7 +56,7 @@ Object.assign(ACT,{
    if(r===''||!(+r>0)||(L.t==='w'&&w==='')){toast(`<b>Add ${L.t==='w'?'weight and reps':L.t==='time'?'seconds':'reps'}</b>`,'move');const inp=$(`.sin[data-e="${d.e}"][data-i="${d.i}"]`);inp&&inp.focus();return}
    s.w=w===''?0:w;s.r=r;s.done=1;
    if(L.t==='w'){const est=e1rm(s.w,s.r),prior=Math.max(bestE1(X.id),...X.sets.filter(x=>x.done&&x!==s).map(x=>e1rm(x.w,x.r)),0);if(prior>0&&est>prior+.05)s.pr=1}
-   REST.dur=L.big?150:90;REST.end=Date.now()+REST.dur*1000;save();paint();if(s.pr)burst($(`.sck[data-e="${d.e}"][data-i="${d.i}"]`),'move')}
+   REST.dur=L.big?150:90;REST.end=Date.now()+REST.dur*1000;save();paint();if(s.pr){burst($(`.sck[data-e="${d.e}"][data-i="${d.i}"]`),'move');toast(`<b>New personal best</b><span>${esc(L.n)} · est. 1RM ${fw(e1rm(s.w,s.r))}</span>`,'move')}const nx=$('.sr.nx');nx&&nx.scrollIntoView({block:'center',behavior:'smooth'})}
   else{s.done=0;delete s.pr;save();paint()}},
  sadd(d){const X=S.lift.active.ex[+d.e],l=X.sets[X.sets.length-1];X.sets.push({w:l&&l.done?l.w:'',r:l&&l.done?l.r:'',done:0});save();paint()},
  sdel(d){const X=S.lift.active.ex[+d.e];if(X.sets.length>1)X.sets.pop();save();paint()},

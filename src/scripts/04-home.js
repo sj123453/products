@@ -23,9 +23,10 @@ function tally(n,groups=2){const W=groups*32,k=Math.min(n,groups*5);let s=`<svg 
  return s+'</svg>'}
 
 /* one card per pillar, always the same anatomy: icon tile + name + one line | state control | seven markers | tally, middle text, numeral and unit */
+function nextWorkout(){const t=dow();for(let k=trainedToday()||!plannedKey()?1:0;k<8;k++){const i=(t+k)%7,key=S.lift.week[i];if(key&&S.lift.tpl[key])return{k:key,T:S.lift.tpl[key],when:k===0?'today':k===1?'tomorrow':DAYL[i]}}return null}
 function keepInfo(p){const done=keptToday(p);
  if(p==='move'){const k=plannedKey(),t=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr())[0]:null,ws=weekStreak();
-  return{done,sub:tn?`${tn.name} · ${tn.dur} min${tn.prs.length?' · '+tn.prs.length+' PR':''}`:k&&t?`${t.name} · ${t.ex.length} exercises`:'Rest day',mid:`${weekCount()} of ${weekTarget()} this week`,n:ws,num:ws,unit:ws===1?'week':'weeks',ctl:S.lift.active?'resume':'start'}}
+  return{done,sub:tn?`Done: ${tn.name} · ${tn.dur} min`:k&&t?`${t.name} · ${t.ex.length} exercises`:'Rest day',mid:tn&&nextWorkout()?`Next: ${nextWorkout().T.name}, ${nextWorkout().when}`:`${weekCount()} of ${weekTarget()} this week`,n:ws,num:ws,unit:ws===1?'week':'weeks',ctl:S.lift.active?'resume':'start'}}
  const st=streakOf(p),u=st===1?'day':'days';
  if(p==='fuel')return{done,sub:`Protein goal ${S.set.p} g`,mid:`${Math.round(fuelTot().p)} of ${S.set.p} g`,n:st,num:st,unit:u};
  if(p==='rest')return{done,sub:`Goal ${hrs(sleepTarget())}`,mid:lastSleep()?`${hrs(lastSleep())} last night`:'Not logged',n:st,num:st,unit:u};
@@ -42,7 +43,7 @@ function insight(){const ls=lastSleep(),tg=sleepTarget(),ft=fuelTot(),pl=S.set.p
 
 const pstrip=()=>`<div class="pstrip" role="list">${PK.map(p=>{const k=keptToday(p);return `<a class="ps ${k?'on':''}" role="listitem" href="#/${p}" aria-label="${PL[p].n}: ${k?'kept':'not yet'}"><span>${ico(PL[p].ic,22)}</span><small>${PL[p].n}</small></a>`}).join('')}</div>`;
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
- return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of 5 kept',pct:kept/5,label:'Pillars kept today',cls:'p-move',note:pstrip(),chips:`<span class="chip n num" title="Level ${L.lvl}">Lv ${L.lvl} · ${L.rank}</span>`})}
+ return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of 5 kept',pct:kept/5,label:'Pillars kept today',cls:'p-move',note:kept===5?'All five pillars kept today':'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '),chips:`<span class="chip n num" title="Level ${L.lvl}">Lv ${L.lvl} · ${L.rank}</span>`})}
  <div class="kcs">${PK.map(keepCard).join('')}</div>
  <section class="card p-${ins.p} tint mt"><div class="ins"><div class="ic">${ico('coach',22)}</div><div><span class="chip n" style="margin-bottom:8px">Demo coach</span><b>${esc(ins.t)}</b><p>${esc(ins.d)}</p><div class="a">${ins.a.map(x=>`<button class="btn sm ${x[2]==='coach'?'':'pri'}" data-a="${x[1]}" data-r="${x[2]}">${x[0]}</button>`).join('')}</div></div></div></section>
  ${S.sample?`<div class="snote"><span>You are looking at sample data.</span><button class="btn sm" data-a="fresh">Start fresh</button></div>`:''}`};

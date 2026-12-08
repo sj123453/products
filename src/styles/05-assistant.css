@@ -28,3 +28,17 @@ body.aiopen{overflow:hidden}
 .aiacc p{margin:4px 0 0;line-height:1.5}
 .aidemo{margin-top:8px;text-align:center;font-size:12px;color:var(--dim)}
 .aihb{display:flex;gap:6px;flex:none}
+
+/* round 5 */
+.nxl{margin:10px 0 0;color:var(--mut);font-size:14.5px}.nxl b{color:var(--ink)}
+.rng{margin-bottom:14px}
+.rkx b{color:var(--card)}
+.rks .bar i{background:var(--ink)}
+.tr small{font-size:11px;font-weight:600;color:var(--mut)}
+.hc small,.hc.ok small{color:var(--ink);font-weight:700}
+.stat b{font-size:clamp(17px,2vw,22px)}
+.rbar{background:var(--card);box-shadow:0 0 0 1px var(--hair)}
+.sh{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.sr.nx{background:var(--t2);border-radius:16px;box-shadow:inset 3px 0 0 var(--ink)}
+.sr .sh2,.sets .hd,.sets .hd span{color:var(--mut)}
+.lg{margin-bottom:6px}
