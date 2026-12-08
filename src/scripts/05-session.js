@@ -27,9 +27,9 @@ PAGES.session=()=>{const A=S.lift.active;
  if(!A)return `${head('move','Workout','Nothing in progress.')}<section class="card"><h2>Start a workout</h2><p class="mut" style="margin-bottom:16px">Your last numbers are filled in for you, so logging a set is one tap.</p><div class="phr">${plannedKey()?`<button class="btn pri" data-a="startToday">Start ${esc(S.lift.tpl[plannedKey()].name)}</button>`:''}<button class="btn" data-a="build">Build a workout</button><button class="btn ghost" data-a="startEmpty">Empty workout</button></div></section>`;
  const tot=A.ex.reduce((n,e)=>n+e.sets.length,0),done=A.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
  NEXT=null;A.ex.some((X,e)=>X.sets.some((st,i)=>{if(!st.done){NEXT={e,i};return true}}));
- return `<div class="sess"><header class="sh"><div class="sh1"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b><small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small>${S.sample?'<span class="chip n sm2">Sample data</span>':''}</div><button class="btn pri sm" data-a="finish">Finish</button></div>
+ return `<div class="sess"><header class="sh"><div class="sh1"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b><small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small>${S.sample?'<span class="chip n sm2">Sample data</span>':''}</div><button class="ib phonly" data-a="aiopen" aria-label="Assistant">${ico('coach',20)}</button><button class="btn pri sm" data-a="finish">Finish</button></div>
  <div class="spr"><div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${tot}" aria-label="Sets done"><i style="width:${tot?done/tot*100:0}%"></i></div><small class="num">${done} of ${tot} sets</small></div>
- <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><small>Rest</small><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></header>
+ <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><small class="rst">Rest${NEXT?`<em>Next: ${esc(EXI[A.ex[NEXT.e].id].n)}, set ${NEXT.i+1}</em>`:''}</small><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></header>
  <div class="sxs">${A.ex.map(exCard).join('')}</div>
  <button class="btn adde" data-a="sadde">${ico('plus',18)}Add exercise</button></div>`};
 
@@ -56,7 +56,7 @@ Object.assign(ACT,{
    if(r===''||!(+r>0)||(L.t==='w'&&w==='')){toast(`<b>Add ${L.t==='w'?'weight and reps':L.t==='time'?'seconds':'reps'}</b>`,'move');const inp=$(`.sin[data-e="${d.e}"][data-i="${d.i}"]`);inp&&inp.focus();return}
    s.w=w===''?0:w;s.r=r;s.done=1;
    if(L.t==='w'){const est=e1rm(s.w,s.r),prior=Math.max(bestE1(X.id),...X.sets.filter(x=>x.done&&x!==s).map(x=>e1rm(x.w,x.r)),0);if(prior>0&&est>prior+.05)s.pr=1}
-   REST.dur=L.big?150:90;REST.end=Date.now()+REST.dur*1000;save();paint();if(s.pr){burst($(`.sck[data-e="${d.e}"][data-i="${d.i}"]`),'move');toast(`<b>New personal best</b><span>${esc(L.n)} · est. 1RM ${fw(e1rm(s.w,s.r))}</span>`,'move')}const nx=$('.sr.nx');nx&&nx.scrollIntoView({block:'center',behavior:'smooth'})}
+   REST.dur=L.big?150:90;REST.end=Date.now()+REST.dur*1000;save();paint();if(s.pr){burst($(`.sck[data-e="${d.e}"][data-i="${d.i}"]`),'move');toast(`<b>New best</b><span>${esc(L.n)} · ${fw(e1rm(s.w,s.r))}</span>`,'move')}const nx=$('.sr.nx');nx&&nx.scrollIntoView({block:'center',behavior:'smooth'})}
   else{s.done=0;delete s.pr;save();paint()}},
  sadd(d){const X=S.lift.active.ex[+d.e],l=X.sets[X.sets.length-1];X.sets.push({w:l&&l.done?l.w:'',r:l&&l.done?l.r:'',done:0});save();paint()},
  sdel(d){const X=S.lift.active.ex[+d.e];if(X.sets.length>1)X.sets.pop();save();paint()},

@@ -13,7 +13,7 @@ const HEX='12,1.5 21.2,6.75 21.2,17.25 12,22.5 2.8,17.25 2.8,6.75';
 const hexMark=(kind,s=24,col='var(--ink)')=>{const a=`<svg class="hx-s" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round">`;
  if(kind==='kept')return a+`<polygon points="${HEX}" fill="${col}" stroke="${col}" stroke-width="2"/></svg>`;
  if(kind==='today-kept')return a+`<polygon points="${HEX}" fill="none" stroke="${col}" stroke-width="1.6"/><polygon points="12,6 17,9 17,15 12,18 7,15 7,9" fill="${col}" stroke="${col}" stroke-width="1.6"/></svg>`;
- if(kind==='today')return a+`<polygon points="${HEX}" fill="none" stroke="var(--mut)" stroke-width="1.6"/><polygon points="12,7 16,9.5 16,14.5 12,17 8,14.5 8,9.5" fill="none" stroke="var(--mut)" stroke-width="1.4"/></svg>`;
+ if(kind==='today')return a+`<polygon points="${HEX}" fill="none" stroke="${col}" stroke-width="1.6"/><polygon points="12,7 16,9.5 16,14.5 12,17 8,14.5 8,9.5" fill="none" stroke="${col}" stroke-width="1.4"/></svg>`;
  if(kind==='planned')return a+`<polygon points="${HEX}" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg>`;
  return a+`<circle cx="12" cy="12" r="3.6" fill="var(--dim)" fill-opacity=".55"/></svg>`};
 const hexRow=p=>`<div class="hexrow" role="img" aria-label="Last 7 days: ${last7().filter(x=>keptOn(p,x.date)).length} kept">${last7().map(x=>{const k=keptOn(p,x.date);const kind=x.today?(k?'today-kept':'today'):(k?'kept':'none');return `<div class="hx ${x.today?'td':''}">${hexMark(kind,26)}<small>${x.today?'Today':DAYS[x.i]}</small></div>`}).join('')}</div>`;
@@ -26,14 +26,14 @@ function tally(n,groups=2){const W=groups*32,k=Math.min(n,groups*5);let s=`<svg 
 function nextWorkout(){const t=dow();for(let k=trainedToday()||!plannedKey()?1:0;k<8;k++){const i=(t+k)%7,key=S.lift.week[i];if(key&&S.lift.tpl[key])return{k:key,T:S.lift.tpl[key],when:k===0?'today':k===1?'tomorrow':DAYL[i]}}return null}
 function keepInfo(p){const done=keptToday(p);
  if(p==='move'){const k=plannedKey(),t=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr())[0]:null,ws=weekStreak();
-  return{done,sub:tn?`Done: ${tn.name} · ${tn.dur} min`:k&&t?`${t.name} · ${t.ex.length} exercises`:'Rest day',mid:tn&&nextWorkout()?`Next: ${nextWorkout().T.name}, ${nextWorkout().when}`:`${weekCount()} of ${weekTarget()} this week`,n:ws,num:ws,unit:ws===1?'week':'weeks',ctl:S.lift.active?'resume':'start'}}
+  return{done,sub:tn?`Done: ${tn.name} · ${tn.dur} min`:k&&t?`${t.name} · ${t.ex.length} exercises`:'Rest day',mid:tn&&nextWorkout()?`Start ${nextWorkout().T.name} (${nextWorkout().when}) ›`:`${weekCount()} of ${weekTarget()} this week`,nx:tn?nextWorkout():null,n:ws,num:ws,unit:ws===1?'week':'weeks',ctl:S.lift.active?'resume':'start'}}
  const st=streakOf(p),u=st===1?'day':'days';
  if(p==='fuel')return{done,sub:`Protein goal ${S.set.p} g`,mid:`${Math.round(fuelTot().p)} of ${S.set.p} g`,n:st,num:st,unit:u};
  if(p==='rest')return{done,sub:`Goal ${hrs(sleepTarget())}`,mid:lastSleep()?`${hrs(lastSleep())} last night`:'Not logged',n:st,num:st,unit:u};
  if(p==='mind')return{done,sub:'Mood, breath, journal',mid:S.d.mood?moodNames[S.d.mood]:'Not checked in',n:st,num:st,unit:u};
  return{done,sub:'Your top three',mid:`${priDone()} of 3 done`,n:st,num:st,unit:u}}
 function keepCard(p){const i=keepInfo(p),ctl=i.done?`<span class="kck on" role="img" aria-label="Kept today">${ico('check',26)}</span>`:i.ctl?`<button class="kck go" data-a="${i.ctl==='resume'?'resume':'startToday'}" aria-label="${i.ctl==='resume'?'Resume workout':'Start workout'}">${ico('play',18)}<span>${i.ctl==='resume'?'Resume':'Start'}</span></button>`:`<a class="kck" href="#/${p}" aria-label="Open ${PL[p].n}">${ico('plus',26)}</a>`;
- return `<article class="kc ${i.done?'done':'pend'} p-${p}"><div class="kh"><div class="kic">${ico(PL[p].ic,26)}</div><div class="kt"><h3><a href="#/${p}">${PL[p].n}</a></h3><p>${esc(i.sub)}</p></div>${ctl}</div>${hexRow(p)}<div class="kf">${tally(i.n)}<span class="km num">${esc(i.mid)}</span><span class="kn"><b class="num">${i.num}</b><small>${i.unit}</small></span></div></article>`}
+ return `<article class="kc ${i.done?'done':'pend'} p-${p}"><div class="kh"><div class="kic">${ico(PL[p].ic,26)}</div><div class="kt"><h3><a href="#/${p}">${PL[p].n}</a></h3><p>${esc(i.sub)}</p></div>${ctl}</div>${hexRow(p)}<div class="kf">${tally(i.n)}${i.nx?`<button class="km lk2" data-a="startTpl" data-k="${i.nx.k}">${esc(i.mid)}</button>`:`<span class="km num">${esc(i.mid)}</span>`}<span class="kn"><b class="num">${i.num}</b><small>${i.unit}</small></span></div></article>`}
 
 function insight(){const ls=lastSleep(),tg=sleepTarget(),ft=fuelTot(),pl=S.set.p-ft.p,wd=hm(mins(S.set.bed)-30);
  if(ls&&ls<tg-.5)return{p:'rest',t:`You slept ${hrs(ls)}, ${Math.round((tg-ls)*60)} min under your goal`,d:`I’d keep today’s session steady and start your wind-down at ${wd} tonight.`,a:[['Open Rest','go','rest'],['Ask Coach','go','coach']]};
@@ -45,7 +45,7 @@ const pstrip=()=>`<div class="pstrip" role="list">${PK.map(p=>{const k=keptToday
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
  return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of 5 kept',pct:kept/5,label:'Pillars kept today',cls:'p-move',note:kept===5?'All five pillars kept today':'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '),chips:`<span class="chip n num" title="Level ${L.lvl}">Lv ${L.lvl} · ${L.rank}</span>`})}
  <div class="kcs">${PK.map(keepCard).join('')}</div>
- <section class="card p-${ins.p} tint mt"><div class="ins"><div class="ic">${ico('coach',22)}</div><div><span class="chip n" style="margin-bottom:8px">Demo coach</span><b>${esc(ins.t)}</b><p>${esc(ins.d)}</p><div class="a">${ins.a.map(x=>`<button class="btn sm ${x[2]==='coach'?'':'pri'}" data-a="${x[1]}" data-r="${x[2]}">${x[0]}</button>`).join('')}</div></div></div></section>
+ <section class="card mt" style="--c:var(--mut);--cx:var(--ink)"><div class="ins"><div class="ic">${ico('coach',22)}</div><div><span class="chip n" style="margin-bottom:8px">Demo coach</span><b>${esc(ins.t)}</b><p>${esc(ins.d)}</p><div class="a">${ins.a.map(x=>`<button class="btn sm ${x[2]==='coach'?'':'pri'}" data-a="${x[1]}" data-r="${x[2]}">${x[0]}</button>`).join('')}</div></div></div></section>
  ${S.sample?`<div class="snote"><span>You are looking at sample data.</span><button class="btn sm" data-a="fresh">Start fresh</button></div>`:''}`};
 
 Object.assign(ACT,{

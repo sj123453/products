@@ -83,7 +83,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   s=await S();ok(s.events.length===before+1&&s.events.some(e=>e.title==='Legs'&&e.start===1080&&e.day===(((new Date().getDay()+6)%7)+1)%7),name+': assistant added the event after a tap');
   await p.keyboard.press('Escape');ok((await p.locator('#ai .aip').count())===0,name+': Escape closes the assistant');
   await p.evaluate(()=>{const k=Object.keys(S.lift.tpl)[0];newSession(S.lift.tpl[k].name,k,S.lift.tpl[k].ex)});await p.waitForTimeout(300);
-  await p.locator('#aifab').click();await p.fill('#ai .cin input',"what's my next set");await p.press('#ai .cin input','Enter');await p.waitForSelector('#aichat .msg.ai:last-child .a .btn',{timeout:4000}).catch(()=>fails.push(name+': no next-set reply'));
+  await p.locator(w<1000?'.sh1 .phonly':'#aifab').click();await p.fill('#ai .cin input',"what's my next set");await p.press('#ai .cin input','Enter');await p.waitForSelector('#aichat .msg.ai:last-child .a .btn',{timeout:4000}).catch(()=>fails.push(name+': no next-set reply'));
   const ctx1=await p.evaluate(()=>ctxNow().session);ok(ctx1&&ctx1.next&&ctx1.setsTotal>0,name+': assistant context includes the workout in progress');
   await p.locator('#aichat .msg.ai .a .btn').last().click();await p.waitForTimeout(250);
   ok((await S()).lift.active.ex[0].sets.filter(x=>x.done).length===1,name+': assistant logged the next set mid-workout');
