@@ -19,7 +19,7 @@ function chromeInit(){
  <div class="ng">Pillars</div>
  <div class="slid off" id="slid" role="group" aria-label="Pillars"><i class="sl-track"><i class="sl-fill"></i></i>${PK.map(p=>`<a class="sl-stop p-${p}" data-n="${p}" href="#/${p}" title="${PL[p].n}"><span class="sl-node">${ico(PL[p].ic,21)}</span><b class="lbl">${PL[p].n}</b><small class="num lbl"></small></a>`).join('')}<div class="sl-thumb" id="thumb" aria-hidden="true"></div></div>
  <div class="navfoot"><a class="lv" href="#/settings" aria-label="Profile and settings"></a><p class="pv">Preview with sample data</p></div>`;
- $('#mtop').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a><a class="ib" data-n="coach" href="#/coach" aria-label="Coach" style="--c:var(--build)">${ico('coach',20)}</a><a class="ib" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a>`;
+ $('#mtop').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--build)">${ico('coach',20)}</button><a class="ib" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a>`;
  $('#tabs').innerHTML=`<i class="tabs-ind"></i>`+ORD.map(k=>`<a class="tab ${k==='home'?'':'p-'+k}" data-n="${k}" href="#/${k}">${ico(k==='home'?'home':PL[k].ic,22)}${k==='home'?'Home':PL[k].n}</a>`).join('');
  slideEvents()}
 

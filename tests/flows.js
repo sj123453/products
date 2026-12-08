@@ -75,6 +75,19 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   // Coach
   await go('coach');await p.fill('.cin input','how did I sleep');await p.locator('.cin button').click();await p.waitForSelector('.msg.ai:not(.typing) .a',{timeout:4000}).catch(()=>fails.push(name+': coach reply timed out'));
   ok((await p.locator('.msg.ai').count())>=2,name+': coach replied');
+  // Assistant: opens on every page, schedules from plain words, logs a set mid-workout, closes with Escape
+  await go('home');const open=()=>p.locator(w<1000?'.mtop [data-a=aiopen]':'#aifab').click();
+  await open();await p.waitForSelector('#ai .aip');ok((await p.locator('#ai .chip',{hasText:'Demo'}).count())===1,name+': assistant is labelled demo');
+  await p.fill('#ai .cin input','schedule legs at 6pm tomorrow');await p.press('#ai .cin input','Enter');await p.waitForSelector('#aichat .msg.ai:last-child .a .btn',{timeout:4000}).catch(()=>fails.push(name+': assistant proposed no action'));
+  const before=(await S()).events.length;await p.locator('#aichat .msg.ai .a .btn').last().click();await p.waitForTimeout(200);
+  s=await S();ok(s.events.length===before+1&&s.events.some(e=>e.title==='Legs'&&e.start===1080&&e.day===(((new Date().getDay()+6)%7)+1)%7),name+': assistant added the event after a tap');
+  await p.keyboard.press('Escape');ok((await p.locator('#ai .aip').count())===0,name+': Escape closes the assistant');
+  await p.evaluate(()=>{const k=Object.keys(S.lift.tpl)[0];newSession(S.lift.tpl[k].name,k,S.lift.tpl[k].ex)});await p.waitForTimeout(300);
+  await p.locator('#aifab').click();await p.fill('#ai .cin input',"what's my next set");await p.press('#ai .cin input','Enter');await p.waitForSelector('#aichat .msg.ai:last-child .a .btn',{timeout:4000}).catch(()=>fails.push(name+': no next-set reply'));
+  const ctx1=await p.evaluate(()=>ctxNow().session);ok(ctx1&&ctx1.next&&ctx1.setsTotal>0,name+': assistant context includes the workout in progress');
+  await p.locator('#aichat .msg.ai .a .btn').last().click();await p.waitForTimeout(250);
+  ok((await S()).lift.active.ex[0].sets.filter(x=>x.done).length===1,name+': assistant logged the next set mid-workout');
+  await p.keyboard.press('Escape');await p.evaluate(()=>{S.lift.active=null;REST.end=0;save()});
   // Start fresh: clears the sample, keeps the routine
   await go('home');await p.locator('[data-a=fresh]').first().click();await p.fill('#n-n','Sam');await p.locator('.mdl button[type=submit]').click();await p.waitForTimeout(200);
   s=await S();ok(!s.sample&&s.set.name==='Sam'&&s.lift.sessions.length===0&&Object.keys(s.lift.tpl).length>=4,name+': start fresh clears sample data and keeps the routine');

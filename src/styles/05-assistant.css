@@ -1,0 +1,30 @@
+/* Assistant: floating button and the app-wide panel */
+.aifab{position:fixed;right:24px;bottom:24px;z-index:var(--z-sticky);display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:650;font-size:14.5px;box-shadow:0 10px 28px -10px rgba(15,23,43,.45),0 0 0 1px var(--hair)}
+.aifab:hover{transform:translateY(-1px)}
+.app[data-route=coach]~.aifab,body.aiopen .aifab,body.aiopen .app[data-route=session]~.aifab{display:none!important}
+@media(min-width:1000px){.app:not(.norail)~.aifab{right:calc(var(--rail-w) + 24px)}}
+/* phone: the top bar has the assistant button; the floating one only shows mid-workout, where there is no top bar */
+@media(max-width:999px){.aifab{display:none}.app[data-route=session]~.aifab{display:inline-flex;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));padding:0;width:52px;min-height:52px;justify-content:center}.aifab span{display:none}.app[data-route=session] .main{padding-bottom:96px}}
+body.aiopen .tst{bottom:auto;top:16px}
+body.aiopen{overflow:hidden}
+.aibg{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--scrim);animation:fi .2s}
+.aip{position:fixed;z-index:calc(var(--z-sheet) + 1);display:flex;flex-direction:column;background:var(--card);box-shadow:var(--shadow);overflow:hidden;animation:up .3s var(--ease)}
+@media(min-width:1000px){.aip{top:0;right:0;bottom:0;width:420px;border-left:1px solid var(--hair);padding:18px 20px 16px;animation:none}}
+@media(max-width:999px){.aip{left:0;right:0;bottom:0;height:min(86dvh,720px);border-radius:28px 28px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}}
+.aih{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.aht{display:flex;align-items:center;gap:12px;min-width:0}
+.aiic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--t2);color:var(--ink);flex:none}
+.aih h2{display:flex;align-items:center;gap:8px;font-size:17px;margin:0}
+.aih p{color:var(--mut);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aip .chat{flex:1;min-height:0;overflow-y:auto;padding:14px 2px;overscroll-behavior:contain}
+.aip .msg{max-width:92%;box-shadow:none;border:1px solid var(--hair)}
+.aip .msg.me{border-color:transparent}
+.aip .sug{flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}
+.aip .sug::-webkit-scrollbar{display:none}
+.aip .sug .chip{flex:none}
+.aip .cin{position:static;bottom:auto}
+.aiacc{margin-top:10px;font-size:12.5px;color:var(--mut)}
+.aiacc summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.aiacc p{margin:4px 0 0;line-height:1.5}
+.aidemo{margin-top:8px;text-align:center;font-size:12px;color:var(--dim)}
+.aihb{display:flex;gap:6px;flex:none}

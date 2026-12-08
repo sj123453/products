@@ -24,7 +24,7 @@ NODE_PATH=/opt/node22/lib/node_modules node tests/flows.js     # clicks through 
 
 ## Seams for the next phases
 - **Backend:** `Store` in `src/scripts/02-state.js` is the only code that touches `localStorage`. Replace it with API calls (accounts, sync).
-- **AI coach:** `PentadAI.reply(text, ctx)` in `src/scripts/10-coach.js`. `ctx` is a JSON snapshot of all five pillars. Return `{text, actions}`.
+- **AI assistant (app-wide):** a button on every page (top bar on phone, floating on laptop and mid-workout) opens a panel that shares the Coach conversation. Plug your AI in at `PentadAI.reply(text, ctx, tools)` (`src/scripts/10-coach.js`; the panel, ctx extras and tools live in `src/scripts/12-assistant.js`). `ctx` = all five pillars plus `where` (current page), `session` (the workout in progress: sets, kg, next set, rest timer) and `week` (calendar). `tools.spec` lists what it can do (open pages, add calendar events, start a workout, log a set, rest timer, water, mood); `tools.run(name,args)` does one. Return `{text, actions:[{label, do:'tool', name, args}]}`: each action is a button and nothing changes until the user taps. Until then simple rules answer and the panel says Demo.
 - **Payments:** none yet. Nothing in the UI promises a price.
 
 Design notes: `docs/superpowers/specs/2026-11-29-pentad-design.md`.
