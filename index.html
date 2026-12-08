@@ -1217,7 +1217,7 @@ function tally(n,groups=2){const W=groups*32,k=Math.min(n,groups*5);let s=`<svg 
 function nextWorkout(){const t=dow();for(let k=trainedToday()||!plannedKey()?1:0;k<8;k++){const i=(t+k)%7,key=S.lift.week[i];if(key&&S.lift.tpl[key])return{k:key,T:S.lift.tpl[key],when:k===0?'today':k===1?'tomorrow':DAYL[i]}}return null}
 function keepInfo(p){const done=keptToday(p);
  if(p==='move'){const k=plannedKey(),t=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr())[0]:null,ws=weekStreak();
-  return{done,sub:tn?`Done: ${tn.name} · ${tn.dur} min`:k&&t?`${t.name} · ${t.ex.length} exercises`:'Rest day',mid:tn&&nextWorkout()?`Start ${nextWorkout().T.name} (${nextWorkout().when}) ›`:`${weekCount()} of ${weekTarget()} this week`,nx:tn?nextWorkout():null,n:ws,num:ws,unit:ws===1?'week':'weeks',ctl:S.lift.active?'resume':'start'}}
+  return{done,sub:tn?`Done: ${tn.name} · ${tn.dur} min`:k&&t?`${t.name} · ${t.ex.length} exercises`:'Rest day',mid:tn&&nextWorkout()?`Start ${nextWorkout().T.name} ›`:`${weekCount()} of ${weekTarget()} this week`,nx:tn?nextWorkout():null,n:ws,num:ws,unit:ws===1?'week':'weeks',ctl:S.lift.active?'resume':'start'}}
  const st=streakOf(p),u=st===1?'day':'days';
  if(p==='fuel')return{done,sub:`Protein goal ${S.set.p} g`,mid:`${Math.round(fuelTot().p)} of ${S.set.p} g`,n:st,num:st,unit:u};
  if(p==='rest')return{done,sub:`Goal ${hrs(sleepTarget())}`,mid:lastSleep()?`${hrs(lastSleep())} last night`:'Not logged',n:st,num:st,unit:u};
