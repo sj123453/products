@@ -22,11 +22,12 @@ function buildPages(m){builtMode=m;const tb=MODES[m].tabs;
  <div class="navfoot"><a class="lv" href="#/review" aria-label="Level and stars"></a><p class="pv">Preview with sample data</p></div>`;
  $('#tabs').innerHTML=`<i class="tabs-ind"></i>`+tb.map(t=>`<a class="tab" data-n="${t[0]}" href="#/${t[0]}">${ico(t[2],22)}${t[1]}</a>`).join('')}
 
-function chromeUpdate(r){const m=base(r),mi=MORD.indexOf(m),ti=tabOf(r),L=level(),a=$('#app');lastMode=m;
+function chromeUpdate(r){const m=base(r),mi=MORD.indexOf(m),ti=tabOf(r),L=level(),a=$('#app');lastMode=m;if(modeOf(r))MLAST[m]=r;
  if(builtMode!==m)buildPages(m);
  const d=document.documentElement;d.dataset.mode=m;d.dataset.skin=schemeOf(m);
- a.dataset.route=r;d.dataset.route=r;a.classList.toggle('norail',!showRail(r));
- $$('.md').forEach(e=>{const on=e.dataset.m===m;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
+ a.dataset.route=r;d.dataset.route=r;a.classList.toggle('norail',!showRail(r));d.toggleAttribute('data-upn',r==='home'||m==='plan');
+ /* a mode's pill returns to the page you last had open there; tapping the mode you are in goes to its first page */
+ $$('.md').forEach(e=>{const k=e.dataset.m,on=k===m;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');e.setAttribute('href','#/'+(on?hubOf(k):MLAST[k]||hubOf(k)))});
  $('#modes').style.setProperty('--mi',mi);
  $$('[data-n]').forEach(e=>{const on=e.dataset.n===ti||(e.dataset.n==='settings'&&r==='settings')||(e.dataset.n==='coach'&&r==='coach');e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
  const t=$('#tabs'),i=tabIdx(r);t.classList.toggle('off',i<0);if(i>=0)t.style.setProperty('--ti',i);
@@ -34,12 +35,12 @@ function chromeUpdate(r){const m=base(r),mi=MORD.indexOf(m),ti=tabOf(r),L=level(
  $('#topst').textContent='★ '+L.stars.toLocaleString();
  themeMeta();renderUpn();renderRail()}
 
-const PAGETITLE=r=>{const m=modeOf(r);if(!m)return r[0].toUpperCase()+r.slice(1);const t=MODES[m].tabs.find(t=>t[0]===r||(t[3]||[]).includes(r));return r===hubOf(m)&&r!=='home'?MODES[m].n:MODES[m].n+' · '+t[1]};
-const dirOf=(a,b)=>{const ma=modeOf(a),mb=modeOf(b);if(!ma||!mb)return 0;if(ma!==mb)return Math.sign(MORD.indexOf(mb)-MORD.indexOf(ma));return Math.sign(tabIdx(b)-tabIdx(a))};
-function paint(){if(route()==='workout'&&S.lift.active){location.replace('#/session');return}const r=route(),fresh=r!==lastRoute,y=scrollY,m=modeOf(r)||lastMode,cls='p-'+m;
+const PAGETITLE=r=>{const m=modeOf(r);if(!m)return r[0].toUpperCase()+r.slice(1);const t=MODES[m].tabs.find(t=>t[0]===r||(t[3]||[]).includes(r));return MODES[m].n+' · '+t[1]};
+const dirOf=(a,b)=>{const ma=modeOf(a)||(a==='home'?lastMode:null),mb=modeOf(b)||(b==='home'?ma:null);if(!ma||!mb)return 0;if(ma!==mb)return Math.sign(MORD.indexOf(mb)-MORD.indexOf(ma));return Math.sign(tabIdx(b)-tabIdx(a))};
+function paint(){if(ALIAS[rawRoute()]){location.replace('#/'+ALIAS[rawRoute()]);return}if(route()==='workout'&&S.lift.active){location.replace('#/session');return}const r=route(),fresh=r!==lastRoute,y=scrollY,m=modeOf(r)||lastMode,cls='p-'+m;
  if(lastRoute==='breathe'&&r!=='breathe')stopBreath();
  if(lastRoute==='focus'&&r!=='focus')stopFocus();
- const dir=fresh&&lastRoute?dirOf(lastRoute,r):0,wide=matchMedia('(min-width:1000px)').matches,sm=fresh&&lastRoute&&modeOf(lastRoute)===modeOf(r),an=!fresh?'':dir===0?'fade':wide?(sm?(dir>0?'dn':'up'):'fade'):(dir>0?'rt':'lf');
+ const dir=fresh&&lastRoute?dirOf(lastRoute,r):0,wide=matchMedia('(min-width:1000px)').matches,sm=fresh&&lastRoute&&(modeOf(lastRoute)||lastMode)===(modeOf(r)||lastMode),an=!fresh?'':dir===0?'fade':wide?(sm?(dir>0?'dn':'up'):'fade'):(dir>0?'rt':'lf');
  chromeUpdate(r);
  $('#main').innerHTML=`<section class="pg ${cls} ${an}">${PAGES[r]()}</section>`;
  document.title=(r==='home'?'':PAGETITLE(r)+' · ')+'Pentad';
@@ -54,7 +55,7 @@ addEventListener('hashchange',()=>{paint()});
 /* phone: swipe sideways to move between the pages of the current mode */
 (()=>{const m=$('#main');let x=0,y=0,ok=0;
  m.addEventListener('touchstart',e=>{const t=e.touches[0];x=t.clientX;y=t.clientY;ok=!e.target.closest('input,textarea,select,.rsc,.seg,.tl,.wkc,.bars,.sets,.scroll,.chips')},{passive:true});
- m.addEventListener('touchend',e=>{if(!ok||matchMedia('(min-width:1000px)').matches)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;if(Math.abs(dx)<90||Math.abs(dy)>45)return;const r=route(),mo=modeOf(r),i=tabIdx(r);if(!mo||i<0)return;const n=i+(dx<0?1:-1),tb=MODES[mo].tabs;if(n>=0&&n<tb.length)location.hash='#/'+tb[n][0]},{passive:true})})();
+ m.addEventListener('touchend',e=>{if(!ok||matchMedia('(min-width:1000px)').matches)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;if(Math.abs(dx)<90||Math.abs(dy)>45)return;const r=route(),mo=modeOf(r)||(r==='home'?lastMode:null),i=tabIdx(r);if(!mo||i<0)return;const n=i+(dx<0?1:-1),tb=MODES[mo].tabs;if(n>=0&&n<tb.length)location.hash='#/'+tb[n][0]},{passive:true})})();
 
 setInterval(restTick,1000);
 setInterval(()=>{renderRail();renderUpn()},30000);

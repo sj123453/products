@@ -65,6 +65,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').inne
 /* click and form handlers; every page adds its own with Object.assign */
 const ACT={},FORM={},PAGES={};
 const hrs=h=>Math.floor(h)+'h '+pad(Math.round((h%1)*60))+'m';
-const route=()=>{const r=(location.hash.replace(/^#\/?/,'')||'home').split('/')[0];return PAGES[r]?r:'home'};
+const rawRoute=()=>(location.hash.replace(/^#\/?/,'')||'home').split('/')[0];
+const route=()=>{const r=rawRoute(),a=ALIAS[r]||r;return PAGES[a]?a:'home'};
 
 const nav=h=>{if(location.hash==='#/'+h)paint();else location.hash='#/'+h};

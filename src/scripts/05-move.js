@@ -25,9 +25,6 @@ function recentCard(){const L=[...S.lift.sessions].sort((a,b)=>a.date<b.date?1:-
 
 function ranksCard(){return `<section class="card p-move"><h2>Lift ranks<a class="lk" href="#/progress">Progress</a></h2>${BIG4.map(b=>{const e=bestE1(b.id),r=rankOf(e,S.lift.bw,b.curve);return `<div class="rk"><div><b>${b.n}</b><small>${r?`${r.tier} ${r.sub}`:'Not ranked yet'}</small></div>${r?bar(r.pct):`<small class="dim">Log it once to get ranked</small>`}</div>`}).join('')}</section>`}
 
-PAGES.move=()=>{const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr()).slice(-1)[0]:null,wc=weekCount(),wt=Math.max(1,weekTarget());
- return `${dayHead({k:'Move · '+DAYL[dow()]+(tn?' · done today':A?' · in progress':''),big:A?A.name:tn?tn.name:T?T.name:'Rest day',status:`${wc} of ${wt} this week`,pct:wc/wt,label:'Sessions this week',cls:'p-move',nav:railBtn()})}
- <div class="grid g2"><div class="stack">${todayCard()}${weekCard()}</div><div class="stack">${recoveryCard()}</div></div>`};
 
 /* ---------- routine: pick what a weekday is ---------- */
 Object.assign(ACT,{

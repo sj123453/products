@@ -36,7 +36,7 @@ function mkEvents(set){const E=[];
 function syncLift(){S.events=S.events.filter(e=>e.k!=='lift');S.lift.week.forEach((k,d)=>{if(k&&S.lift.tpl[k])S.events.push({id:uid(),day:d,start:18*60,dur:60,title:S.lift.tpl[k].name,p:'move',k:'lift'})})}
 
 function defaults(sample=true){const d=dow(),today=new Date(),set={name:sample?'Alex':'You',kcal:2600,p:160,c:300,f:75,bed:'23:00',wake:'06:45',water:8,steps:8000,sync:true};
- const s={v:2,day:todayStr(),streak:sample?12:0,freezes:sample?2:0,frozen:false,railOn:true,skin:'light',sample,set,
+ const s={v:2,day:todayStr(),streak:sample?12:0,freezes:sample?2:0,frozen:false,railOn:false,railV2:1,skin:'light',sample,set,
   d:freshDay(sample),paid:{},
   lift:{unit:'kg',bw:78,tpl:TPL_DEF(),week:WEEK_DEF(),sessions:sample?seedSessions(today):[],active:null,body:sample?seedBody(today):[]},
   days:sample?seedDays(today):{},

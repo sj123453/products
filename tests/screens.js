@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 const out=process.argv[2]||path.join(__dirname,'out');fs.mkdirSync(out,{recursive:true});
 const file='file://'+path.join(__dirname,'..','index.html');
-const pages=['home','today','plan','calendar','review','move','workout','cardio','challenges','progress','history','session','fuel','log','protein','diet','kitchen','rest','sleep','wind','recover','mobility','mind','mood','breathe','journal','focus','coach','settings'];
+const pages=['home','today','plan','calendar','review','workout','cardio','challenges','progress','history','session','log','protein','diet','kitchen','sleep','wind','recover','mobility','mood','breathe','journal','focus','coach','settings'];
 (async()=>{const b=await chromium.launch(),errs=[];
  for(const skin of ['light','dark'])for(const [name0,w,h] of [['laptop',1280,860],['phone',390,844]]){const name=skin==='light'?name0:name0+'-dark';
   const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});const pg=await ctx.newPage();

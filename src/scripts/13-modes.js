@@ -1,4 +1,4 @@
-/* modes: the top bar picks one of five modes, the bottom bar shows that mode's Home plus four pages. Plan sits in the middle and holds the cross-pillar views.
+/* modes: the top bar picks one of five modes, the bottom bar shows Home (the same page in every mode) plus that mode's four pages. Plan sits in the middle and holds the cross-pillar views.
    tab = [route, label, icon, extra routes that keep this tab lit] */
 Object.assign(IC,{
  list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',
@@ -18,17 +18,20 @@ Object.assign(IC,{
 });
 const MORD=['move','fuel','plan','rest','mind'];
 const MODES={
- move:{n:'Move',tabs:[['move','Home','home'],['workout','Workout','move',['session']],['cardio','Cardio','pulse'],['challenges','Challenges','flag'],['progress','Stats','chart',['history']]]},
- fuel:{n:'Fuel',tabs:[['fuel','Home','home'],['log','Food log','list'],['protein','Protein','chart'],['diet','Diet','plan'],['kitchen','Kitchen','cart']]},
+ move:{n:'Move',tabs:[['home','Home','home'],['workout','Workout','move',['session']],['cardio','Cardio','pulse'],['challenges','Challenges','flag'],['progress','Stats','chart',['history']]]},
+ fuel:{n:'Fuel',tabs:[['home','Home','home'],['log','Food log','list'],['protein','Protein','chart'],['diet','Diet','plan'],['kitchen','Kitchen','cart']]},
  plan:{n:'Plan',tabs:[['home','Home','home'],['today','Today','check'],['plan','Goals','flag'],['calendar','Calendar','cal'],['review','Review','star']]},
- rest:{n:'Rest',tabs:[['rest','Home','home'],['sleep','Sleep','rest'],['wind','Wind-down','clock'],['recover','Recovery','pulse'],['mobility','Mobility','stretch']]},
- mind:{n:'Mind',tabs:[['mind','Home','home'],['mood','Mood','smile'],['breathe','Breathe','leaf'],['journal','Journal','book'],['focus','Focus','timer']]}
+ rest:{n:'Rest',tabs:[['home','Home','home'],['sleep','Sleep','rest'],['wind','Wind-down','clock'],['recover','Recovery','pulse'],['mobility','Mobility','stretch']]},
+ mind:{n:'Mind',tabs:[['home','Home','home'],['mood','Mood','smile'],['breathe','Breathe','leaf'],['journal','Journal','book'],['focus','Focus','timer']]}
 };
-let lastMode='plan';
-const modeOf=r=>{for(const m of MORD)if(MODES[m].tabs.some(t=>t[0]===r||(t[3]||[]).includes(r)))return m;return null};
-const tabOf=r=>{const m=modeOf(r);if(!m)return null;const t=MODES[m].tabs.find(t=>t[0]===r||(t[3]||[]).includes(r));return t[0]};
-const tabIdx=r=>{const m=modeOf(r);return m?MODES[m].tabs.findIndex(t=>t[0]===r||(t[3]||[]).includes(r)):-1};
-const hubOf=m=>MODES[m].tabs[0][0];
+/* the old per-mode home pages now open the mode's first page */
+const ALIAS={move:'workout',fuel:'log',rest:'sleep',mind:'mood'};
+let lastMode='plan';const MLAST={};
+const modeOf=r=>{if(r==='home')return null;for(const m of MORD)if(MODES[m].tabs.some(t=>t[0]===r||(t[3]||[]).includes(r)))return m;return null};
+const tabOf=r=>{if(r==='home')return 'home';const m=modeOf(r);if(!m)return null;const t=MODES[m].tabs.find(t=>t[0]===r||(t[3]||[]).includes(r));return t[0]};
+const tabIdx=r=>{if(r==='home')return 0;const m=modeOf(r);return m?MODES[m].tabs.findIndex(t=>t[0]===r||(t[3]||[]).includes(r)):-1};
+/* where a mode's pill lands: Plan opens Home, the others their first page */
+const hubOf=m=>m==='plan'?'home':MODES[m].tabs[1][0];
 const noteChip=t=>`<span class="chip n">${t}</span>`;
 
 /* the things the new pages need on top of the first save format. Runs once at load and after "Start fresh". */
@@ -42,4 +45,6 @@ function ensureState(){const sm=S.sample;
  S.focus=S.focus||{log:sm?[{date:iso(addD(new Date(),-1)),min:50},{date:iso(addD(new Date(),-2)),min:75}]:[]};
  S.d.focus=S.d.focus||0;S.d.starred=S.d.starred||PK.filter(keptToday);
  S.d.wl=S.d.wl||[];S.lvSeen=S.lvSeen||level().lvl;
+ /* the calendar panel is off by default outside Plan (laptop was too crowded); turned off once for older saves */
+ if(!S.railV2){S.railOn=false;S.railV2=1}
  S.rec=S.rec||{mob:{}};}

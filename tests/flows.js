@@ -29,7 +29,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   const n0=s.lift.sessions.length;
   await p.locator('[data-a=finish]').click();await p.locator('[data-a=finish2]').click();await p.waitForTimeout(200);
   s=await S();ok(s.lift.sessions.length===n0+1&&!s.lift.active,name+': workout saved to history');
-  ok(await p.evaluate(()=>location.hash)==='#/move','phone/laptop: back on Move after saving');
+  ok(await p.evaluate(()=>location.hash)==='#/workout','phone/laptop: back on Workout after saving');
   await go('history');ok(await p.locator('.hs').count()===n0+1,name+': history lists the new workout');
   await go('progress');ok(await p.locator('.rkt').count()===4&&await p.locator('.lc').count()===1,name+': ranks and exercise chart render');
   // Builder
@@ -56,11 +56,13 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   ok((await S()).events.some(e=>e.title==='Test event'),name+': event added');
   // Calendar rail rules and phone sheet
   if(name==='phone'){await go('home');await p.locator('.upn button').click();ok(await p.locator('#sheet .rsc').count()===1,'phone: Up next opens the day sheet');await p.keyboard.press('Escape')}
-  else{await go('move');ok(await p.locator('#rail .rsc').isVisible(),'laptop: rail visible on Move');await p.locator('[data-a=rail]').click();ok(!(await p.locator('#rail').isVisible()),'laptop: rail hides when toggled off');
-   await go('plan');ok(await p.locator('#rail').isVisible(),'laptop: rail always on in Plan');await go('move');await p.locator('[data-a=rail]').click()}
+  else{await go('workout');ok(!(await p.locator('#rail').isVisible()),'laptop: calendar panel off by default on Workout');await p.locator('[data-a=rail]').first().click();ok(await p.locator('#rail .rsc').isVisible(),'laptop: calendar panel shows when toggled on');
+   await go('plan');ok(await p.locator('#rail').isVisible(),'laptop: rail always on in Plan');await go('workout');await p.locator('[data-a=rail]').first().click()}
   // Mode bar: picks the mode, theme and page set; the bottom bar (phone) or left nav (laptop) shows that mode's Home + 4 pages
   await go('home');ok(await p.evaluate(()=>document.documentElement.dataset.mode)==='plan','opens in Plan mode');
-  await p.locator('.md[data-m=fuel]').click();await p.waitForTimeout(200);ok(await p.evaluate(()=>location.hash)==='#/fuel'&&await p.evaluate(()=>document.documentElement.dataset.mode)==='fuel',name+': Fuel mode opens Fuel home');
+  await p.locator('.md[data-m=fuel]').click();await p.waitForTimeout(200);ok(await p.evaluate(()=>location.hash)==='#/log'&&await p.evaluate(()=>document.documentElement.dataset.mode)==='fuel',name+': Fuel mode opens the food log');
+  await p.locator('[data-n=protein]:visible').first().click();await p.waitForTimeout(150);await p.locator('[data-n=home]:visible').first().click();await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash==='#/home'&&document.documentElement.dataset.mode==='fuel'),name+': Home keeps the Fuel theme and tab bar');
+  await p.locator('.md[data-m=move]').click();await p.waitForTimeout(150);await p.locator('.md[data-m=fuel]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash)==='#/protein',name+': Fuel pill returns to the last Fuel page');
   ok(await p.locator((w<1000?'#tabs':'#nav')+' [data-n=kitchen]').count()===1,name+': Fuel pages listed');
   await p.locator('.md[data-m=move]').click();await p.waitForTimeout(200);ok(await p.evaluate(()=>document.documentElement.dataset.skin)==='dark',name+': Move mode is dark (orange on black)');
   if(w<1000){await p.locator('.tab[data-n=cardio]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('tabs').style.getPropertyValue('--ti'))==='2','phone: tab indicator moves to Cardio')}
@@ -77,7 +79,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   await go('coach');await p.fill('.cin input','how did I sleep');await p.locator('.cin button').click();await p.waitForSelector('.msg.ai:not(.typing) .a',{timeout:4000}).catch(()=>fails.push(name+': coach reply timed out'));
   ok((await p.locator('.msg.ai').count())>=2,name+': coach replied');
   // Assistant: opens on every page, schedules from plain words, logs a set mid-workout, closes with Escape
-  await go('home');const open=()=>p.locator(w<1000?'.top [data-a=aiopen]':'#aifab').click();
+  await go('home');const open=()=>p.locator('.top [data-a=aiopen]').click();
   await open();await p.waitForSelector('#ai .aip');ok((await p.locator('#ai .chip',{hasText:'Demo'}).count())===1,name+': assistant is labelled demo');
   await p.fill('#ai .cin input','schedule legs at 6pm tomorrow');await p.press('#ai .cin input','Enter');await p.waitForSelector('#aichat .msg.ai:last-child .a .btn',{timeout:4000}).catch(()=>fails.push(name+': assistant proposed no action'));
   const before=(await S()).events.length;await p.locator('#aichat .msg.ai .a .btn').last().click();await p.waitForTimeout(200);

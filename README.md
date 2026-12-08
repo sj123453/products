@@ -3,17 +3,17 @@
 One app for the five pillars of a good life: **Move, Fuel, Rest, Mind, Plan**, with one coach that knows all of it.
 The look is clean, in the spirit of Gizmo (cards, chunky headings, one coloured outline on the card that matters). A slim calendar rail shows today on every laptop page (always on in Plan, optional elsewhere); on a phone it becomes an "Up next" bar that opens the day.
 
-**Modes.** The bar at the top picks a mode: Move, Fuel, **Plan (in the middle, it links the others)**, Rest, Mind. Each mode has its own theme and its own five pages in the bottom tab bar (phone) or the left nav (laptop):
+**Modes.** The bar at the top picks a mode: Move, Fuel, **Plan (in the middle, it links the others)**, Rest, Mind. Each mode has its own theme, and the bottom tab bar (phone) or left nav (laptop) shows Home plus that mode's four pages:
 
 | Mode | Theme | Pages |
 |---|---|---|
-| Move | orange on black (always dark) | Home, Workout, Cardio, Challenges (rough fitness level), Stats (each lift and each workout) |
-| Fuel | green on white | Home, Food log (smart log, 557 foods, "2 eggs", "1 cup of rice"), Protein (shake builder), Diet (cut, maintain, bulk), Kitchen (recipes, week plan, shopping list) |
-| Plan | blue on white | Home, Today (every pillar's list), Goals, Calendar, Review (stars, weekly review, trophies) |
-| Rest | indigo on night blue (always dark) | Home, Sleep, Wind-down, Recovery, Mobility |
-| Mind | violet on white | Home, Mood, Breathe, Journal, Focus timer |
+| Move | orange on black (always dark) | Workout, Cardio, Challenges (rough fitness level), Stats (each lift and each workout) |
+| Fuel | green on white | Food log (smart log, 557 foods, "2 eggs", "1 cup of rice"), Protein (shake builder), Diet (cut, maintain, bulk), Kitchen (recipes, week plan, shopping list) |
+| Plan | blue on white | Today (every pillar's list), Goals, Calendar, Review (stars, weekly review, trophies) |
+| Rest | indigo on night blue (always dark) | Sleep, Wind-down, Recovery, Mobility |
+| Mind | violet on white | Mood, Breathe, Journal, Focus timer |
 
-Fuel, Plan and Mind follow the Light/Dark/Auto setting. On a phone you can swipe sideways between a mode's pages.
+Home (your day across all five pillars) is the first tab in every mode and keeps the theme of the mode you are in. Tapping a mode opens the page you last had open there; tapping the mode you are already in opens its first page. Fuel, Plan and Mind follow the Light/Dark/Auto setting. On a phone you can swipe sideways between a mode's pages. The "Up next" bar shows on Home and in Plan; on a laptop the calendar panel is always on in Plan and a toggle elsewhere.
 
 **Stars** are worked out from what you logged, never stored: 1 star for each pillar kept on a day, 2 extra for a day with all five, 1 for each personal record. Stars set your level and rank (a new rank every two levels).
 

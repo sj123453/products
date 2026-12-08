@@ -1,4 +1,4 @@
-/* Mind: Home, Mood, Breathe, Journal, Focus */
+/* Mind: Mood, Breathe, Journal, Focus */
 const BRT={box:{n:'Box',p:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]]},s478:{n:'4-7-8',p:[['Breathe in',4],['Hold',7],['Breathe out',8]]},calm:{n:'Calm',p:[['Breathe in',5],['Breathe out',5]]}};
 const PROMPTS=['What is one thing that went better than expected today?','What would make tomorrow feel easy?','Who or what are you grateful for right now?','What are you carrying that you can put down tonight?','What did your body ask for today?'];
 const BR={on:false,tech:'box',t0:0,timer:0};
@@ -7,13 +7,6 @@ const moodWeek=()=>{const td=dow();return [...S.hist.mood.slice(0,6),S.d.mood].m
 const moodPick=()=>{const m=S.d.mood;return `<div class="moods">${[1,2,3,4,5].map(k=>`<button class="mood ${m===k?'on':''}" data-a="mood" data-k="${k}" aria-pressed="${m===k}">${face(k)}${moodNames[k]}</button>`).join('')}</div>`};
 const moodRow=()=>`<div class="wk7" style="margin-top:18px">${moodWeek().map(x=>`<div class="d ${x.today?'today':''}" style="color:${x.v?'var(--mind-x)':'var(--dim)'}">${x.v?face(x.v).replace('width="34" height="34"','width="26" height="26"'):'<span style="height:26px;display:grid;place-items:center">·</span>'}${x.l}</div>`).join('')}</div>`;
 const focusWeek=()=>{const o=Array.from({length:7},(_,i)=>{const d=addD(new Date(),i-6),k=iso(d);return{k,l:i===6?'Today':DAYS[dIdx(d)].slice(0,2),m:i===6?S.d.focus:(S.focus.log.find(x=>x.date===k)||{}).min||0,today:i===6}});return o};
-
-PAGES.mind=()=>{const m=S.d.mood,fw7=focusWeek().reduce((n,x)=>n+x.m,0);
- return `${pageHead('mind','Mind','Check in, breathe, write one line.',railBtn())}
- <section class="card focus"><h2>How are you feeling?<small>${m?moodNames[m]:'Tap one'}</small></h2>${moodPick()}${moodRow()}</section>
- <div class="grid g3 mt"><a class="card tile" href="#/breathe"><h2>Breathe<small class="num">${S.d.breaths} min today</small></h2><p class="mut">Two minutes of slow breathing. Box, 4-7-8 or calm.</p></a>
-  <a class="card tile" href="#/journal"><h2>Journal<small>${S.d.journal?'Written today':'Not yet'}</small></h2><p class="mut">${esc(promptToday())}</p></a>
-  <a class="card tile" href="#/focus"><h2>Focus<small class="num">${S.d.focus} min today</small></h2><p class="mut">${fw7} minutes of deep work in the last 7 days.</p></a></div>`};
 
 PAGES.mood=()=>{const W=moodWeek(),got=W.filter(x=>x.v),avg=got.length?got.reduce((n,x)=>n+x.v,0)/got.length:0;
  return `${pageHead('mind','Mood','A quick check-in, once a day.',railBtn())}

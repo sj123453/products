@@ -55,3 +55,17 @@ a.chk .dim{margin-left:auto}
 .mob{margin:0 0 16px 18px;display:flex;flex-direction:column;gap:6px;color:var(--mut);font-size:14px}
 .mob li::marker{color:var(--cx);font-weight:700}
 .rs>div:last-child .num,.rs>.num{white-space:nowrap}
+
+/* phone: fewer bars. The "Up next" bar only on Home and in Plan; no logo in the top bar (Home is in every tab bar) */
+@media(max-width:999px){
+ html:not([data-upn]) .upn{display:none}
+ .top .brand{display:none}
+ .top{padding:0 10px}
+}
+/* page header: the sample chip sits beside the title, not on a row of its own */
+.pht1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pht1 .chip{font-size:12px;min-height:28px;padding:0 10px}
+@media(max-width:999px){.phr:not(:has(>:not(.deskonly))){display:none}.ph{margin-bottom:24px}}
+/* laptop: the top bar has the assistant button, so the floating one only shows mid-workout (where the top bar is hidden) */
+@media(min-width:1000px){html:not([data-route=session]) .aifab{display:none}}
+.dtr{align-items:center}.dtr .ib{width:36px;height:36px}

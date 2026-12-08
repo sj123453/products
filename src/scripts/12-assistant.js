@@ -28,7 +28,7 @@ const TOOLS={
  setMood(a){const v=clamp(Math.round(+a.value),1,5);S.d.mood=v;S.hist.mood[6]=v;return{ok:1,msg:'Mood: '+moodNames[v],p:'mind'}}};
 const PentadTools={
  spec:[
-  {name:'go',description:'Open a page',args:{route:'home|today|plan (goals)|calendar|review|move|workout|session|cardio|challenges|progress|history|fuel|log|protein|diet|kitchen|rest|sleep|wind|recover|mobility|mind|mood|breathe|journal|focus|coach|settings'}},
+  {name:'go',description:'Open a page',args:{route:'home|today|plan (goals)|calendar|review|workout|session|cardio|challenges|progress|history|log|protein|diet|kitchen|sleep|wind|recover|mobility|mood|breathe|journal|focus|coach|settings'}},
   {name:'addEvent',description:'Add a calendar event (the calendar repeats weekly)',args:{title:'string',pillar:'move|fuel|rest|mind|plan',day:'0 Mon … 6 Sun',start:'minutes after midnight',dur:'minutes'}},
   {name:'startWorkout',description:"Start today's planned workout, or resume the one in progress",args:{key:'optional routine key'}},
   {name:'logSet',description:'Log the next unfinished set of the workout in progress',args:{w:'weight in kg',r:'reps'}},

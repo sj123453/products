@@ -1,4 +1,4 @@
-/* Fuel: Home, Food log (smart log), Protein, Diet, Kitchen (recipes, week plan, shopping list) */
+/* Fuel: Food log (smart log, water, macros), Protein, Diet, Kitchen (recipes, week plan, shopping list) */
 const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snacks','Snacks']];
 const defMeal=()=>{const h=new Date().getHours();return h<11?'breakfast':h<15?'lunch':h<21?'dinner':'snacks'};
 const macroRow=(n,v,g,c)=>`<div class="r"><span>${n}</span>${bar(v/g,c)}<em class="num">${Math.round(v)} / ${g} g</em></div>`;
@@ -7,16 +7,7 @@ const addFood=(m,x)=>{S.d.meals[m].push({id:uid(),n:x[0],k:x[1],p:x[2],c:x[3],f:
 const mealsCard=(title,link)=>`<section class="card"><h2>${title}<button class="btn sm pri" data-a="mealnew">${ico('plus',16)}Add food</button></h2>
    ${MEALS.map(([k,n])=>{const it=S.d.meals[k];return `<div class="meal"><h3>${n}<small class="num">${it.reduce((a,x)=>a+x.k,0)} kcal</small></h3>${it.length?it.map(x=>`<div class="it"><span>${esc(x.n)}</span><small class="num">${x.k} kcal · ${x.p} g P</small><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="fdel" data-m="${k}" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">${ico('x',16)}</button></div>`).join(''):'<div class="it dim"><span>Nothing logged yet</span></div>'}</div>`}).join('')}</section>`;
 
-/* ---------- Home ---------- */
-PAGES.fuel=()=>{const t=fuelTot(),left=S.set.kcal-t.k,pl=Math.max(0,S.set.p-t.p);
- return `${pageHead('fuel','Fuel','Food and water, kept simple.',railBtn())}
- <section class="card focus"><div class="fuelh"><div class="ring">${ringSvg(t.k/S.set.kcal,160,14)}<div class="rt"><b class="num">${Math.max(0,left).toLocaleString()}</b><small>kcal left</small></div></div>
-  <div class="mac">${macroRow('Protein',t.p,S.set.p,MC.p)}${macroRow('Carbs',t.c,S.set.c,MC.c)}${macroRow('Fat',t.f,S.set.f,MC.f)}<p class="mut num" style="font-size:13px">${t.k.toLocaleString()} of ${S.set.kcal.toLocaleString()} kcal eaten</p></div></div></section>
- <div class="grid g2 mt"><div class="stack">
-  <section class="card"><h2>Log a meal<a class="lk" href="#/log">Open food log</a></h2><div class="qa">${FOODQ.map((f,i)=>`<button class="chip" data-a="qadd" data-i="${i}">+ ${f[0]} · ${f[1]}</button>`).join('')}</div><p class="hint" style="margin-top:12px">${mealCount()} of 4 meals logged today. The food log understands “2 eggs” or “1 cup of rice”.</p></section>
-  <section class="card p-fuel"><h2>Next best bite</h2>${pl>0?`<p class="mut" style="margin-bottom:12px">${pl} g of protein left today. Greek yoghurt plus a shake gives about 45 g.</p><button class="btn sm pri" data-a="combo">${ico('plus',16)}Add both</button>`:`<p class="mut">Protein goal reached. Keep the rest of the day light and steady.</p>`}</section></div>
- <div class="stack"><section class="card"><h2>Water<small class="num">${S.d.water} / ${S.set.water} glasses</small></h2><div class="drops">${[...Array(S.set.water)].map((_,i)=>`<button class="drop ${i<S.d.water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses" aria-pressed="${i<S.d.water}">${ico('drop',18)}</button>`).join('')}</div></section>
-  <section class="card"><h2>Today so far<a class="lk" href="#/log">Details</a></h2>${MEALS.map(([k,n])=>{const it=S.d.meals[k],kc=it.reduce((a,x)=>a+x.k,0);return `<div class="rs"><div><b>${n}</b><small>${it.length?it.map(x=>esc(x.n)).join(', '):'Nothing logged'}</small></div><span class="num">${kc?kc+' kcal':''}</span></div>`}).join('')}</section></div></div>`};
+const waterCard=()=>`<section class="card"><h2>Water<small class="num">${S.d.water} / ${S.set.water} glasses</small></h2><div class="drops">${[...Array(S.set.water)].map((_,i)=>`<button class="drop ${i<S.d.water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses" aria-pressed="${i<S.d.water}">${ico('drop',18)}</button>`).join('')}</div></section>`;
 
 /* ---------- smart log: type a food, say roughly how much (ported from Areviax) ---------- */
 const SL={q:'',f:null,amt:'',meal:null};
@@ -51,12 +42,13 @@ function slPv(){const f=SL.f;if(!f)return'';if(!SL.amt)return `<p class="hint">H
 function slSel(){const f=SL.f;if(!f)return'';const lb=f.unitName?'Just the number is fine: one '+f.unitName+' is about '+f.unitGrams+' g. “half” or “40 g” work too.':f.isSpoonable?'Type a weight (15 g) or tsp, tbsp.':f.isLiquid?'Type a volume (250 ml) or glass, mug, can, bottle.':'Type a weight (200 g) or cup, handful, palm, slice, bowl.';
  return `<div class="sls"><div class="slh"><b>${esc(f.name)}</b><button class="ib" style="width:36px;height:36px" data-a="slx" aria-label="Clear">${ico('x',16)}</button></div><div class="fld"><label for="slamt">How much?</label><input class="inp" id="slamt" autocomplete="off" placeholder="${f.unitName?'e.g. 2':'e.g. 200 g, 1 cup, 2 handfuls'}" value="${esc(SL.amt)}"></div><p class="hint">${lb}</p><div class="qa" id="slqa">${slQuick(f)}</div>
  <div class="chips" role="group" aria-label="Meal">${MEALS.map(([k,n])=>`<button class="chip n ${(SL.meal||defMeal())===k?'on':''}" data-a="slmeal" data-m="${k}" aria-pressed="${(SL.meal||defMeal())===k}">${n}</button>`).join('')}</div><div id="slpv">${slPv()}</div></div>`}
-PAGES.log=()=>{const t=fuelTot(),left=S.set.kcal-t.k;
+PAGES.log=()=>{const t=fuelTot(),left=S.set.kcal-t.k,pl=Math.round(Math.max(0,S.set.p-t.p));
  return `${dayHead({k:'Fuel · Food log',big:`${Math.max(0,left).toLocaleString()} kcal left`,status:`${Math.round(t.p)} of ${S.set.p} g protein`,pct:Math.min(1,t.k/S.set.kcal),label:'Calories eaten today',cls:'p-fuel',nav:railBtn()})}
  <div class="grid g21"><div class="stack"><section class="card focus p-fuel"><h2>Smart log<small>Type a food, say how much</small></h2><div class="fld"><label for="slq" class="vh">Search foods</label><input class="inp" id="slq" type="search" autocomplete="off" placeholder="Search ${FOODS.length} foods" value="${esc(SL.q)}"></div><div id="slres">${slRes()}</div><div id="slsel">${slSel()}</div></section>
   ${mealsCard('Today’s meals')}</div>
- <div class="stack"><section class="card"><h2>Quick add</h2><div class="qa">${FOODQ.map((f,i)=>`<button class="chip" data-a="qadd" data-i="${i}">+ ${f[0]} · ${f[1]}</button>`).join('')}</div></section>
-  <section class="card p-fuel"><h2>Today’s macros</h2><div class="mac">${macroRow('Protein',t.p,S.set.p,MC.p)}${macroRow('Carbs',t.c,S.set.c,MC.c)}${macroRow('Fat',t.f,S.set.f,MC.f)}</div></section></div></div>`};
+ <div class="stack"><section class="card p-fuel"><h2>Today’s macros<small class="num">${t.k.toLocaleString()} of ${S.set.kcal.toLocaleString()} kcal</small></h2><div class="mac">${macroRow('Protein',t.p,S.set.p,MC.p)}${macroRow('Carbs',t.c,S.set.c,MC.c)}${macroRow('Fat',t.f,S.set.f,MC.f)}</div></section>
+  ${waterCard()}
+  <section class="card"><h2>Quick add</h2><div class="qa">${FOODQ.map((f,i)=>`<button class="chip" data-a="qadd" data-i="${i}">+ ${f[0]} · ${f[1]}</button>`).join('')}</div>${pl>0?`<p class="hint" style="margin-top:12px">${pl} g of protein to go. Greek yoghurt plus a shake is about 45 g.</p><button class="btn sm" style="margin-top:10px" data-a="combo">${ico('plus',16)}Add both</button>`:''}</section></div></div>`};
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='slq'){SL.q=t.value;$('#slres').innerHTML=slRes()}else if(t.id==='slamt'){SL.amt=t.value;$('#slpv').innerHTML=slPv()}});
 
 /* ---------- Protein ---------- */
