@@ -2,7 +2,7 @@
 PAGES.settings=()=>{const L=level();
  return `${head('user','Settings','Your profile and targets.')}
  <div class="grid g2"><div class="stack">
-  <section class="card"><h2>You</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">${lauBadge(L.lvl)}<div><b>${L.rank}</b><div class="mut num" style="font-size:13px">${S.xp.toLocaleString()} XP · ${S.streak}-day streak · ${S.freezes} freezes</div></div></div>
+  <section class="card"><h2>You</h2><div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">${lauBadge(L.lvl)}<div><b>${L.rank}</b><div class="mut num" style="font-size:13px">${starsTotal().toLocaleString()} ★ · ${S.streak}-day streak · ${S.freezes} freezes</div></div></div>
    <form data-f="set"><div class="fld"><label for="s-n">Name</label><input class="inp" id="s-n" name="name" value="${esc(S.set.name)}" required></div>
    <div class="frow"><div class="fld"><label for="s-k">Calories (kcal)</label><input class="inp" id="s-k" name="kcal" type="number" min="1000" value="${S.set.kcal}"></div><div class="fld"><label for="s-p">Protein (g)</label><input class="inp" id="s-p" name="p" type="number" min="20" value="${S.set.p}"></div></div>
    <div class="frow"><div class="fld"><label for="s-b">Bodyweight (${U()})</label><input class="inp" id="s-b" name="bw" type="number" step="0.1" min="20" value="${dw(S.lift.bw)}"></div><div class="fld"><label for="s-u">Weight unit</label><select class="inp" id="s-u" name="unit"><option value="kg">kg</option><option value="lb" ${U()==='lb'?'selected':''}>lb</option></select></div></div>

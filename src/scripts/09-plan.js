@@ -1,14 +1,11 @@
 /* Plan: top three, goals board (Monday-style), weekly review. Calendar page. */
-const planSeg=r=>`<div class="seg p-plan"><a class="${r==='plan'?'on':''}" href="#/plan">Goals</a><a class="${r==='calendar'?'on':''}" href="#/calendar">Calendar</a></div>`;
+const planSeg=()=>'';
 const ST={ns:['Not started','ns'],track:['On track','track'],risk:['At risk','risk'],done:['Done','done']};
 const STK=['ns','track','risk','done'];
 
-PAGES.plan=()=>{const gs=S.goals,wk=S.events.length,onT=gs.filter(g=>g.st==='track'||g.st==='done').length,days=Array.from({length:6},(_,i)=>iso(addD(new Date(),-(i+1)))).filter(d=>PK.filter(k=>keptOn(k,d)).length>=3).length;
- return `${pageHead('plan','Plan','Your top three, your goals, your week.',planSeg('plan')+'<button class="btn pri p-plan" data-a="gnew">'+ico('plus',16)+'New goal</button>')}
- <div class="grid g2"><section class="card focus"><h2>Today’s top three<button class="btn sm" data-a="prinew">Edit</button></h2>${S.d.pri.map((x,i)=>`<button class="chk ${x.d?'on':''}" data-a="pri" data-i="${i}" aria-pressed="${x.d}"><span class="bx">${ico('check',16)}</span><span class="t">${x.t?esc(x.t):'<span class="dim">Add a priority (tap Edit)</span>'}</span>${i===2?'<span class="xp">+20</span>':''}</button>`).join('')}</section>
-  <section class="card p-plan"><h2>Weekly review</h2><div class="stats"><div class="stat"><b class="num">${onT}/${gs.length}</b><small>Goals on track</small></div><div class="stat"><b class="num">${days}/6</b><small>Strong days</small></div><div class="stat"><b class="num">${wk}</b><small>Events planned</small></div></div>
-   <button class="chk p-plan ${S.d.man.review?'on':''}" data-a="man" data-id="review" style="margin-top:12px"><span class="bx">${ico('check',16)}</span><span class="t">Look over tomorrow</span><span class="xp">+10</span></button></section></div>
- <section class="card mt"><h2>Goals<small>${gs.length} total</small></h2><div class="board"><div class="gh grow" style="background:none;border:0;min-height:0;padding:0 12px 6px 16px"><span>Goal</span><span>Status</span><span>Progress</span><span>Due</span><span></span></div>
+PAGES.plan=()=>{const gs=S.goals;
+ return `${pageHead('plan','Goals','What you are working towards, in every pillar.','<button class="btn pri p-plan" data-a="gnew">'+ico('plus',16)+'New goal</button>','flag')}
+ <section class="card focus"><h2>Goals<small>${gs.length} total</small></h2><div class="board"><div class="gh grow" style="background:none;border:0;min-height:0;padding:0 12px 6px 16px"><span>Goal</span><span>Status</span><span>Progress</span><span>Due</span><span></span></div>
    ${PK.map(p=>{const a=gs.filter(g=>g.p===p);return a.length?`<div class="grp p-${p}"><h3>${PL[p].n}</h3>${a.map(g=>`<div class="grow p-${g.p}"><b>${esc(g.t)}</b><button class="pill st-${ST[g.st][1]}" data-a="gst" data-id="${g.id}" aria-label="Status: ${ST[g.st][0]}. Tap to change">${ST[g.st][0]}</button><button class="gp" data-a="gprog" data-id="${g.id}" aria-label="${g.prog} percent. Tap to add 10 percent">${bar(g.prog/100)}<small class="num">${g.prog}%</small></button><span class="gd">${esc(g.due)}</span><button class="ib" data-a="gedit" data-id="${g.id}" aria-label="Edit ${esc(g.t)}" style="border:0;background:none">${ico('edit',17)}</button></div>`).join('')}</div>`:''}).join('')}</div></section>`};
 
 PAGES.calendar=()=>`${pageHead('plan','Calendar','Your week in one place. Tap a slot to add something.',planSeg('calendar')+'<button class="btn pri p-plan" data-a="evnew">'+ico('plus',16)+'New event</button>','cal')}${weekHTML()}${dayHTML()}`;

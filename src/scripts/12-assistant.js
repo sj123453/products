@@ -6,7 +6,7 @@
              tools.run(name,args) does one and returns {ok,msg}. Return buttons as {label,do:'tool',name,args}; nothing runs until the user taps it.
    The rules in aiRules() and in PentadAI are a stand-in so the panel works before the AI is connected. */
 const PWHERE={home:'Home',move:'Move',history:'Move · History',progress:'Move · Progress',session:'Workout',fuel:'Fuel',rest:'Rest',mind:'Mind',plan:'Plan',calendar:'Plan · Calendar',coach:'Coach',settings:'Settings'};
-function aiWhere(){const r=route();return{route:r,pillar:PK.includes(base(r))?base(r):null,label:PWHERE[r]||r}}
+function aiWhere(){const r=route();return{route:r,pillar:PK.includes(base(r))?base(r):null,label:PAGETITLE(r)}}
 function aiWeek(){return DAYS.map((d,i)=>({day:d,today:i===dow(),events:eventsOn(i).map(e=>({t:e.title,at:hm(e.start),mins:e.dur,pillar:e.p}))}))}
 function aiSession(){const A=S.lift.active;if(!A)return null;let cur=null;A.ex.some((X,e)=>X.sets.some((s,i)=>{if(!s.done){cur={e,i};return true}}));
  const ex=A.ex.map(X=>({id:X.id,name:EXI[X.id].n,done:X.sets.filter(s=>s.done).length,total:X.sets.length,sets:X.sets.map(s=>({kg:s.w===''?null:+s.w,reps:s.r===''?null:+s.r,done:!!s.done,pr:!!s.pr}))}));
@@ -16,7 +16,7 @@ function aiSession(){const A=S.lift.active;if(!A)return null;let cur=null;A.ex.s
 
 /* things the assistant can do. Every one returns {ok,msg}. */
 const TOOLS={
- go(a){if(!PAGES[a.route])return{ok:0,msg:'No such page'};location.hash='#/'+a.route;return{ok:1,msg:'Opened '+(PWHERE[a.route]||a.route)}},
+ go(a){if(!PAGES[a.route])return{ok:0,msg:'No such page'};location.hash='#/'+a.route;return{ok:1,msg:'Opened '+PAGETITLE(a.route)}},
  addEvent(a){const day=a.day??dow(),start=a.start??540;if(S.events.some(e=>e.day===day&&e.title===a.title&&e.start===start))return{ok:0,msg:'Already in your calendar',p:'plan'};
   addEvent({title:a.title,p:a.p||'plan',day,start,dur:a.dur||30,k:a.k});renderRail();renderUpn();return{ok:1,msg:`Added ${a.title} · ${DAYS[day]} ${hm(start)}`,p:a.p||'plan'}},
  startWorkout(a){if(S.lift.active){nav('session');return{ok:1,msg:'Workout resumed',p:'move'}}const k=a.key||plannedKey();if(!k||!S.lift.tpl[k])return{ok:0,msg:'No workout is planned today',p:'move'};const T=S.lift.tpl[k];newSession(T.name,k,T.ex);return{ok:1,msg:'Started '+T.name,p:'move'}},
@@ -28,7 +28,7 @@ const TOOLS={
  setMood(a){const v=clamp(Math.round(+a.value),1,5);S.d.mood=v;S.hist.mood[6]=v;return{ok:1,msg:'Mood: '+moodNames[v],p:'mind'}}};
 const PentadTools={
  spec:[
-  {name:'go',description:'Open a page',args:{route:'home|move|history|progress|session|fuel|rest|mind|plan|calendar|coach|settings'}},
+  {name:'go',description:'Open a page',args:{route:'home|today|plan (goals)|calendar|review|move|workout|session|cardio|challenges|progress|history|fuel|log|protein|diet|kitchen|rest|sleep|wind|recover|mobility|mind|mood|breathe|journal|focus|coach|settings'}},
   {name:'addEvent',description:'Add a calendar event (the calendar repeats weekly)',args:{title:'string',pillar:'move|fuel|rest|mind|plan',day:'0 Mon … 6 Sun',start:'minutes after midnight',dur:'minutes'}},
   {name:'startWorkout',description:"Start today's planned workout, or resume the one in progress",args:{key:'optional routine key'}},
   {name:'logSet',description:'Log the next unfinished set of the workout in progress',args:{w:'weight in kg',r:'reps'}},

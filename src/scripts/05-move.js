@@ -1,5 +1,5 @@
 /* Move: today's workout, the week, recovery honeycomb, recent sessions; routine editor and session builder */
-const moveSeg=cur=>`<div class="seg p-move">${[['move','Today'],['history','History'],['progress','Progress']].map(([k,n])=>`<a class="${cur===k?'on':''}" href="#/${k}">${n}</a>`).join('')}</div>`;
+const moveSeg=cur=>`<div class="seg p-move">${[['progress','Lifts'],['history','Workouts']].map(([k,n])=>`<a class="${cur===k?'on':''}" href="#/${k}">${n}</a>`).join('')}</div>`;
 const relDay=date=>{const t=todayStr();if(date===t)return'Today';if(date===iso(addD(new Date(),-1)))return'Yesterday';const d=fromIso(date);return DAYS[dIdx(d)]+' '+d.getDate()+' '+MONL[d.getMonth()].slice(0,3)};
 const estMin=T=>Math.round(T.ex.reduce((n,e)=>n+e.s,0)*3.4+6);
 const recCol=p=>p>=.85?'var(--move)':'var(--mut)';
@@ -26,7 +26,7 @@ function recentCard(){const L=[...S.lift.sessions].sort((a,b)=>a.date<b.date?1:-
 function ranksCard(){return `<section class="card p-move"><h2>Lift ranks<a class="lk" href="#/progress">Progress</a></h2>${BIG4.map(b=>{const e=bestE1(b.id),r=rankOf(e,S.lift.bw,b.curve);return `<div class="rk"><div><b>${b.n}</b><small>${r?`${r.tier} ${r.sub}`:'Not ranked yet'}</small></div>${r?bar(r.pct):`<small class="dim">Log it once to get ranked</small>`}</div>`}).join('')}</section>`}
 
 PAGES.move=()=>{const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr()).slice(-1)[0]:null,wc=weekCount(),wt=Math.max(1,weekTarget());
- return `${dayHead({k:'Move · '+DAYL[dow()]+(tn?' · done today':A?' · in progress':''),big:A?A.name:tn?tn.name:T?T.name:'Rest day',status:`${wc} of ${wt} this week`,pct:wc/wt,label:'Sessions this week',cls:'p-move',nav:moveSeg('move')+railBtn()})}
+ return `${dayHead({k:'Move · '+DAYL[dow()]+(tn?' · done today':A?' · in progress':''),big:A?A.name:tn?tn.name:T?T.name:'Rest day',status:`${wc} of ${wt} this week`,pct:wc/wt,label:'Sessions this week',cls:'p-move',nav:railBtn()})}
  <div class="grid g2"><div class="stack">${todayCard()}${weekCard()}</div><div class="stack">${recoveryCard()}</div></div>`};
 
 /* ---------- routine: pick what a weekday is ---------- */

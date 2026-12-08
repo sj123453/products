@@ -104,7 +104,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .rbar[hidden]{display:none}
 .rbar .btn{background:rgba(255,255,255,.14);color:#fff;padding:0 14px}
 .rbar .btn.pri{background:#fff;color:#0f172b}
-.app[data-route=session] .mtop,.app[data-route=session] .upn,.app[data-route=session] .tabbar{display:none}
+
 .app[data-route=session] .main{padding-top:12px}
 @media(max-width:999px){.app[data-route=session] .main{padding-bottom:40px}}
 

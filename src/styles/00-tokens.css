@@ -1,5 +1,5 @@
 /* Pentad design tokens. Look: clean and light like Gizmo (white cards, slate ink, chunky headings, one thin coloured outline
-   on the card that matters). Green = Build (Move, Fuel, Rest, Mind). Orange = Plan. Dark skin is the same system, switched in Settings.
+   on the card that matters). One theme per mode (Move orange, Fuel green, Plan blue, Rest indigo, Mind violet). Dark skin is the same system, switched in Settings.
    --c is a pillar's fill colour, --cx is the same colour made readable as text or icons on the current surface. */
 :root{
  --bg:#f6f7fb;--bg2:#f0f3f8;--card:#fff;--card2:#fff;
@@ -9,8 +9,10 @@
  --btn:#1d293d;--btn-h:#0f172b;--btn-ink:#fff;--on:#07140d;--toast:#1d293d;
  --bar:rgba(255,255,255,.97);--scrim:rgba(15,23,43,.45);
  --glow:0%;--grain:0;
- --build:#22c55e;--move:#22c55e;--fuel:#84cc16;--rest:#14b8a6;--mind:#0ea5e9;--plan:#f97316;
- --build-x:#15803d;--move-x:#15803d;--fuel-x:#4d7c0f;--rest-x:#0f766e;--mind-x:#0369a1;--plan-x:#c2410c;
+ --move:#f97316;--fuel:#16a34a;--rest:#6366f1;--mind:#a855f7;--plan:#2563eb;
+ --move-x:#c2410c;--fuel-x:#15803d;--rest-x:#4338ca;--mind-x:#7e22ce;--plan-x:#1d4ed8;
+ --move-on:#170a00;--fuel-on:#04140a;--rest-on:#fff;--mind-on:#16062b;--plan-on:#fff;
+ --acc:var(--plan);--acc-x:var(--plan-x);--acc-on:var(--plan-on);--build:var(--acc);--build-x:var(--acc-x);
  --now:#ef4444;--danger:#dc2626;
  --font:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
  --display:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -32,12 +34,22 @@
  --btn:#eef3f9;--btn-h:#fff;--btn-ink:#0f172b;--toast:#141b25;
  --bar:rgba(7,9,13,.97);--scrim:rgba(2,4,8,.72);
  --glow:45%;--grain:.05;
- --build:#35f28a;--move:#35f28a;--fuel:#b8f23a;--rest:#2fe3c0;--mind:#52d3f7;--plan:#ff8a2b;
- --build-x:#35f28a;--move-x:#35f28a;--fuel-x:#b8f23a;--rest-x:#2fe3c0;--mind-x:#52d3f7;--plan-x:#ff8a2b;
+ --move:#ff7a1a;--fuel:#3ddc84;--rest:#8f93ff;--mind:#c58cff;--plan:#5b9bff;
+ --move-x:#ff7a1a;--fuel-x:#3ddc84;--rest-x:#8f93ff;--mind-x:#c58cff;--plan-x:#5b9bff;
+ --move-on:#170a00;--fuel-on:#04140a;--rest-on:#0b0c2e;--mind-on:#16062b;--plan-on:#04122b;
  --now:#ff4d6d;
  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 18px 40px -28px rgba(0,0,0,.9);
 }
-.pg{--c:var(--acc);--cx:var(--acc-x)}
-.p-move{--c:var(--move);--cx:var(--move-x)}.p-fuel{--c:var(--fuel);--cx:var(--fuel-x)}.p-rest{--c:var(--rest);--cx:var(--rest-x)}.p-mind{--c:var(--mind);--cx:var(--mind-x)}.p-plan{--c:var(--plan);--cx:var(--plan-x)}
-.app{--acc:var(--build);--acc-x:var(--build-x)}
-.app[data-sec=plan]{--acc:var(--plan);--acc-x:var(--plan-x)}
+.pg{--c:var(--acc);--cx:var(--acc-x);--on:var(--acc-on)}
+.p-move{--c:var(--move);--cx:var(--move-x);--on:var(--move-on)}.p-fuel{--c:var(--fuel);--cx:var(--fuel-x);--on:var(--fuel-on)}.p-rest{--c:var(--rest);--cx:var(--rest-x);--on:var(--rest-on)}.p-mind{--c:var(--mind);--cx:var(--mind-x);--on:var(--mind-on)}.p-plan{--c:var(--plan);--cx:var(--plan-x);--on:var(--plan-on)}
+/* modes: one theme each. The mode sets the accent for the whole app; Move (orange on black) and Rest (indigo on night blue) are always dark,
+   Fuel (green on white), Plan (blue on white) and Mind (violet on white) follow the Light/Dark setting. */
+:root[data-mode=move]{--acc:var(--move);--acc-x:var(--move-x);--acc-on:var(--move-on)}
+:root[data-mode=fuel]{--acc:var(--fuel);--acc-x:var(--fuel-x);--acc-on:var(--fuel-on);--bg:#f3faf5;--bg2:#e9f5ed}
+:root[data-mode=plan]{--acc:var(--plan);--acc-x:var(--plan-x);--acc-on:var(--plan-on)}
+:root[data-mode=rest]{--acc:var(--rest);--acc-x:var(--rest-x);--acc-on:var(--rest-on)}
+:root[data-mode=mind]{--acc:var(--mind);--acc-x:var(--mind-x);--acc-on:var(--mind-on);--bg:#f8f5fd;--bg2:#f1ebfa}
+:root[data-mode=move][data-skin=dark]{--bg:#050505;--bg2:#0b0b0b;--card:#111;--card2:#181818;--line:#262626;--line2:#363636;--bar:rgba(5,5,5,.97)}
+:root[data-mode=rest][data-skin=dark]{--bg:#070a18;--bg2:#0b1022;--card:#0e1428;--card2:#141b34;--line:#1d2646;--line2:#2b3560;--bar:rgba(7,10,24,.97)}
+:root[data-mode=fuel][data-skin=dark]{--bg:#06100a;--bg2:#0a170f;--card:#0c1a12;--card2:#12251a;--line:#1a3123;--line2:#264432;--bar:rgba(6,16,10,.97)}
+:root[data-mode=mind][data-skin=dark]{--bg:#0d0716;--bg2:#130b20;--card:#160d26;--card2:#1d1232;--line:#2a1b45;--line2:#3a2760;--bar:rgba(13,7,22,.97)}

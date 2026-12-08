@@ -96,9 +96,9 @@ function seedSessions(today){const rnd=prng(7),tpl=TPL_DEF(),wk=WEEK_DEF(),out=[
  const best={};out.forEach(s=>{s.prs=[];s.ex.forEach(e=>{const m=Math.max(0,...e.sets.map(x=>e1rm(x.w,x.r)));if(m>(best[e.id]||0)){if(best[e.id])s.prs.push(e.id);best[e.id]=m}})});
  return out}
 function seedBody(today){const rnd=prng(3),out=[];for(let w=-5;w<=0;w++){const d=addD(weekStart(today),w*7+(w===0?0:0));if(w===0&&iso(d)>iso(today))continue;out.push({d:iso(d),kg:Math.round((77.2+(w+5)*.18+(rnd()-.5)*.5)*10)/10})}return out}
-function seedDays(today){const rnd=prng(11),o={};for(let i=1;i<=28;i++){const d=iso(addD(today,-i));o[d]={fuel:rnd()<.78?1:0,rest:rnd()<.62?1:0,mind:rnd()<.7?1:0,plan:rnd()<.66?1:0}}
+function seedDays(today){const rnd=prng(11),o={};for(let i=1;i<=28;i++){const d=iso(addD(today,-i));o[d]={p:Math.round(115+rnd()*65),k:Math.round(2150+rnd()*650),fuel:rnd()<.78?1:0,rest:rnd()<.62?1:0,mind:rnd()<.7?1:0,plan:rnd()<.66?1:0}}
  /* make the last three days kept for every pillar so streaks have something to show */
- for(let i=1;i<=3;i++){const d=iso(addD(today,-i));o[d]={fuel:1,rest:i===2?0:1,mind:1,plan:1}}return o}
+ for(let i=1;i<=3;i++){const d=iso(addD(today,-i));o[d]={p:Math.round(160+rnd()*20),k:Math.round(2450+rnd()*250),fuel:1,rest:i===2?0:1,mind:1,plan:1}}return o}
 
 /* ---- session builder (muscle-balanced, compounds first) ---- */
 function buildSession(type,mins,eq,seed){const T=SESSION_TYPES[type]||SESSION_TYPES.full,pool=LIB.filter(e=>(EQ_GROUPS[eq]||EQ_GROUPS.gym).includes(e.eq)),rnd=prng(seed||Date.now()%100000),

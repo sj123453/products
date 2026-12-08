@@ -1,6 +1,6 @@
 /* History and Progress: sessions, lift ranks, exercise charts, volume, body weight, trophies */
 let HOPEN={},PRG={ex:null,rng:90};
-const trophies=()=>[['Reach 1,000 XP','bolt',S.xp>=1000],['Seven-day streak','flame',S.streak>=7],['Four weeks on target','move',weekStreak()>=4],['Set a PR in the last 7 days','plan',S.lift.sessions.some(s=>s.prs.length&&s.date>=iso(addD(new Date(),-7)))],['Bench your bodyweight','mind',bestE1('bench')>=S.lift.bw&&bestE1('bench')>0]];
+const trophies=()=>[['Earn 100 stars','bolt',starsTotal()>=100],['Seven-day streak','flame',S.streak>=7],['Four weeks on target','move',weekStreak()>=4],['Set a PR in the last 7 days','plan',S.lift.sessions.some(s=>s.prs.length&&s.date>=iso(addD(new Date(),-7)))],['Bench your bodyweight','mind',bestE1('bench')>=S.lift.bw&&bestE1('bench')>0]];
 const weekKey=date=>iso(weekStart(fromIso(date)));
 /* how much stronger: best estimated 1RM now against the first session in the last 8 weeks (or the first ever) */
 function trendOf(id){const H=historyOf(id);if(H.length<2)return null;const best=s=>Math.max(...s.sets.map(x=>e1rm(x.w,x.r)||0)),cut=iso(addD(new Date(),-56)),from=H.find(h=>h.date>=cut)||H[0];if(from===H[H.length-1])return null;const d=bestE1(id)-best(from);return{d:Math.round(d*10)/10,since:from.date}}

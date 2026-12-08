@@ -42,14 +42,14 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   // Fuel, Rest, Mind, Plan, Calendar (unchanged flows)
   await go('fuel');await p.locator('.qa .chip').first().click();await p.locator('.drop').nth(7).click();
   s=await S();ok(Object.values(s.d.meals).flat().length===2,name+': food added');ok(s.d.water===8,name+': water set to 8');
-  await p.locator('[data-a=mealnew]').click();await p.fill('#m-n','Test bowl');await p.locator('.mdl button[type=submit]').click();
+  await go('log');await p.locator('[data-a=mealnew]').click();await p.fill('#m-n','Test bowl');await p.locator('.mdl button[type=submit]').click();
   ok(Object.values((await S()).d.meals).flat().some(x=>x.n==='Test bowl'),name+': modal food saved');
-  await go('rest');await p.fill('#bed','22:00');await p.dispatchEvent('#bed','change');
+  await go('sleep');await p.fill('#bed','22:00');await p.dispatchEvent('#bed','change');
   ok((await S()).events.filter(e=>e.k==='wind').every(e=>e.start===21*60+30),name+': wind-down follows bedtime');
   await p.locator('[data-a=slog]').click();await p.fill('#sl-h','7.5');await p.locator('.mdl button[type=submit]').click();ok((await S()).hist.sleep[6]===7.5,name+': last night logged');
-  await go('mind');await p.locator('.mood').nth(3).click();await p.fill('textarea','Good day');await p.locator('form[data-f=jr] button').click();
+  await go('mind');await p.locator('.mood').nth(3).click();await go('journal');await p.fill('textarea','Good day');await p.locator('form[data-f=jr] button').click();
   s=await S();ok(s.d.mood===4&&s.d.journal,name+': mood and journal saved');
-  await go('plan');await p.locator('[data-a=pri]').first().click();await p.locator('[data-a=gprog]').first().click();
+  await go('today');await p.locator('[data-a=pri]').first().click();await go('plan');await p.locator('[data-a=gprog]').first().click();
   await p.locator('[data-a=gnew]').click();await p.fill('#g-t','Test goal');await p.locator('.mdl button[type=submit]').click();
   s=await S();ok(s.d.pri[0].d,name+': priority ticked');ok(s.goals.some(g=>g.t==='Test goal'),name+': goal added');
   await go('calendar');await p.locator('[data-a=evnew]').first().click();await p.fill('#f-t','Test event');await p.locator('.mdl button[type=submit]').click();
@@ -58,25 +58,26 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   if(name==='phone'){await go('home');await p.locator('.upn button').click();ok(await p.locator('#sheet .rsc').count()===1,'phone: Up next opens the day sheet');await p.keyboard.press('Escape')}
   else{await go('move');ok(await p.locator('#rail .rsc').isVisible(),'laptop: rail visible on Move');await p.locator('[data-a=rail]').click();ok(!(await p.locator('#rail').isVisible()),'laptop: rail hides when toggled off');
    await go('plan');ok(await p.locator('#rail').isVisible(),'laptop: rail always on in Plan');await go('move');await p.locator('[data-a=rail]').click()}
-  // Pillar slider (laptop) / tab indicator (phone)
-  await go('home');
-  if(name==='laptop'){
-   const idx=()=>p.evaluate(()=>parseFloat(document.getElementById('slid').style.getPropertyValue('--i')));
-   ok(await p.locator('#slid.off').count()===1,'laptop: slider thumb hidden on Home');
-   await p.locator('.sl-stop[data-n=fuel]').click();await p.waitForTimeout(700);ok(await idx()===1&&await p.locator('#slid.off').count()===0,'laptop: clicking a stop moves the thumb');
-   const tb=await p.locator('#thumb').boundingBox();
-   await p.mouse.move(tb.x+tb.width/2,tb.y+tb.height/2);await p.mouse.down();await p.mouse.move(tb.x+tb.width/2,tb.y+tb.height/2+56*3,{steps:8});await p.mouse.up();await p.waitForTimeout(200);
-   ok(await p.evaluate(()=>location.hash)==='#/plan'&&await idx()===4,'laptop: dragging the thumb to the last stop opens Plan');
-   await p.locator('.sl-stop[data-n=plan]').focus();await p.keyboard.press('ArrowUp');await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash)==='#/mind','laptop: ArrowUp moves to the previous pillar');
-   await go('progress');ok(await idx()===0,'laptop: Progress keeps the slider on Move');
-  }else{
-   await p.locator('.tab[data-n=rest]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('tabs').style.getPropertyValue('--ti'))==='3','phone: tab indicator moves to Rest');
-  }
+  // Mode bar: picks the mode, theme and page set; the bottom bar (phone) or left nav (laptop) shows that mode's Home + 4 pages
+  await go('home');ok(await p.evaluate(()=>document.documentElement.dataset.mode)==='plan','opens in Plan mode');
+  await p.locator('.md[data-m=fuel]').click();await p.waitForTimeout(200);ok(await p.evaluate(()=>location.hash)==='#/fuel'&&await p.evaluate(()=>document.documentElement.dataset.mode)==='fuel',name+': Fuel mode opens Fuel home');
+  ok(await p.locator((w<1000?'#tabs':'#nav')+' [data-n=kitchen]').count()===1,name+': Fuel pages listed');
+  await p.locator('.md[data-m=move]').click();await p.waitForTimeout(200);ok(await p.evaluate(()=>document.documentElement.dataset.skin)==='dark',name+': Move mode is dark (orange on black)');
+  if(w<1000){await p.locator('.tab[data-n=cardio]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('tabs').style.getPropertyValue('--ti'))==='2','phone: tab indicator moves to Cardio')}
+  else{await p.locator('#nav [data-n=challenges]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash)==='#/challenges','laptop: nav opens Challenges')}
+  await go('history');ok(await p.locator('[data-n=progress].on').count()>=1,name+': History keeps Stats lit');
+  // Smart log: type a food, say how much, add it
+  await go('log');await p.fill('#slq','chicken breast');await p.locator('.slp').first().click();await p.fill('#slamt','2');await p.waitForTimeout(100);
+  ok(/300 g/.test(await p.locator('#slpv').innerText()),name+': smart log reads "2" as two breasts');
+  await p.locator('[data-a=sladd]').click();
+  ok(Object.values((await S()).d.meals).flat().some(x=>/Chicken breast/.test(x.n)),name+': smart log adds the food');
+  // Stars follow what was kept
+  ok(await p.evaluate(()=>starsTotal()===starBreak().kept+starBreak().perfect*2+starBreak().prs),name+': stars add up');
   // Coach
   await go('coach');await p.fill('.cin input','how did I sleep');await p.locator('.cin button').click();await p.waitForSelector('.msg.ai:not(.typing) .a',{timeout:4000}).catch(()=>fails.push(name+': coach reply timed out'));
   ok((await p.locator('.msg.ai').count())>=2,name+': coach replied');
   // Assistant: opens on every page, schedules from plain words, logs a set mid-workout, closes with Escape
-  await go('home');const open=()=>p.locator(w<1000?'.mtop [data-a=aiopen]':'#aifab').click();
+  await go('home');const open=()=>p.locator(w<1000?'.top [data-a=aiopen]':'#aifab').click();
   await open();await p.waitForSelector('#ai .aip');ok((await p.locator('#ai .chip',{hasText:'Demo'}).count())===1,name+': assistant is labelled demo');
   await p.fill('#ai .cin input','schedule legs at 6pm tomorrow');await p.press('#ai .cin input','Enter');await p.waitForSelector('#aichat .msg.ai:last-child .a .btn',{timeout:4000}).catch(()=>fails.push(name+': assistant proposed no action'));
   const before=(await S()).events.length;await p.locator('#aichat .msg.ai .a .btn').last().click();await p.waitForTimeout(200);

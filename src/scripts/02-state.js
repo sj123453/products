@@ -1,4 +1,4 @@
-/* state, sample data, quests and XP. Everything is saved on this device only (a personal tracker). */
+/* state, sample data, quests and stars. Everything is saved on this device only (a personal tracker). */
 const KEY='pentad.v2';
 /* Backend seam: replace this object with API calls (accounts, sync) later; nothing else touches localStorage. */
 const Store={
@@ -36,7 +36,7 @@ function mkEvents(set){const E=[];
 function syncLift(){S.events=S.events.filter(e=>e.k!=='lift');S.lift.week.forEach((k,d)=>{if(k&&S.lift.tpl[k])S.events.push({id:uid(),day:d,start:18*60,dur:60,title:S.lift.tpl[k].name,p:'move',k:'lift'})})}
 
 function defaults(sample=true){const d=dow(),today=new Date(),set={name:sample?'Alex':'You',kcal:2600,p:160,c:300,f:75,bed:'23:00',wake:'06:45',water:8,steps:8000,sync:true};
- const s={v:2,day:todayStr(),xp:sample?1240:0,streak:sample?12:0,freezes:sample?2:0,frozen:false,railOn:true,skin:'light',sample,set,
+ const s={v:2,day:todayStr(),streak:sample?12:0,freezes:sample?2:0,frozen:false,railOn:true,skin:'light',sample,set,
   d:freshDay(sample),paid:{},
   lift:{unit:'kg',bw:78,tpl:TPL_DEF(),week:WEEK_DEF(),sessions:sample?seedSessions(today):[],active:null,body:sample?seedBody(today):[]},
   days:sample?seedDays(today):{},
@@ -72,51 +72,53 @@ const weekTarget=()=>S.lift.week.filter(Boolean).length;
 
 /* quests: derived ones tick themselves from what you log; manual ones are tapped */
 const ACTS=[
- {id:'workout',p:'move',t:'Train today',xp:20,r:'move',f:()=>trainedToday()||!plannedKey()},
- {id:'steps',p:'move',t:'Reach your step goal',xp:15,man:1,f:()=>S.d.man.steps},
- {id:'mobility',p:'move',t:'10 minutes of mobility',xp:10,man:1,f:()=>S.d.man.mobility},
- {id:'protein',p:'fuel',t:'Hit your protein goal',xp:20,r:'fuel',f:()=>fuelTot().p>=S.set.p},
- {id:'water',p:'fuel',t:'Drink all your water',xp:15,r:'fuel',f:()=>S.d.water>=S.set.water},
- {id:'meals',p:'fuel',t:'Log three meals',xp:10,r:'fuel',f:()=>mealCount()>=3},
- {id:'winddown',p:'rest',t:'Finish your wind-down',xp:20,r:'rest',f:()=>Object.values(S.d.wind).every(Boolean)},
- {id:'screens',p:'rest',t:'Screens off 30 min before bed',xp:15,man:1,f:()=>S.d.man.screens},
- {id:'sleep',p:'rest',t:'Sleep logged for last night',xp:10,r:'rest',f:()=>lastSleep()>0},
- {id:'mood',p:'mind',t:'Mood check-in',xp:10,r:'mind',f:()=>S.d.mood>0},
- {id:'breath',p:'mind',t:'Two minutes of breathing',xp:15,r:'mind',f:()=>S.d.breaths>=2},
- {id:'journal',p:'mind',t:'Write one line in your journal',xp:15,r:'mind',f:()=>S.d.journal},
- {id:'top3',p:'plan',t:'Finish your top three',xp:20,r:'plan',f:()=>priDone()===3},
- {id:'review',p:'plan',t:'Look over tomorrow',xp:10,man:1,f:()=>S.d.man.review},
- {id:'goal',p:'plan',t:'Move a goal forward',xp:15,r:'plan',f:()=>S.d.bumped}
+ {id:'workout',p:'move',t:'Train today',r:'move',f:()=>trainedToday()||!plannedKey()},
+ {id:'steps',p:'move',t:'Reach your step goal',man:1,f:()=>S.d.man.steps},
+ {id:'mobility',p:'move',t:'10 minutes of mobility',man:1,f:()=>S.d.man.mobility},
+ {id:'protein',p:'fuel',t:'Hit your protein goal',r:'fuel',f:()=>fuelTot().p>=S.set.p},
+ {id:'water',p:'fuel',t:'Drink all your water',r:'fuel',f:()=>S.d.water>=S.set.water},
+ {id:'meals',p:'fuel',t:'Log three meals',r:'fuel',f:()=>mealCount()>=3},
+ {id:'winddown',p:'rest',t:'Finish your wind-down',r:'rest',f:()=>Object.values(S.d.wind).every(Boolean)},
+ {id:'screens',p:'rest',t:'Screens off 30 min before bed',man:1,f:()=>S.d.man.screens},
+ {id:'sleep',p:'rest',t:'Sleep logged for last night',r:'rest',f:()=>lastSleep()>0},
+ {id:'mood',p:'mind',t:'Mood check-in',r:'mind',f:()=>S.d.mood>0},
+ {id:'breath',p:'mind',t:'Two minutes of breathing',r:'mind',f:()=>S.d.breaths>=2},
+ {id:'journal',p:'mind',t:'Write one line in your journal',r:'mind',f:()=>S.d.journal},
+ {id:'top3',p:'plan',t:'Finish your top three',r:'plan',f:()=>priDone()===3},
+ {id:'review',p:'plan',t:'Look over tomorrow',man:1,f:()=>S.d.man.review},
+ {id:'goal',p:'plan',t:'Move a goal forward',r:'plan',f:()=>S.d.bumped}
 ];
 const prog=p=>{const a=ACTS.filter(x=>x.p===p),d=a.filter(x=>x.f()).length;return{d,n:a.length,pct:d/a.length}};
 const dayScore=()=>ACTS.filter(a=>a.f()).length;
-const xpAt=l=>50*l*(l-1);
-function level(xp=S.xp){let l=1;while(xp>=xpAt(l+1))l++;const a=xpAt(l),b=xpAt(l+1);return{lvl:l,rank:RANKS[Math.min(5,Math.floor((l-1)/2))],into:xp-a,need:b-a,pct:(xp-a)/(b-a)}}
-
 /* "kept": the one yes/no per pillar per day that fills a hexagon. Move is kept by training on a training day (rest days are kept). */
 const KEPT={move:()=>trainedToday()||!plannedKey(),fuel:()=>fuelTot().p>=S.set.p,rest:()=>Object.values(S.d.wind).every(Boolean),mind:()=>S.d.mood>0,plan:()=>priDone()===3};
 const keptToday=p=>!!KEPT[p]();
-function keptOn(p,date){if(date===todayStr())return keptToday(p);if(p==='move')return sessionsOn(date).length>0;return !!(S.days[date]&&S.days[date][p])}
+function keptOn(p,date){if(date===todayStr())return keptToday(p);if(p==='move')return sessionsOn(date).length>0||!!(S.days[date]&&S.days[date].move);return !!(S.days[date]&&S.days[date][p])}
 function streakOf(p){let n=0,d=new Date();if(!keptToday(p))d=addD(d,-1);for(let i=0;i<400;i++,d=addD(d,-1)){if(keptOn(p,iso(d)))n++;else break}return n}
 function weekDays(){const t0=weekStart();return DAYS.map((x,i)=>{const d=addD(t0,i);return{i,d,date:iso(d),today:iso(d)===todayStr(),future:iso(d)>todayStr()}})}
 function last7(){return Array.from({length:7},(_,i)=>{const d=addD(new Date(),i-6);return{i:dIdx(d),d,date:iso(d),today:i===6}})}
 const weekCount=()=>weekDays().filter(x=>sessionsOn(x.date).length).length;
 function weekStreak(){const tg=Math.max(1,weekTarget());let n=0,t0=weekStart();const cnt=t0=>Array.from({length:7},(_,i)=>iso(addD(t0,i))).filter(d=>sessionsOn(d).length).length;if(cnt(t0)>=tg)n++;t0=addD(t0,-7);for(let i=0;i<60;i++,t0=addD(t0,-7)){if(cnt(t0)>=tg)n++;else break}return n}
+/* stars: derived from what you actually did, never stored. 1 star for each pillar kept on a day, +2 when all five are kept, +1 for each personal record. */
+const starAt=l=>6*l*(l-1);
+function starsOf(date){const k=PK.filter(p=>keptOn(p,date)).length;return k+(k===5?2:0)}
+function starBreak(){const dates=new Set([...Object.keys(S.days),...S.lift.sessions.map(x=>x.date),todayStr()]);let kept=0,perfect=0;dates.forEach(d=>{const k=PK.filter(p=>keptOn(p,d)).length;kept+=k;if(k===5)perfect++});const prs=S.lift.sessions.reduce((n,x)=>n+x.prs.length,0);return{kept,perfect,prs,total:kept+perfect*2+prs}}
+const starsTotal=()=>starBreak().total;
+function level(st=starsTotal()){let l=1;while(st>=starAt(l+1))l++;const a=starAt(l),b=starAt(l+1);return{lvl:l,rank:RANKS[Math.min(5,Math.floor((l-1)/2))],into:st-a,need:b-a,pct:(st-a)/(b-a),stars:st}}
 
-/* award XP once per quest per day; show a toast and a burst */
-function settle(src){const before=level().lvl;let gain=0,names=[],pill=null;
- ACTS.forEach(a=>{const k=S.day+':'+a.id;if(a.f()&&!S.paid[k]){S.paid[k]=1;S.xp+=a.xp;gain+=a.xp;names.push(a.t);pill=a.p}});
- PK.forEach(p=>{const k=S.day+':full:'+p;if(prog(p).pct===1&&!S.paid[k]){S.paid[k]=1;S.xp+=25;gain+=25;names.push(PL[p].n+' complete');pill=p}});
- const all=S.day+':all';let dayDone=false;if(dayScore()===ACTS.length&&!S.paid[all]){S.paid[all]=1;S.xp+=100;gain+=100;dayDone=true}
- if(gain){burst(src,pill);const l=level();toast(`<b>+${gain} XP</b><span>${esc(names[0])}${names.length>1?' +'+(names.length-1)+' more':''}</span>`,pill);
-  if(l.lvl>before)setTimeout(()=>toast(`<b>Level ${l.lvl}</b><span>${l.rank}</span>`,'plan'),2800)}
- if(dayDone)setTimeout(dayComplete,900);
+/* settle: after any change, say which pillar just earned its star today (or the level you just reached) */
+function settle(src){const l0=S.lvSeen||level().lvl;const kept=PK.filter(keptToday),old=S.d.starred||[],fresh=kept.filter(p=>!old.includes(p));S.d.starred=kept;
+ if(fresh.length){const p=fresh[0],l=level();burst(src,p);toast(`<b>+${fresh.length} ★ ${PL[p].n} kept</b><span>${l.into} of ${l.need} stars to level ${l.lvl+1}</span>`,p);
+  if(l.lvl>l0)setTimeout(()=>toast(`<b>Level ${l.lvl}</b><span>${l.rank}</span>`,'plan'),2800)}
+ S.lvSeen=level().lvl;
+ const all=S.day+':all';if(kept.length===5&&!S.paid[all]){S.paid[all]=1;setTimeout(dayComplete,900)}
  save()}
-function dayComplete(){openModal(`<div class="dayov"><h2 style="justify-content:center;font-size:26px">Every pillar kept</h2>${colsHTML()}<p class="mut">All five done today. +100 XP.</p><div class="acts" style="justify-content:center"><button class="btn pri" data-a="mclose">Nice</button></div></div>`)}
+function dayComplete(){openModal(`<div class="dayov"><h2 style="justify-content:center;font-size:26px">Every pillar kept</h2>${colsHTML()}<p class="mut">All five kept today. +7 stars.</p><div class="acts" style="justify-content:center"><button class="btn pri" data-a="mclose">Nice</button></div></div>`)}
 
 /* streak rollover when the date changes between visits */
 (function(){if(S.day===todayStr())return;const q=PK.filter(p=>prog(p).d>0).length,prev=S.day;
- S.days[prev]={fuel:+KEPT.fuel(),rest:+KEPT.rest(),mind:+KEPT.mind(),plan:+KEPT.plan()};
+ const ft=fuelTot();S.focus&&S.d.focus&&S.focus.log.push({date:prev,min:S.d.focus});
+ S.days[prev]={p:Math.round(ft.p),k:Math.round(ft.k),move:+KEPT.move(),fuel:+KEPT.fuel(),rest:+KEPT.rest(),mind:+KEPT.mind(),plan:+KEPT.plan()};
  if(q>=3)S.streak++;else if(S.freezes>0){S.freezes--;S.frozen=true}else S.streak=0;
  S.hist.sleep=[...S.hist.sleep.slice(1),S.sample?Math.round((6.5+Math.random()*1.5)*10)/10:0];
  S.hist.mood=[...S.hist.mood.slice(1),S.d.mood,0].slice(-7);

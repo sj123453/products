@@ -73,7 +73,7 @@ Object.assign(ACT,{
   ${m.prs.length?`<div class="prl">${m.prs.map(id=>`<span class="chip p-plan">${hexMark('kept',14)}${esc(EXI[id].n)}</span>`).join('')}</div><p class="mut" style="margin:8px 0 14px">${m.prs.length} personal record${m.prs.length>1?'s':''}. Nice work.</p>`:''}
   <p class="mut" style="margin-bottom:16px">Worked: ${hits(m.mus).slice(0,5).join(', ')}</p><div class="acts"><button class="btn ghost" data-a="mclose">Keep going</button><button class="btn pri" data-a="finish2">Save workout</button></div>`)},
  finish2(){const A=S.lift.active,m=summary(A),ex=A.ex.map(X=>({id:X.id,sets:X.sets.filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0,done:1}))})).filter(X=>X.sets.length),rec={id:A.id,date:todayStr(),at:Date.now(),name:A.name,tpl:A.tpl,dur:m.dur,ex,vol:m.vol,prs:m.prs};
-  S.lift.sessions.push(rec);S.lift.active=null;REST.end=0;S.xp+=10*m.prs.length;save();closeModal();nav('move');update();toast(`<b>Workout saved</b><span>${m.n} sets · ${volTxt(m.vol)}</span>`,'move')}
+  S.lift.sessions.push(rec);S.lift.active=null;REST.end=0;save();closeModal();nav('move');update();toast(`<b>Workout saved</b><span>${m.n} sets · ${volTxt(m.vol)}</span>`,'move')}
 });
 
 /* exercise picker: search plus muscle filter; calls back with the exercise id */

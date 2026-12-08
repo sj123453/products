@@ -53,7 +53,7 @@ body.aiopen{overflow:hidden}
 .spk.mini{width:100%;height:34px;margin-top:4px}
 @media(max-width:999px){.app[data-route=session]~.aifab{display:none}}
 .sh1{gap:6px}.sh1 .ib{width:40px;height:40px}.sh1 .btn.sm{padding:0 16px}
-:root{--bar:#fff}:root[data-skin=dark]{--bar:#0b0f15}
+:root{--bar:rgba(255,255,255,.97)}:root[data-skin=dark]{--bar:rgba(11,15,21,.97)}
 .rbar .rst{min-width:0;flex:1 1 auto}.rbar .rst em{max-width:92px}.rbar span{min-width:0;margin-right:0}.rbar{gap:6px;padding-left:14px}
 .tst{width:max-content;max-width:calc(100vw - 32px)}.tst span{white-space:normal}
 .app[data-route=session]~.tst{top:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
