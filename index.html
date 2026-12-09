@@ -952,6 +952,14 @@ a.chk .dim{margin-left:auto}
 .mdots{display:flex;gap:3px;flex-wrap:wrap}
 .mc small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc small.tr{color:var(--move-x);font-weight:600}
 @media(max-width:600px){.mc{min-height:58px;padding:5px;border-radius:9px}.mc small{font-size:10px}}
+/* bars: scroll down hides the top bar, scroll up hides the tab bar (18-bars.js); near the top both show */
+.top,.upn,.tabbar{transition:transform .34s var(--ease)}
+html[data-hidetop] .top{transform:translateY(-100%)}
+html[data-hidetop] .upn{transform:translateY(calc(-100% - var(--top-h)))}
+html[data-hidebot] .tabbar{transform:translateY(100%)}
+@media(min-width:1000px){.nav,.rail{transition:top .34s var(--ease),height .34s var(--ease)}html[data-hidetop] .nav,html[data-hidetop] .rail{top:0;height:100dvh}}
+@media(max-width:999px){.tst,.cin{transition:bottom .34s var(--ease),opacity .3s,transform .4s var(--ease)}html[data-hidebot] .tst{bottom:calc(20px + env(safe-area-inset-bottom))}html[data-hidebot] .cin{bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.top,.upn,.tabbar,.nav,.rail{transition:none}}
 
 </style>
 </head>
@@ -2880,6 +2888,12 @@ Object.assign(ACT,{
  missoff(){S.d.missOff=true;update()},
  calv(d){S.calView=d.k;save();paint()}
 });
+
+/* bars: scrolling down slides the top bar away, scrolling up slides the tab bar away; near the top of a page both show */
+(()=>{const d=document.documentElement;let y0=0,f=0;const set=(t,b)=>{d.toggleAttribute('data-hidetop',t);d.toggleAttribute('data-hidebot',b)};
+ const tick=()=>{f=0;const max=d.scrollHeight-innerHeight,y=Math.max(0,Math.min(scrollY,max));if(y<48||max<120){set(0,0);y0=y;return}const dy=y-y0;if(Math.abs(dy)<10)return;set(dy>0,dy<0);y0=y};
+ addEventListener('scroll',()=>{if(!f)f=requestAnimationFrame(tick)},{passive:true});
+ addEventListener('hashchange',()=>{set(0,0);y0=0})})();
 
 /* shell: router, the mode bar, page links, events, ticker */
 const LOGO='<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="3.600" height="14" rx="1.200"/><rect x="6.400" y="5" width="3.600" height="18" rx="1.200"/><rect x="11.800" y="2" width="3.600" height="21" rx="1.200"/><rect x="17.200" y="6" width="3.600" height="17" rx="1.200"/><rect x="22.600" y="11" width="3.600" height="12" rx="1.200"/></svg>';

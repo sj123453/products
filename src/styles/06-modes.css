@@ -140,3 +140,11 @@ a.chk .dim{margin-left:auto}
 .mdots{display:flex;gap:3px;flex-wrap:wrap}
 .mc small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc small.tr{color:var(--move-x);font-weight:600}
 @media(max-width:600px){.mc{min-height:58px;padding:5px;border-radius:9px}.mc small{font-size:10px}}
+/* bars: scroll down hides the top bar, scroll up hides the tab bar (18-bars.js); near the top both show */
+.top,.upn,.tabbar{transition:transform .34s var(--ease)}
+html[data-hidetop] .top{transform:translateY(-100%)}
+html[data-hidetop] .upn{transform:translateY(calc(-100% - var(--top-h)))}
+html[data-hidebot] .tabbar{transform:translateY(100%)}
+@media(min-width:1000px){.nav,.rail{transition:top .34s var(--ease),height .34s var(--ease)}html[data-hidetop] .nav,html[data-hidetop] .rail{top:0;height:100dvh}}
+@media(max-width:999px){.tst,.cin{transition:bottom .34s var(--ease),opacity .3s,transform .4s var(--ease)}html[data-hidebot] .tst{bottom:calc(20px + env(safe-area-inset-bottom))}html[data-hidebot] .cin{bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.top,.upn,.tabbar,.nav,.rail{transition:none}}
