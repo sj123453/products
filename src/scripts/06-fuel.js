@@ -4,13 +4,14 @@ const defMeal=()=>{const h=new Date().getHours();return h<11?'breakfast':h<15?'l
 const macroRow=(n,v,g,c)=>`<div class="r"><span>${n}</span>${bar(v/g,c)}<em class="num">${Math.round(v)} / ${g} g</em></div>`;
 const MC={p:'var(--c)',c:'color-mix(in srgb,var(--c) 55%,var(--card))',f:'var(--dim)'};
 const addFood=(m,x)=>{S.d.meals[m].push({id:uid(),n:x[0],k:x[1],p:x[2],c:x[3],f:x[4]})};
-const mealsCard=(title,link)=>`<section class="card"><h2>${title}<button class="btn sm pri" data-a="mealnew">${ico('plus',16)}Add food</button></h2>
-   ${MEALS.map(([k,n])=>{const it=S.d.meals[k];return `<div class="meal"><h3>${n}<small class="num">${it.reduce((a,x)=>a+x.k,0)} kcal</small></h3>${it.length?it.map(x=>`<div class="it"><span>${esc(x.n)}</span><small class="num">${x.k} kcal · ${x.p} g P</small><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="fdel" data-m="${k}" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">${ico('x',16)}</button></div>`).join(''):'<div class="it dim"><span>Nothing logged yet</span></div>'}</div>`}).join('')}</section>`;
+const mealsCard=(title,link)=>`<section class="card"><h2>${title}<button class="btn sm pri" data-a="mealnew">${ico('edit',16)}Type it in</button></h2>
+   ${MEALS.map(([k,n])=>{const it=S.d.meals[k];return `<div class="meal"><h3>${n}<small class="num">${it.reduce((a,x)=>a+x.k,0)} kcal</small>${it.length?`<button class="madd" data-a="mealadd" data-m="${k}" aria-label="Add to ${n.toLowerCase()}">${ico('plus',16)}</button>`:''}</h3>${it.length?it.map(x=>`<div class="it"><span>${esc(x.n)}</span><small class="num">${x.k} kcal · ${x.p} g P</small><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="fdel" data-m="${k}" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">${ico('x',16)}</button></div>`).join(''):`<button class="mempty" data-a="mealadd" data-m="${k}">${ico('plus',16)}Add ${n.toLowerCase()}</button>`}</div>`}).join('')}</section>`;
 
 const waterCard=()=>`<section class="card"><h2>Water<small class="num">${S.d.water} / ${S.set.water} glasses</small></h2><div class="drops">${[...Array(S.set.water)].map((_,i)=>`<button class="drop ${i<S.d.water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses" aria-pressed="${i<S.d.water}">${ico('drop',18)}</button>`).join('')}</div></section>`;
 
 /* ---------- smart log: type a food, say roughly how much (ported from Areviax) ---------- */
 const SL={q:'',f:null,amt:'',meal:null};
+const slFocus=()=>{const i=$('#slq');if(!i)return;$('#slcard').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});i.focus({preventScroll:true})};
 const AMW={palm:85,palms:85,fist:150,fists:150,handful:50,handfuls:50,cup:150,cups:150,thumb:15,tbsp:15,tablespoon:15,tablespoons:15,tsp:5,teaspoon:5,teaspoons:5,slice:30,slices:30,scoop:30,scoops:30,bowl:250,bowls:250,plate:300,plates:300,mug:250,mugs:250,glass:250,glasses:250,can:330,cans:330,bottle:500,bottles:500,shot:25,shots:25,pint:568,pints:568,rasher:15,rashers:15,egg:50,eggs:50,piece:30,pieces:30,portion:120,portions:120,small:100,medium:150,large:200,pack:50,packs:50,packet:50,packets:50};
 const FRW={whole:1,half:.5,quarter:.25,'three quarters':.75,third:1/3,'two thirds':2/3},FRA={whole:'whole',wholes:'whole',half:'half',halves:'half',quarter:'quarter',quarters:'quarter','three quarters':'three quarters','three quarter':'three quarters',third:'third',thirds:'third','two thirds':'two thirds','two third':'two thirds'},CNW={one:1,two:2,three:3,four:4,five:5,six:6};
 const PALMU=['breast','thigh','fillet','steak','chop'],plu=u=>/[^aeiou]y$/i.test(u)?u.slice(0,-1)+'ies':u+'s';
@@ -42,12 +43,13 @@ function slPv(){const f=SL.f;if(!f)return'';if(!SL.amt)return `<p class="hint">H
 function slSel(){const f=SL.f;if(!f)return'';const lb=f.unitName?'Just the number is fine: one '+f.unitName+' is about '+f.unitGrams+' g. “half” or “40 g” work too.':f.isSpoonable?'Type a weight (15 g) or tsp, tbsp.':f.isLiquid?'Type a volume (250 ml) or glass, mug, can, bottle.':'Type a weight (200 g) or cup, handful, palm, slice, bowl.';
  return `<div class="sls"><div class="slh"><b>${esc(f.name)}</b><button class="ib" style="width:36px;height:36px" data-a="slx" aria-label="Clear">${ico('x',16)}</button></div><div class="fld"><label for="slamt">How much?</label><input class="inp" id="slamt" autocomplete="off" placeholder="${f.unitName?'e.g. 2':'e.g. 200 g, 1 cup, 2 handfuls'}" value="${esc(SL.amt)}"></div><p class="hint">${lb}</p><div class="qa" id="slqa">${slQuick(f)}</div>
  <div class="chips" role="group" aria-label="Meal">${MEALS.map(([k,n])=>`<button class="chip n ${(SL.meal||defMeal())===k?'on':''}" data-a="slmeal" data-m="${k}" aria-pressed="${(SL.meal||defMeal())===k}">${n}</button>`).join('')}</div><div id="slpv">${slPv()}</div></div>`}
-PAGES.log=()=>{const t=fuelTot(),left=S.set.kcal-t.k,pl=Math.round(Math.max(0,S.set.p-t.p));
+PAGES.log=()=>{const t=fuelTot(),left=S.set.kcal-t.k,pl=Math.round(Math.max(0,S.set.p-t.p)),mn=SL.meal&&MEALS.find(x=>x[0]===SL.meal);
  return `${dayHead({k:'Fuel · Food log',big:`${Math.max(0,left).toLocaleString()} kcal left`,status:`${Math.round(t.p)} of ${S.set.p} g protein`,pct:Math.min(1,t.k/S.set.kcal),label:'Calories eaten today',cls:'p-fuel',nav:railBtn()})}
- <div class="grid g21"><div class="stack"><section class="card focus p-fuel"><h2>Smart log<small>Type a food, say how much</small></h2><div class="fld"><label for="slq" class="vh">Search foods</label><input class="inp" id="slq" type="search" autocomplete="off" placeholder="Search ${FOODS.length} foods" value="${esc(SL.q)}"></div><div id="slres">${slRes()}</div><div id="slsel">${slSel()}</div></section>
+ <div class="qts p-fuel" role="group" aria-label="Quick actions">${[['logfocus','list','Log food','Type it, say how much'],['water1','drop','Water',`${S.d.water} of ${S.set.water} glasses. Tap for one more`],['recipes','bowl','Recipes','Ideas that hit your protein']].map(([a,i,n,d])=>`<button class="qt" data-a="${a}"><span class="tli">${ico(i,20)}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ <div class="grid g21"><div class="stack"><section class="card p-fuel"><h2>Today’s macros<small class="num">${t.k.toLocaleString()} of ${S.set.kcal.toLocaleString()} kcal</small></h2><div class="mac">${macroRow('Protein',t.p,S.set.p,MC.p)}${macroRow('Carbs',t.c,S.set.c,MC.c)}${macroRow('Fat',t.f,S.set.f,MC.f)}</div></section>
+  <section class="card focus p-fuel" id="slcard"><h2>${mn?'Add to '+mn[1].toLowerCase():'Log food'}<small>Type a food, say how much</small></h2><div class="fld"><label for="slq" class="vh">Search foods</label><input class="inp" id="slq" type="search" autocomplete="off" placeholder="Search ${FOODS.length} foods" value="${esc(SL.q)}"></div><div id="slres">${slRes()}</div><div id="slsel">${slSel()}</div></section>
   ${mealsCard('Today’s meals')}</div>
- <div class="stack"><section class="card p-fuel"><h2>Today’s macros<small class="num">${t.k.toLocaleString()} of ${S.set.kcal.toLocaleString()} kcal</small></h2><div class="mac">${macroRow('Protein',t.p,S.set.p,MC.p)}${macroRow('Carbs',t.c,S.set.c,MC.c)}${macroRow('Fat',t.f,S.set.f,MC.f)}</div></section>
-  ${waterCard()}
+ <div class="stack">${waterCard()}
   <section class="card"><h2>Quick add</h2><div class="qa">${FOODQ.map((f,i)=>`<button class="chip" data-a="qadd" data-i="${i}">+ ${f[0]} · ${f[1]}</button>`).join('')}</div>${pl>0?`<p class="hint" style="margin-top:12px">${pl} g of protein to go. Greek yoghurt plus a shake is about 45 g.</p><button class="btn sm" style="margin-top:10px" data-a="combo">${ico('plus',16)}Add both</button>`:''}</section></div></div>`};
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='slq'){SL.q=t.value;$('#slres').innerHTML=slRes()}else if(t.id==='slamt'){SL.amt=t.value;$('#slpv').innerHTML=slPv()}});
 
@@ -140,6 +142,10 @@ Object.assign(ACT,{
  slpick(d){SL.f=FOODS[+d.i];SL.amt='';SL.q=SL.f.name;paint();const a=$('#slamt');a&&a.focus()},
  slx(){SL.f=null;SL.amt='';SL.q='';paint()},
  slamt(d){SL.amt=d.v;const a=$('#slamt');a&&(a.value=d.v);$('#slpv').innerHTML=slPv()},
+ mealadd(d){SL.meal=d.m;if(route()!=='log'){location.hash='#/log';setTimeout(slFocus,150)}else{paint();slFocus()}},
+ logfocus(){slFocus()},
+ water1(d,t){S.d.water=Math.min(20,S.d.water+1);update(t);toast(`<b>Water: ${S.d.water} of ${S.set.water} glasses</b>`,'fuel')},
+ recipes(){KIT.t='recipes';location.hash='#/kitchen'},
  slmeal(d){SL.meal=d.m;$('#slsel').innerHTML=slSel();const a=$('#slamt');a&&a.focus()},
  slfav(d){const n=FOODS[+d.i].name,a=S.fu.fav,k=a.indexOf(n);k>=0?a.splice(k,1):a.push(n);save();$('#slres').innerHTML=slRes()},
  sladd(d,t){const m=slMacros();if(!m)return;const f=SL.f,r=S.fu.recent;S.fu.recent=[f.name,...r.filter(n=>n!==f.name)].slice(0,8);addFood(SL.meal||defMeal(),[f.name+' (~'+Math.round(m.g)+(f.isLiquid?' ml':' g')+')',m.k,m.p,m.c,m.f]);SL.f=null;SL.amt='';SL.q='';SL.meal=null;update(t);toast(`<b>Added</b><span>${esc(f.name)} · ${m.k} kcal</span>`,'fuel')},

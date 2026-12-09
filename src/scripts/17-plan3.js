@@ -9,7 +9,7 @@ function evStatHTML(e){const st=evState(e);
 function missed(){if(trainedToday()||S.lift.active||S.d.missOff||plannedKey())return null;const t=dow(),w0=weekStart();let plan=0,done=0,last=null;
  for(let i=0;i<t;i++){const k=S.lift.week[i];if(k&&S.lift.tpl[k]){plan++;if(!sessionsOn(iso(addD(w0,i))).length)last={k,i}}if(sessionsOn(iso(addD(w0,i))).length)done++}
  return last&&done<plan?last:null}
-const missHTML=()=>{const m=missed();return m?`<section class="card miss p-move"><div><b>You missed ${DAYL[m.i]}’s ${esc(S.lift.tpl[m.k].name)}</b><small>Today is free. Move it here and the week stays on track.</small></div><div class="phr"><button class="btn pri sm" data-a="missgo" data-k="${m.k}">Do it today</button><button class="btn sm ghost" data-a="missoff">Not this week</button></div></section>`:''};
+const missHTML=()=>{const m=missed();if(!m)return '';const M=S.lift.tpl[m.k];return `<section class="card miss p-move"><div><b>Catch up: ${esc(M.name)}</b><small>You missed it on ${DAYL[m.i]}. Today is free, so it fits here.</small></div><div class="phr"><button class="btn pri sm" data-a="misstart" data-k="${m.k}">${ico('play',16)}Start it</button><button class="btn sm ghost" data-a="missoff">Skip it this week</button></div></section>`};
 
 /* month view: one cell per day, a dot per pillar kept, and the workout planned on days still to come */
 function monthHTML(){const n=new Date(),y=n.getFullYear(),mo=n.getMonth(),first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),lead=dIdx(first),td=todayStr();let c='';
@@ -23,5 +23,6 @@ Object.assign(ACT,{
  evstart(){closeModal();ACT.startToday()},
  missgo(d){S.lift.ovr={d:todayStr(),k:d.k};closeModal();update();toast(`<b>${esc(S.lift.tpl[d.k].name)} moved to today</b>`,'move')},
  missoff(){S.d.missOff=true;update()},
+ misstart(d){const T=S.lift.tpl[d.k];if(!T)return;S.lift.ovr={d:todayStr(),k:d.k};closeModal();newSession(T.name,d.k,T.ex)},
  calv(d){S.calView=d.k;save();paint()}
 });

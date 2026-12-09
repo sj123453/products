@@ -2,8 +2,8 @@
 const wkKey=d=>iso(weekStart(fromIso(d)));
 /* ---------- Workout ---------- */
 PAGES.workout=()=>{const k=plannedKey(),T=S.lift.tpl[k],wc=weekCount(),wt=Math.max(1,weekTarget());
- return `${dayHead({k:'Move · Workout',big:trainedToday()?'Done for today':T?T.name:'Pick a workout',status:`${wc} of ${wt} this week`,pct:wc/wt,label:'Sessions this week',cls:'p-move',nav:railBtn()})}
- ${missHTML()}<div class="grid g21"><div class="stack">${todayCard()}
+ return `${dayHead({k:'Move · Workout',big:S.lift.active?'Workout in progress':trainedToday()?'Done for today':T?T.name:missed()?'Catch up: '+esc(S.lift.tpl[missed().k].name):'Rest day',status:`${wc} of ${wt} this week`,pct:wc/wt,label:'Sessions this week',cls:'p-move',nav:railBtn()})}
+ <div class="grid g21"><div class="stack">${todayCard()}${quickTiles()}
   <section class="card p-move"><h2>Your workouts<button class="btn sm" data-a="editw">${ico('edit',16)}Edit</button></h2>${Object.entries(S.lift.tpl).map(([key,t])=>{const days=S.lift.week.map((x,i)=>x===key?DAYS[i]:'').filter(Boolean);return `<div class="rs"><div><b>${esc(t.name)}</b><small>${t.ex.length} exercises · about ${estMin(t)} min${days.length?' · '+days.join(', '):''}</small></div><button class="btn sm" data-a="startTpl" data-k="${key}" aria-label="Start ${esc(t.name)}">${ico('play',16)}Start</button></div>`}).join('')}</section></div>
  <div class="stack">${weekCard()}${toolsCard()}</div></div>`};
 

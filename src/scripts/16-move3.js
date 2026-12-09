@@ -40,8 +40,9 @@ const feelHTML=(X,ei)=>`<div class="feel"><small>How did that feel?</small><div 
 /* ---------- plateau: the same top weight four sessions running (Areviax) ---------- */
 function plateau(id){const H=historyOf(id).slice(-4);if(H.length<4||EXI[id].t!=='w')return null;const t=H.map(h=>Math.max(...h.sets.map(s=>+s.w||0)));if(Math.max(...t)!==Math.min(...t)||!t[0])return null;return{w:t[0],dl:Math.round(t[0]*.85/INC())*INC()}}
 
-/* ---------- Workout page: the tools card ---------- */
-const toolsCard=()=>`<section class="card p-move"><h2>Tools</h2>${[['build','plus','Build a workout','Pick focus, time and kit. Big lifts go first.'],['plate','plates','Plate calculator','What to load on each side of the bar'],['hurtnew','band','Something hurts?','See what you can still train'],['rescue','bolt2','3-minute rescue','For a day that would otherwise be zero'],['pastnew','clock','Log a past workout','Forgot to log one? Add it to an earlier day']].map(([a,i,n,d])=>`<button class="tl2" data-a="${a}"><span class="tli">${ico(i,20)}</span><span><b>${n}</b><small>${d}</small></span>${ico('chev',16)}</button>`).join('')}</section>`;
+/* ---------- Workout page: three big ways to start (Areviax), then the tools card ---------- */
+const quickTiles=()=>S.lift.active?'':`<div class="qts p-move" role="group" aria-label="Other ways to start">${[['startEmpty','plus','Empty workout','Following a plan? Add exercises as you go'],['build','list','Build one','Pick focus, time and kit'],['rescue','bolt2','3-minute rescue','Better than a zero day']].map(([a,i,n,d])=>`<button class="qt" data-a="${a}"><span class="tli">${ico(i,20)}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+const toolsCard=()=>`<section class="card p-move"><h2>Tools</h2>${[['plate','plates','Plate calculator','What to load on each side of the bar'],['hurtnew','band','Something hurts?','See what you can still train'],['pastnew','clock','Log a past workout','Forgot to log one? Add it to an earlier day']].map(([a,i,n,d])=>`<button class="tl2" data-a="${a}"><span class="tli">${ico(i,20)}</span><span><b>${n}</b><small>${d}</small></span>${ico('chev',16)}</button>`).join('')}</section>`;
 
 /* ---------- Challenges: skill ladders (calisthenics) and milestones ---------- */
 const LADS=[

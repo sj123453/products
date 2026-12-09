@@ -148,3 +148,23 @@ html[data-hidebot] .tabbar{transform:translateY(100%)}
 @media(min-width:1000px){.nav,.rail{transition:top .34s var(--ease),height .34s var(--ease)}html[data-hidetop] .nav,html[data-hidetop] .rail{top:0;height:100dvh}}
 @media(max-width:999px){.tst,.cin{transition:bottom .34s var(--ease),opacity .3s,transform .4s var(--ease)}html[data-hidebot] .tst{bottom:calc(20px + env(safe-area-inset-bottom))}html[data-hidebot] .cin{bottom:calc(14px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.top,.upn,.tabbar,.nav,.rail{transition:none}}
+/* Workout page, Areviax-clear: one big start button, three big ways to start */
+.btn.big{width:100%;min-height:58px;margin-top:20px;font-size:16px;border-radius:var(--r2,16px);gap:10px}
+.tcx{margin:8px 0 0;color:var(--mut);font-size:14px;line-height:1.45}.tcx.big{color:var(--ink);font-size:17px;font-weight:650;margin-top:10px}
+.tsub{margin-top:10px;justify-content:center}
+.qts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:132px;padding:16px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--hair);border-radius:var(--r3);box-shadow:var(--shadow);cursor:pointer;transition:transform .15s var(--ease),border-color .15s}
+.qt b{font-weight:650;font-size:15px;line-height:1.2}.qt small{color:var(--mut);font-size:12.5px;line-height:1.35}
+.qt:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--hair))}.qt:active{transform:scale(.97)}
+.qt:focus-visible{outline:2px solid var(--cx);outline-offset:2px}
+@media(max-width:420px){.qt{padding:14px 12px;min-height:124px}.qt b{font-size:14px}}
+/* Food log, Areviax-clear: add straight to a meal */
+.meal h3{display:flex;align-items:center;gap:10px}.meal h3 small{margin-left:auto}
+.madd{width:36px;height:36px;margin:-6px -8px -6px 0;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--c,var(--acc)) 12%,transparent);color:var(--cx,var(--ink));cursor:pointer}
+.mempty{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;border:1.5px dashed var(--line2);border-radius:14px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
+.mempty:hover{color:var(--ink);border-color:var(--mut)}
+#slcard{scroll-margin-top:calc(var(--top-h,64px) + 16px)}
+.qts+.grid{margin-top:16px}.dh+.qts{margin-bottom:0}
+.drop.on{background:color-mix(in srgb,var(--fuel) 22%,var(--card));color:var(--fuel-x)}
+.rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}html[data-rain] .rain{display:block}
+html[data-rain] body{background:transparent}
