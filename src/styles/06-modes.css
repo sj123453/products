@@ -168,3 +168,7 @@ html[data-hidebot] .tabbar{transform:translateY(100%)}
 .drop.on{background:color-mix(in srgb,var(--fuel) 22%,var(--card));color:var(--fuel-x)}
 .rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}html[data-rain] .rain{display:block}
 html[data-rain] body{background:transparent}
+/* Home has its own pill and no bottom bar; each mode's bottom bar holds only its own pages */
+.tabbar{grid-template-columns:repeat(var(--tn,4),1fr)}.tabs-ind{width:calc((100% - 12px) / var(--tn,4))}
+html[data-route=home] .tabbar{display:none}
+.ni.nm svg{color:var(--cx)}

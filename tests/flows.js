@@ -58,13 +58,13 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   else{await go('workout');ok(!(await p.locator('#rail').isVisible()),'laptop: calendar panel off by default on Workout');await p.locator('[data-a=rail]').first().click();ok(await p.locator('#rail .rsc').isVisible(),'laptop: calendar panel shows when toggled on');
    await go('plan');ok(await p.locator('#rail').isVisible(),'laptop: rail always on in Plan');await go('workout');await p.locator('[data-a=rail]').first().click()}
   // Mode bar: picks the mode, theme and page set; the bottom bar (phone) or left nav (laptop) shows that mode's Home + 4 pages
-  await go('home');ok(await p.evaluate(()=>document.documentElement.dataset.mode)==='plan','opens in Plan mode');
+  await go('home');ok(await p.evaluate(()=>document.documentElement.dataset.mode)==='plan','opens on Home with Home lit in the mode bar');ok(await p.locator('.md[data-m=home].on').count()===1,'Home pill is lit on Home');ok(w>=1000||await p.locator('#tabs .tab').count()===0,'phone: no bottom bar on Home');
   await p.locator('.md[data-m=fuel]').click();await p.waitForTimeout(200);ok(await p.evaluate(()=>location.hash)==='#/log'&&await p.evaluate(()=>document.documentElement.dataset.mode)==='fuel',name+': Fuel mode opens the food log');
-  await p.locator('[data-n=protein]:visible').first().click();await p.waitForTimeout(150);await p.locator('[data-n=home]:visible').first().click();await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash==='#/home'&&document.documentElement.dataset.mode==='fuel'),name+': Home keeps the Fuel theme and tab bar');
+  await p.locator('[data-n=protein]:visible').first().click();await p.waitForTimeout(150);ok(await p.locator('#tabs .tab[data-n=home],#nav .ni[data-n=home]').count()<=1&&await p.locator('#tabs [data-n=home]').count()===0,name+': no Home tab inside a mode');await p.locator('.md[data-m=home]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash==='#/home'),name+': Home pill goes Home');
   await p.locator('.md[data-m=move]').click();await p.waitForTimeout(150);await p.locator('.md[data-m=fuel]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash)==='#/protein',name+': Fuel pill returns to the last Fuel page');
   ok(await p.locator((w<1000?'#tabs':'#nav')+' [data-n=kitchen]').count()===1,name+': Fuel pages listed');
   await p.locator('.md[data-m=move]').click();await p.waitForTimeout(200);ok(await p.evaluate(()=>document.documentElement.dataset.skin)==='dark',name+': Move mode is dark (orange on black)');
-  if(w<1000){await p.locator('.tab[data-n=cardio]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('tabs').style.getPropertyValue('--ti'))==='2','phone: tab indicator moves to Cardio')}
+  if(w<1000){await p.locator('.tab[data-n=cardio]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('tabs').style.getPropertyValue('--ti'))==='1','phone: tab indicator moves to Cardio')}
   else{await p.locator('#nav [data-n=challenges]').click();await p.waitForTimeout(150);ok(await p.evaluate(()=>location.hash)==='#/challenges','laptop: nav opens Challenges')}
   await go('history');ok(await p.locator('[data-n=progress].on').count()>=1,name+': History keeps Stats lit');
   // Smart log: type a food, say how much, add it
