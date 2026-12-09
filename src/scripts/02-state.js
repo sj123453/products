@@ -10,7 +10,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const todayStr=()=>iso(new Date());
 
 const PL={move:{n:'Move',sec:'build',ic:'move',d:'Train and recover'},fuel:{n:'Fuel',sec:'build',ic:'fuel',d:'Food and water'},rest:{n:'Rest',sec:'build',ic:'rest',d:'Sleep and wind-down'},mind:{n:'Mind',sec:'build',ic:'mind',d:'Mood, breath, journal'},plan:{n:'Plan',sec:'plan',ic:'plan',d:'Goals and calendar'}};
-const PK=['move','fuel','rest','mind','plan'];
+const PK=['move','fuel','rest','mind','plan'];const PKALL=[...PK];/* PK holds only the pillars you use (Settings can hide Fuel, Rest and Mind) */
 const RANKS=['Initiate','Pilgrim','Hoplite','Strategos','Olympian','Titan'];
 const FOODQ=[['Protein shake',160,30,6,2],['Banana',105,1,27,0],['Chicken and rice',640,48,70,12],['Greek yoghurt',150,15,8,5],['Eggs on toast',380,22,30,18]];
 
@@ -33,7 +33,9 @@ function mkEvents(set){const E=[];
   a(19*60+30,45,'Dinner','fuel');
   a(mins(set.bed)-30,30,'Wind-down','rest','wind')}
  return E}
-function syncLift(){S.events=S.events.filter(e=>e.k!=='lift');S.lift.week.forEach((k,d)=>{if(k&&S.lift.tpl[k])S.events.push({id:uid(),day:d,start:18*60,dur:60,title:S.lift.tpl[k].name,p:'move',k:'lift'})})}
+/* workouts go in the calendar at your training time, or the next free gap after it (Nimbus-style); a time you set by hand for a day sticks */
+function freeAt(day,start,len){let t=start;S.events.filter(e=>e.day===day&&e.k!=='lift').sort((a,b)=>a.start-b.start).forEach(e=>{if(e.start<t+len&&e.start+e.dur>t)t=e.start+e.dur});return Math.min(t,22*60)}
+function syncLift(){S.events=S.events.filter(e=>e.k!=='lift');const at=S.lift.at||{},t0=mins(S.set.trainAt||'18:00');S.lift.week.forEach((k,d)=>{const T=k&&S.lift.tpl[k];if(!T)return;const len=Math.max(30,Math.ceil((T.ex.reduce((n,e)=>n+e.s,0)*3.4+6)/15)*15);S.events.push({id:'lift'+d,day:d,start:at[d]!=null?at[d]:freeAt(d,t0,len),dur:len,title:T.name,p:'move',k:'lift'})})}
 
 function defaults(sample=true){const d=dow(),today=new Date(),set={name:sample?'Alex':'You',kcal:2600,p:160,c:300,f:75,bed:'23:00',wake:'06:45',water:8,steps:8000,sync:true};
  const s={v:2,day:todayStr(),streak:sample?12:0,freezes:sample?2:0,frozen:false,railOn:false,railV2:1,skin:'light',sample,set,
@@ -67,7 +69,7 @@ const priDone=()=>S.d.pri.filter(x=>x.d).length;
 const moodNames=['','Low','Meh','Okay','Good','Great'];
 const sessionsOn=date=>S.lift.sessions.filter(s=>s.date===date);
 const trainedToday=()=>sessionsOn(todayStr()).length>0;
-const plannedKey=(d=dow())=>S.lift.week[d];
+const plannedKey=(d=dow())=>d===dow()&&S.lift.ovr&&S.lift.ovr.d===todayStr()?S.lift.ovr.k:S.lift.week[d];
 const weekTarget=()=>S.lift.week.filter(Boolean).length;
 
 /* quests: derived ones tick themselves from what you log; manual ones are tapped */
@@ -101,8 +103,8 @@ const weekCount=()=>weekDays().filter(x=>sessionsOn(x.date).length).length;
 function weekStreak(){const tg=Math.max(1,weekTarget());let n=0,t0=weekStart();const cnt=t0=>Array.from({length:7},(_,i)=>iso(addD(t0,i))).filter(d=>sessionsOn(d).length).length;if(cnt(t0)>=tg)n++;t0=addD(t0,-7);for(let i=0;i<60;i++,t0=addD(t0,-7)){if(cnt(t0)>=tg)n++;else break}return n}
 /* stars: derived from what you actually did, never stored. 1 star for each pillar kept on a day, +2 when all five are kept, +1 for each personal record. */
 const starAt=l=>6*l*(l-1);
-function starsOf(date){const k=PK.filter(p=>keptOn(p,date)).length;return k+(k===5?2:0)}
-function starBreak(){const dates=new Set([...Object.keys(S.days),...S.lift.sessions.map(x=>x.date),todayStr()]);let kept=0,perfect=0;dates.forEach(d=>{const k=PK.filter(p=>keptOn(p,d)).length;kept+=k;if(k===5)perfect++});const prs=S.lift.sessions.reduce((n,x)=>n+x.prs.length,0);return{kept,perfect,prs,total:kept+perfect*2+prs}}
+function starsOf(date){const k=PK.filter(p=>keptOn(p,date)).length;return k+(k===PK.length?2:0)}
+function starBreak(){const dates=new Set([...Object.keys(S.days),...S.lift.sessions.map(x=>x.date),todayStr()]);let kept=0,perfect=0;dates.forEach(d=>{const k=PK.filter(p=>keptOn(p,d)).length;kept+=k;if(k===PK.length)perfect++});const prs=S.lift.sessions.reduce((n,x)=>n+x.prs.length,0);return{kept,perfect,prs,total:kept+perfect*2+prs}}
 const starsTotal=()=>starBreak().total;
 function level(st=starsTotal()){let l=1;while(st>=starAt(l+1))l++;const a=starAt(l),b=starAt(l+1);return{lvl:l,rank:RANKS[Math.min(5,Math.floor((l-1)/2))],into:st-a,need:b-a,pct:(st-a)/(b-a),stars:st}}
 
@@ -111,9 +113,9 @@ function settle(src){const l0=S.lvSeen||level().lvl;const kept=PK.filter(keptTod
  if(fresh.length){const p=fresh[0],l=level();burst(src,p);toast(`<b>+${fresh.length} ★ ${PL[p].n} kept</b><span>${l.into} of ${l.need} stars to level ${l.lvl+1}</span>`,p);
   if(l.lvl>l0)setTimeout(()=>toast(`<b>Level ${l.lvl}</b><span>${l.rank}</span>`,'plan'),2800)}
  S.lvSeen=level().lvl;
- const all=S.day+':all';if(kept.length===5&&!S.paid[all]){S.paid[all]=1;setTimeout(dayComplete,900)}
+ const all=S.day+':all';if(kept.length===PK.length&&!S.paid[all]){S.paid[all]=1;setTimeout(dayComplete,900)}
  save()}
-function dayComplete(){openModal(`<div class="dayov"><h2 style="justify-content:center;font-size:26px">Every pillar kept</h2>${colsHTML()}<p class="mut">All five kept today. +7 stars.</p><div class="acts" style="justify-content:center"><button class="btn pri" data-a="mclose">Nice</button></div></div>`)}
+function dayComplete(){openModal(`<div class="dayov"><h2 style="justify-content:center;font-size:26px">Every pillar kept</h2>${colsHTML()}<p class="mut">All ${PK.length===5?'five':PK.length} kept today. +${PK.length+2} stars.</p><div class="acts" style="justify-content:center"><button class="btn pri" data-a="mclose">Nice</button></div></div>`)}
 
 /* streak rollover when the date changes between visits */
 (function(){if(S.day===todayStr())return;const q=PK.filter(p=>prog(p).d>0).length,prev=S.day;
@@ -126,6 +128,6 @@ function dayComplete(){openModal(`<div class="dayov"><h2 style="justify-content:
 
 /* events */
 const eventsOn=d=>S.events.filter(e=>e.day===d).sort((a,b)=>a.start-b.start);
-function nextEvent(){const n=nowMin(),d=dow();const t=eventsOn(d).find(e=>e.start+e.dur>n);if(t)return{e:t,now:t.start<=n,mins:t.start-n,day:d};
+function nextEvent(){const n=nowMin(),d=dow();const ds=S.d.evs||{},t=eventsOn(d).find(e=>e.start+e.dur>n&&!ds[e.id]&&!(e.k==='lift'&&trainedToday()));if(t)return{e:t,now:t.start<=n,mins:t.start-n,day:d};
  const tm=eventsOn((d+1)%7)[0];return tm?{e:tm,tomorrow:true,day:(d+1)%7}:null}
 function untilLabel(n){if(!n)return'';if(n.tomorrow)return'Tomorrow '+hm(n.e.start);if(n.now)return'Now';const m=n.mins;return m<60?'in '+m+' min':'in '+Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')}

@@ -4,8 +4,8 @@ function lay(ev){const s=[...ev].sort((a,b)=>a.start-b.start||b.dur-a.dur),res=[
  const flush=()=>{const n=Math.max(...cl.map(x=>x.c))+1;cl.forEach(x=>{x.n=n});res.push(...cl);cl=[]};
  s.forEach(e=>{if(cl.length&&e.start>=end){flush();ce=[]}let c=0;while(ce[c]>e.start)c++;ce[c]=e.start+e.dur;cl.push({e,c});end=Math.max(end,e.start+e.dur)});
  if(cl.length)flush();return res}
-const evHTML=(x,hh,gut,isToday)=>{const e=x.e,top=(clamp(e.start,T0,T1)-T0)/60*hh,h=Math.max(22,Math.min(e.dur,T1-e.start)/60*hh-2),past=isToday&&e.start+e.dur<nowMin();
- return `<button class="ev p-${e.p}${past?' past':''}" data-a="evedit" data-id="${e.id}" style="top:${top}px;height:${h}px;left:calc(${gut}px + (100% - ${gut}px) * ${x.c}/${x.n});width:calc((100% - ${gut}px) / ${x.n} - 3px)"><b>${esc(e.title)}</b>${h>=38?`<small>${hm(e.start)}–${hm(e.start+e.dur)}</small>`:''}</button>`};
+const evHTML=(x,hh,gut,isToday)=>{const e=x.e,st=isToday?evState(e):'',top=(clamp(e.start,T0,T1)-T0)/60*hh,h=Math.max(22,Math.min(e.dur,T1-e.start)/60*hh-2),past=isToday&&e.start+e.dur<nowMin();
+ return `<button class="ev p-${e.p}${past?' past':''}${st?' '+st:''}" data-a="evedit" data-id="${e.id}" style="top:${top}px;height:${h}px;left:calc(${gut}px + (100% - ${gut}px) * ${x.c}/${x.n});width:calc((100% - ${gut}px) / ${x.n} - 3px)"><b>${esc(e.title)}</b>${h>=38?`<small>${hm(e.start)}–${hm(e.start+e.dur)}</small>`:''}</button>`};
 function hourLines(hh,gut,labels){let h='';for(let t=T0;t<=T1;t+=60){const y=(t-T0)/60*hh;h+=labels?`<i class="hr" style="top:${y}px"></i><span class="hl" style="top:${y}px">${t===T1?'':pad(t/60)+':00'}</span>`:`<i class="hrl" style="top:${y}px"></i>`}return h}
 const nowLine=hh=>{const n=nowMin();return n>=T0&&n<=T1?`<i class="nw" style="top:${(n-T0)/60*hh}px"></i>`:''};
 function tlHTML(day,hh=46){const isT=day===dow();return `<div class="tl" style="height:${(T1-T0)/60*hh}px">${hourLines(hh,44,true)}${lay(eventsOn(day)).map(x=>evHTML(x,hh,48,isT)).join('')}${isT?nowLine(hh):''}</div>`}
@@ -34,7 +34,8 @@ function dayHTML(){const sel=S.calDay;return `<div class="card dayv" style="padd
 /* add / edit event */
 function addEvent(o){const e={id:uid(),day:o.day??dow(),start:o.start??540,dur:o.dur??30,title:o.title||'Event',p:o.p||'plan',k:o.k};S.events.push(e);save();return e}
 function evModal(id,pre){const e=id?S.events.find(x=>x.id===id):Object.assign({title:'',p:'plan',day:S.railDay,start:Math.min(22*60,Math.ceil((nowMin()+1)/30)*30),dur:30},pre||{});if(!e)return;
- openModal(`<h2>${id?'Edit event':'New event'}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><form data-f="ev" data-id="${id||''}">
+ if(e.k==='lift'){openModal(`<h2>${esc(e.title)}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2>${e.day===dow()?evStatHTML(e):''}<p class="mut" style="margin-bottom:14px">${DAYL[e.day]} · about ${dur(e.dur)}. Training days come from your routine; a time you set here sticks for ${DAYL[e.day]}.</p><form data-f="evl" data-id="${e.id}"><div class="fld"><label for="f-s">Starts</label><input class="inp" id="f-s" type="time" name="start" value="${hm(e.start)}" required></div><div class="acts"><a class="btn ghost" href="#/workout" data-a="mclose">Change routine</a><button class="btn pri p-plan" type="submit">Save</button></div></form>`);return}
+ openModal(`<h2>${id?'Edit event':'New event'}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2>${id&&e.day===dow()?evStatHTML(e):''}<form data-f="ev" data-id="${id||''}">
  <div class="fld"><label for="f-t">Title</label><input class="inp" id="f-t" name="title" value="${esc(e.title)}" required placeholder="e.g. Gym with Sam"></div>
  <div class="frow"><div class="fld"><label for="f-p">Pillar</label><select class="inp" id="f-p" name="p">${PK.map(k=>`<option value="${k}" ${e.p===k?'selected':''}>${PL[k].n}</option>`).join('')}</select></div>
  <div class="fld"><label for="f-d">Day</label><select class="inp" id="f-d" name="day">${DAYL.map((n,i)=>`<option value="${i}" ${e.day===i?'selected':''}>${n}</option>`).join('')}</select></div></div>
@@ -51,7 +52,8 @@ Object.assign(ACT,{
  sclose(d,t,e){if(!d.bg||e.target===t)closeSheet()}
 });
 Object.assign(FORM,{
+ evl(f,d){const ev=S.events.find(e=>e.id===d.id),v=new FormData(f).get('start');if(ev&&v){S.lift.at=S.lift.at||{};S.lift.at[ev.day]=mins(v);syncLift();save()}closeModal();update(0,1);toast('<b>Workout time saved</b>','plan')},
  ev(f,d){const v=Object.fromEntries(new FormData(f));const o={title:v.title.trim(),p:v.p,day:+v.day,start:mins(v.start),dur:+v.dur};
-  if(d.id){Object.assign(S.events.find(e=>e.id===d.id),o);toast('<b>Event updated</b>','plan')}else{addEvent(o);toast(`<b>Added</b><span>${esc(o.title)}</span>`,o.p)}
+  if(d.id){const ev=S.events.find(e=>e.id===d.id);if(ev.k==='lift'){S.lift.at=S.lift.at||{};S.lift.at[ev.day]=o.start;syncLift()}else Object.assign(ev,o);toast('<b>Event updated</b>','plan')}else{addEvent(o);toast(`<b>Added</b><span>${esc(o.title)}</span>`,o.p)}
   save();closeModal();update(0,1)}
 });

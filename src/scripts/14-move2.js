@@ -3,10 +3,9 @@ const wkKey=d=>iso(weekStart(fromIso(d)));
 /* ---------- Workout ---------- */
 PAGES.workout=()=>{const k=plannedKey(),T=S.lift.tpl[k],wc=weekCount(),wt=Math.max(1,weekTarget());
  return `${dayHead({k:'Move · Workout',big:trainedToday()?'Done for today':T?T.name:'Pick a workout',status:`${wc} of ${wt} this week`,pct:wc/wt,label:'Sessions this week',cls:'p-move',nav:railBtn()})}
- <div class="grid g21"><div class="stack">${todayCard()}
+ ${missHTML()}<div class="grid g21"><div class="stack">${todayCard()}
   <section class="card p-move"><h2>Your workouts<button class="btn sm" data-a="editw">${ico('edit',16)}Edit</button></h2>${Object.entries(S.lift.tpl).map(([key,t])=>{const days=S.lift.week.map((x,i)=>x===key?DAYS[i]:'').filter(Boolean);return `<div class="rs"><div><b>${esc(t.name)}</b><small>${t.ex.length} exercises · about ${estMin(t)} min${days.length?' · '+days.join(', '):''}</small></div><button class="btn sm" data-a="startTpl" data-k="${key}" aria-label="Start ${esc(t.name)}">${ico('play',16)}Start</button></div>`}).join('')}</section></div>
- <div class="stack"><section class="card p-move"><h2>Build one for today</h2><p class="mut" style="margin-bottom:14px">Pick the focus, the time and the kit you have. The builder balances muscles and puts the big lifts first.</p><button class="btn pri" data-a="build">${ico('plus',16)}Build a workout</button></section>
-  ${weekCard()}</div></div>`};
+ <div class="stack">${weekCard()}${toolsCard()}</div></div>`};
 
 /* ---------- Cardio ---------- */
 const CT={run:['Run','route'],ride:['Ride','route'],walk:['Walk','route'],row:['Row','route'],swim:['Swim','route']};
@@ -53,6 +52,7 @@ const CHALS=[
 PAGES.challenges=()=>{const F=fitness(),n=CHALS.filter(c=>{const[a,b]=c.f();return a>=b}).length;
  return `${dayHead({k:'Move · Challenges',big:F.has?F.lv:'Take a test',status:F.has?'Score '+F.sc+' of 100':'Log a test to get a level',pct:F.has?F.sc/100:null,pl:F.sc+'',label:'Rough fitness level',cls:'p-move',note:F.has?'Rough gauge from '+F.why.join(', ')+'. Not a medical test.':'Your level comes from your lifts, four quick tests and your cardio.',nav:railBtn()})}
  <div class="grid g2"><section class="card focus p-move"><h2>Quick tests<small>${TESTS.filter(t=>S.chal.tests[t.id]).length} of 4 logged</small></h2>${TESTS.map(t=>{const r=S.chal.tests[t.id],s=r?stepsOf(t,r.v):0,nx=t.lad[s];return `<div class="rs"><div><b>${t.n}</b><small>${r?`${LVN[s]} · ${relDay(r.date)}`:t.d}${r&&nx!=null?` · next level at ${nx} ${t.u}`:''}</small></div><div style="display:flex;align-items:center;gap:10px"><span class="num"><b>${r?r.v+' '+t.u:'None'}</b></span><button class="btn sm" data-a="testnew" data-id="${t.id}">${r?'Retest':'Log'}</button></div></div>`}).join('')}</section>
- <section class="card p-move"><h2>This week<small>${n} of ${CHALS.length} done</small></h2>${CHALS.map(c=>{const[a,b,u]=c.f(),d=a>=b;return `<div class="rk"><div><b>${c.n}${d?' · done':''}</b><small>${c.d}${b>1?` · ${a} of ${b}${u?' '+u:''}`:''}</small></div>${bar(Math.min(1,a/b),'var(--c)')}</div>`}).join('')}</section></div>`};
+ <section class="card p-move"><h2>This week<small>${n} of ${CHALS.length} done</small></h2>${CHALS.map(c=>{const[a,b,u]=c.f(),d=a>=b;return `<div class="rk"><div><b>${c.n}${d?' · done':''}</b><small>${c.d}${b>1?` · ${a} of ${b}${u?' '+u:''}`:''}</small></div>${bar(Math.min(1,a/b),'var(--c)')}</div>`}).join('')}</section></div>
+ <div class="grid g2 mt">${laddersCard()}${laborsCard()}</div>`};
 Object.assign(ACT,{testnew(d){const t=TESTS.find(x=>x.id===d.id),r=S.chal.tests[t.id];openModal(`<h2>${t.n}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><p class="mut" style="margin-bottom:14px">${t.d}.</p><form data-f="test" data-id="${t.id}"><div class="fld"><label for="x-v">Your result (${t.u})</label><input class="inp" id="x-v" name="v" type="number" step="${t.id==='mile'?'0.1':'1'}" min="0" required inputmode="decimal" value="${r?r.v:''}"></div><div class="acts"><button class="btn pri" type="submit">Save</button></div></form>`)}});
 Object.assign(FORM,{test(f,d){const v=+new FormData(f).get('v');if(!(v>0))return;S.chal.tests[d.id]={v,date:todayStr()};closeModal();update();toast(`<b>${TESTS.find(t=>t.id===d.id).n} saved</b><span>${LVN[stepsOf(TESTS.find(t=>t.id===d.id),v)]}</span>`,'move')}});

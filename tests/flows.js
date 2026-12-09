@@ -9,11 +9,10 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   const S=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('pentad.v2')));
   const go=async h=>{await p.goto(file+'#/'+h);await p.reload();await p.waitForTimeout(150)};
   await p.goto(file+'#/home');await p.evaluate(()=>localStorage.clear());await p.reload();
-  // Home: five keep-cards, hexagon rows, tallies, sample note
-  ok(await p.locator('.kc').count()===5,name+': five keep-cards');
-  ok(await p.locator('.kc .hexrow .hx').count()===35,name+': seven hexagon markers on every card');
-  ok(await p.locator('.kc .tally').count()===5,name+': tally on every card');
-  ok(await p.locator('.kc.pend').count()+await p.locator('.kc.done').count()===5,name+': every card is solid or dashed');
+  // Home: one today card, one row per pillar (each with a kept mark), one coach tip, sample note
+  ok(await p.locator('.hhero').count()===1,name+': one today card on Home');
+  ok(await p.locator('.hrw').count()===5&&await p.locator('.hrw .hck').count()===5,name+': five pillar rows with kept marks');
+  ok(await p.locator('.card.focus').count()===1,name+': one focus outline on Home');
   ok(await p.locator('.snote').count()===1,name+': sample-data note shown');
   // Logger: start, log a prefilled set, beat a record, rest timer, add set, finish, save
   await p.evaluate(()=>{S.lift.week[dow()]='push';save()});await go('move');
@@ -55,7 +54,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   await go('calendar');await p.locator('[data-a=evnew]').first().click();await p.fill('#f-t','Test event');await p.locator('.mdl button[type=submit]').click();
   ok((await S()).events.some(e=>e.title==='Test event'),name+': event added');
   // Calendar rail rules and phone sheet
-  if(name==='phone'){await go('home');await p.locator('.upn button').click();ok(await p.locator('#sheet .rsc').count()===1,'phone: Up next opens the day sheet');await p.keyboard.press('Escape')}
+  if(name==='phone'){await go('today');await p.locator('.upn button').click();ok(await p.locator('#sheet .rsc').count()===1,'phone: Up next opens the day sheet');await p.keyboard.press('Escape')}
   else{await go('workout');ok(!(await p.locator('#rail').isVisible()),'laptop: calendar panel off by default on Workout');await p.locator('[data-a=rail]').first().click();ok(await p.locator('#rail .rsc').isVisible(),'laptop: calendar panel shows when toggled on');
    await go('plan');ok(await p.locator('#rail').isVisible(),'laptop: rail always on in Plan');await go('workout');await p.locator('[data-a=rail]').first().click()}
   // Mode bar: picks the mode, theme and page set; the bottom bar (phone) or left nav (laptop) shows that mode's Home + 4 pages
@@ -91,6 +90,29 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   await p.locator('#aichat .msg.ai .a .btn').last().click();await p.waitForTimeout(250);
   ok((await S()).lift.active.ex[0].sets.filter(x=>x.done).length===1,name+': assistant logged the next set mid-workout');
   await p.keyboard.press('Escape');await p.evaluate(()=>{S.lift.active=null;REST.end=0;save()});
+  // From Areviax: how a lift felt sets the next weight, past workouts, rescue, plate calculator, ladders
+  await p.evaluate(()=>{S.lift.active=null;const k=Object.keys(S.lift.tpl)[0];S.lift.tpl[k].ex[0]={id:'bench',s:2,r:'5'};newSession('T',k,S.lift.tpl[k].ex.slice(0,1))});await p.waitForTimeout(250);
+  for(let i=0;i<2;i++){await p.locator('.sx .sck:not(.on)').first().click();await p.waitForTimeout(60)}
+  await p.locator('[data-a=sfeel][data-k=up]').click();await p.locator('[data-a=finish]').click();await p.locator('[data-a=finish2]').click();await p.waitForTimeout(150);
+  ok(await p.evaluate(()=>{const s=S.lift.sessions.slice(-1)[0],w=Math.max(...s.ex[0].sets.map(x=>x.w)),g=sugW('bench');return s.ex[0].feel==='up'&&g&&g.w>w}),name+': "could go heavier" suggests a heavier weight next time');
+  await go('workout');await p.locator('[data-a=pastnew]').click();await p.locator('.mdl button[type=submit]').click();await p.waitForTimeout(200);
+  await p.locator('.sx .sck').first().click();await p.locator('[data-a=finish]').click();await p.locator('[data-a=finish2]').click();await p.waitForTimeout(150);
+  ok(await p.evaluate(()=>S.lift.sessions.slice(-1)[0].date===iso(addD(new Date(),-1))),name+': a past workout is saved to that day');
+  await go('workout');await p.locator('[data-a=plate]').first().click();await p.fill('#pc-w','100');ok(/2 × 20 kg|1 × 25 kg, 1 × 15 kg/.test(await p.locator('#pc-r').textContent()),name+': plate calculator loads 100 kg');
+  await go('workout');await p.locator('[data-a=rescue]').click();await p.locator('[data-a=rescue2]').click();ok(await p.evaluate(()=>trainedToday()),name+': 3-minute rescue keeps Move today');
+  await go('challenges');await p.locator('[data-a=ladopen]').first().click();await p.locator('[data-a=ladset][data-k="2"]').click();ok((await S()).chal.sk.push===2,name+': skill ladder step saved');
+  ok(await p.locator('.lb').count()===12,name+': twelve milestones listed');
+  // Scheduling (Nimbus): workouts sit at the training time, events can be done or skipped, month view, missed workout moves to today
+  ok(await p.evaluate(()=>S.events.filter(e=>e.k==='lift').every(e=>e.start>=mins(S.set.trainAt||'18:00'))),name+': workouts placed at the training time or later');
+  await p.evaluate(()=>{const e=addEvent({day:dow(),start:23*60,dur:30,title:'Late',p:'plan'});S.d.evs={[e.id]:'done'};save()});ok(await p.evaluate(()=>{const n=nextEvent();return !n||n.e.title!=='Late'}),name+': a done event leaves Up next');
+  await go('calendar');await p.locator('[data-a=calv][data-k=month]').click();ok(await p.locator('.mgrid .mc:not(.e)').count()>=28,name+': month view shows the month');await p.locator('[data-a=calv][data-k=week]').click();
+  await p.evaluate(()=>{const t=dow()||1;S.lift.week=S.lift.week.map(()=>null);S.lift.week[t-1]=Object.keys(S.lift.tpl)[0];if(dow()===0)S.lift.week[0]=null;S.lift.sessions=S.lift.sessions.filter(s=>s.date<iso(weekStart()));S.d.missOff=false;syncLift();save()});
+  if(await p.evaluate(()=>dow()>0)){await go('workout');ok(await p.locator('.miss').count()===1,name+': a missed workout is offered for today');await p.locator('[data-a=missgo]').click();ok(await p.evaluate(()=>!!plannedKey()),name+': missed workout moved to today')}
+  // Pillars you use: hiding Fuel takes it off the mode bar and Home
+  await go('settings');await p.locator('[data-a=poff][data-p=fuel]').click();await go('home');
+  ok(await p.locator('.md[data-m=fuel]').count()===0&&await p.locator('.hrw').count()===4,name+': hidden pillar leaves the mode bar and Home');
+  await go('log');ok(await p.evaluate(()=>location.hash)==='#/home',name+': a hidden pillar page goes Home');
+  await go('settings');await p.locator('[data-a=poff][data-p=fuel]').click();
   // Start fresh: clears the sample, keeps the routine
   await go('home');await p.locator('[data-a=fresh]').first().click();await p.fill('#n-n','Sam');await p.locator('.mdl button[type=submit]').click();await p.waitForTimeout(200);
   s=await S();ok(!s.sample&&s.set.name==='Sam'&&s.lift.sessions.length===0&&Object.keys(s.lift.tpl).length>=4,name+': start fresh clears sample data and keeps the routine');

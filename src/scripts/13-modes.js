@@ -16,7 +16,9 @@ Object.assign(IC,{
  swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
  apple:'<path d="M12 7c-2-2-6-1-6 4 0 4 2 9 4 9 1 0 1-.6 2-.6s1 .6 2 .6c2 0 4-5 4-9 0-5-4-6-6-4z"/><path d="M12 7c0-2 1-3 3-3"/>'
 });
-const MORD=['move','fuel','plan','rest','mind'];
+const MORD=['move','fuel','plan','rest','mind'],MALL=[...MORD];
+/* hide the pillars you do not use: they leave the mode bar, Home, Today and the star maths. Move and Plan always stay. */
+function applyOff(){const o=S.set.off||[];PK.splice(0,PK.length,...PKALL.filter(p=>!o.includes(p)));MORD.splice(0,MORD.length,...MALL.filter(p=>!o.includes(p)));if(!MORD.includes(lastMode))lastMode='plan'}
 const MODES={
  move:{n:'Move',tabs:[['home','Home','home'],['workout','Workout','move',['session']],['cardio','Cardio','pulse'],['challenges','Challenges','flag'],['progress','Stats','chart',['history']]]},
  fuel:{n:'Fuel',tabs:[['home','Home','home'],['log','Food log','list'],['protein','Protein','chart'],['diet','Diet','plan'],['kitchen','Kitchen','cart']]},
@@ -37,7 +39,7 @@ const noteChip=t=>`<span class="chip n">${t}</span>`;
 /* the things the new pages need on top of the first save format. Runs once at load and after "Start fresh". */
 function seedCardio(){const t=new Date(),r=prng(5),o=[],ty=['run','run','ride','walk','run','row'];for(let i=1;i<=26;i+=3){const k=ty[i%ty.length],km=k==='ride'?+(14+r()*10).toFixed(1):k==='walk'?+(3+r()*3).toFixed(1):k==='row'?+(3+r()*2).toFixed(1):+(4+r()*3.5).toFixed(1),sp=k==='ride'?4:k==='walk'?11:k==='row'?5.2:5.6;o.push({id:uid(),date:iso(addD(t,-i)),type:k,km,min:Math.round(km*sp+r()*3)})}return o}
 const SHOP0=[['Chicken breast','Protein'],['Greek yoghurt','Dairy'],['Eggs, 12','Dairy'],['Rolled oats','Pantry'],['Bananas','Fruit and veg'],['Spinach','Fruit and veg'],['Brown rice','Pantry'],['Whey protein','Pantry']];
-function ensureState(){const sm=S.sample;
+function ensureState(){const sm=S.sample;S.set.off=S.set.off||[];applyOff();
  S.cardio=S.cardio||(sm?seedCardio():[]);
  S.chal=S.chal||{tests:sm?{pushups:{v:32,date:iso(addD(new Date(),-9))},plank:{v:95,date:iso(addD(new Date(),-9))}}:{},joined:{},log:{}};
  S.fu=S.fu||{fav:[],recent:[],goal:'maintain',pace:0.25,shop:SHOP0.slice(0,sm?8:0).map(([t,c],i)=>({id:uid(),t,c,d:i<2&&sm})),plan:{},shakes:[]};
@@ -47,4 +49,6 @@ function ensureState(){const sm=S.sample;
  S.d.wl=S.d.wl||[];S.lvSeen=S.lvSeen||level().lvl;
  /* the calendar panel is off by default outside Plan (laptop was too crowded); turned off once for older saves */
  if(!S.railV2){S.railOn=false;S.railV2=1}
- S.rec=S.rec||{mob:{}};}
+ S.rec=S.rec||{mob:{}};
+ /* workouts placed at the training time or the next free gap, with stable ids so done/skip sticks */
+ if(!S.liftV2){S.lift.at=S.lift.at||{};syncLift();S.liftV2=1}}

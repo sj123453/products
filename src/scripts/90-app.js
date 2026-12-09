@@ -14,7 +14,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.sk
 let builtMode='';
 function chromeInit(){
  $('#top').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a>
- <div class="modes" id="modes" role="group" aria-label="Mode"><i class="md-ind" aria-hidden="true"></i>${MORD.map(m=>`<a class="md p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,20)}<span>${MODES[m].n}</span></a>`).join('')}</div>
+ <div class="modes" id="modes" role="group" aria-label="Mode" style="--mn:${MORD.length}"><i class="md-ind" aria-hidden="true"></i>${MORD.map(m=>`<a class="md p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,20)}<span>${MODES[m].n}</span></a>`).join('')}</div>
  <div class="topr"><a class="chip n num deskonly" href="#/review" title="Stars: one for each pillar you keep, two extra for a perfect day, one for each record" id="topst"></a><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--acc)">${ico('coach',20)}</button><a class="ib deskonly" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a></div>`}
 
 function buildPages(m){builtMode=m;const tb=MODES[m].tabs;
@@ -25,7 +25,7 @@ function buildPages(m){builtMode=m;const tb=MODES[m].tabs;
 function chromeUpdate(r){const m=base(r),mi=MORD.indexOf(m),ti=tabOf(r),L=level(),a=$('#app');lastMode=m;if(modeOf(r))MLAST[m]=r;
  if(builtMode!==m)buildPages(m);
  const d=document.documentElement;d.dataset.mode=m;d.dataset.skin=schemeOf(m);
- a.dataset.route=r;d.dataset.route=r;a.classList.toggle('norail',!showRail(r));d.toggleAttribute('data-upn',r==='home'||m==='plan');
+ a.dataset.route=r;d.dataset.route=r;a.classList.toggle('norail',!showRail(r));d.toggleAttribute('data-upn',r!=='home'&&m==='plan');
  /* a mode's pill returns to the page you last had open there; tapping the mode you are in goes to its first page */
  $$('.md').forEach(e=>{const k=e.dataset.m,on=k===m;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');e.setAttribute('href','#/'+(on?hubOf(k):MLAST[k]||hubOf(k)))});
  $('#modes').style.setProperty('--mi',mi);
@@ -37,7 +37,7 @@ function chromeUpdate(r){const m=base(r),mi=MORD.indexOf(m),ti=tabOf(r),L=level(
 
 const PAGETITLE=r=>{const m=modeOf(r);if(!m)return r[0].toUpperCase()+r.slice(1);const t=MODES[m].tabs.find(t=>t[0]===r||(t[3]||[]).includes(r));return MODES[m].n+' · '+t[1]};
 const dirOf=(a,b)=>{const ma=modeOf(a)||(a==='home'?lastMode:null),mb=modeOf(b)||(b==='home'?ma:null);if(!ma||!mb)return 0;if(ma!==mb)return Math.sign(MORD.indexOf(mb)-MORD.indexOf(ma));return Math.sign(tabIdx(b)-tabIdx(a))};
-function paint(){if(ALIAS[rawRoute()]){location.replace('#/'+ALIAS[rawRoute()]);return}if(route()==='workout'&&S.lift.active){location.replace('#/session');return}const r=route(),fresh=r!==lastRoute,y=scrollY,m=modeOf(r)||lastMode,cls='p-'+m;
+function paint(){if(ALIAS[rawRoute()]){location.replace('#/'+ALIAS[rawRoute()]);return}if(MALL.some(m=>!MORD.includes(m)&&MODES[m].tabs.slice(1).some(t=>t[0]===route()))){location.replace('#/home');return}if(route()==='workout'&&S.lift.active){location.replace('#/session');return}const r=route(),fresh=r!==lastRoute,y=scrollY,m=modeOf(r)||lastMode,cls='p-'+m;
  if(lastRoute==='breathe'&&r!=='breathe')stopBreath();
  if(lastRoute==='focus'&&r!=='focus')stopFocus();
  const dir=fresh&&lastRoute?dirOf(lastRoute,r):0,wide=matchMedia('(min-width:1000px)').matches,sm=fresh&&lastRoute&&(modeOf(lastRoute)||lastMode)===(modeOf(r)||lastMode),an=!fresh?'':dir===0?'fade':wide?(sm?(dir>0?'dn':'up'):'fade'):(dir>0?'rt':'lf');

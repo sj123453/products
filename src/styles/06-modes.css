@@ -69,3 +69,74 @@ a.chk .dim{margin-left:auto}
 /* laptop: the top bar has the assistant button, so the floating one only shows mid-workout (where the top bar is hidden) */
 @media(min-width:1000px){html:not([data-route=session]) .aifab{display:none}}
 .dtr{align-items:center}.dtr .ib{width:36px;height:36px}
+/* Home hub (same page in every mode): today card, one row per pillar, one coach tip */
+.modes{grid-template-columns:repeat(var(--mn,5),minmax(0,1fr))}.md-ind{width:calc((100% - 8px) / var(--mn,5))}
+.hgrid{display:grid;gap:16px}
+@media(min-width:1000px){.hgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"hero list" "tip list";align-items:start}.hhero{grid-area:hero}.hlist{grid-area:list}.htip{grid-area:tip}}
+.hht{font-family:var(--display);font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
+.hhs{color:var(--mut);margin-bottom:16px}
+.hup{display:flex;align-items:center;gap:12px;width:100%;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);text-align:left;color:var(--ink);font:inherit;background:none}
+.hup .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}a.hup .dot{background:var(--dim)}
+.hup>span:first-of-type{flex:1;min-width:0;display:flex;flex-direction:column}
+.hup small{font-size:12px;color:var(--mut)}.hup b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hup .num{color:var(--mut);font-size:13px;white-space:nowrap}.hup svg{color:var(--dim);flex:none}
+.hrw{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);color:var(--ink)}
+.hlist h2{margin-bottom:6px}.hlist h2+.hrw{border-top:0}
+.hic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--cx);background:color-mix(in srgb,var(--c) 15%,var(--card));flex:none}
+.hmid{flex:1;min-width:0;display:flex;flex-direction:column}.hmid b{font-weight:700}
+.hmid small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hst{font-weight:750;font-size:17px;display:flex;align-items:baseline;gap:3px;white-space:nowrap}.hst small{font-size:12px;color:var(--mut);font-weight:500}
+.hck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;flex:none;color:var(--on)}
+.hrw.on .hck{background:var(--c);border-color:var(--c)}
+@media(hover:hover){.hrw:hover .hmid b{text-decoration:underline;text-underline-offset:3px}}
+.htip .ins b{font-size:15.5px}.htip .ins p{margin:4px 0 12px;font-size:14px}
+.card h2.hht{display:block;font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
+/* Move, part 3 (from Areviax): tools card, plate calculator, hurt check-in, feel chips, skill ladders, labors, consistency, balance */
+.tl2{display:flex;align-items:center;gap:14px;width:100%;padding:11px 0;border-top:1px solid var(--line);text-align:left;color:var(--ink);background:none;font:inherit}
+.card h2+.tl2{border-top:0;padding-top:0}
+.tl2>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.tl2 b{font-weight:650}.tl2 small{color:var(--mut);font-size:13px}.tl2>svg{color:var(--dim);flex:none}
+.tli{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--cx);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+@media(hover:hover){.tl2:hover b{text-decoration:underline;text-underline-offset:3px}}
+.pcr{min-height:120px;margin-top:6px}
+.pcv{display:flex;align-items:center;height:120px;margin:6px 0 10px;padding-left:2px}
+.pcb{width:46px;height:12px;border-radius:3px 0 0 3px;background:var(--line2);flex:none}
+.pcc{width:14px;height:22px;border-radius:3px;background:var(--line2);flex:none}
+.pcp{height:calc(var(--h) * 116px);width:22px;margin-right:3px;border-radius:5px;background:var(--ink);display:grid;place-items:center;flex:none}
+.pcp.big{background:var(--acc);width:26px}
+.pcp b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;color:var(--card)}.pcp.big b{color:var(--acc-on)}
+.pcl{margin-bottom:6px}
+.hurt{padding:14px 16px;border-radius:16px;background:var(--bg2);margin-bottom:12px}.hurt p{color:var(--mut);font-size:14px;margin-top:2px}
+.feel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 2px;padding-top:12px;border-top:1px solid var(--line)}.feel small{color:var(--mut);font-size:13px}
+.best.sug{color:var(--ink);margin-top:-6px}.best.sug b{color:var(--cx)}
+.lad{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border-top:1px solid var(--line);text-align:left;color:var(--ink);background:none;font:inherit}
+.card h2+.lad{border-top:0;padding-top:0}
+.lad>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}.lad b{font-weight:650}.lad small{color:var(--mut);font-size:13px}
+.ldots{display:flex;gap:4px;flex:none}.ldots i{width:9px;height:9px;border-radius:50%;background:var(--line2)}.ldots i.on{background:var(--c)}
+.lbg{display:grid;grid-template-columns:1fr;gap:0}
+.lb{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.lb:first-child{border-top:0;padding-top:0}
+.lb b{font-weight:650;font-size:14.5px;display:block}.lb small{color:var(--mut);font-size:12.5px;line-height:1.35;display:block}
+.lb .hx-s{flex:none;margin-top:1px}.lb:not(.on) b{color:var(--mut)}
+@media(min-width:700px){.lbg{grid-template-columns:1fr 1fr;column-gap:18px}.lb:nth-child(2){border-top:0;padding-top:0}}
+.cgrid{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,auto);gap:4px;max-width:420px}
+.cgrid i{aspect-ratio:1;border-radius:4px;background:var(--t2)}.cgrid i.on{background:var(--c)}.cgrid i.td{box-shadow:0 0 0 2px var(--ink)}.cgrid i.fu{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.cgk{width:11px;height:11px;border-radius:3px;background:var(--t2);display:inline-block}.cgk.on{background:var(--c)}
+.mbal{display:flex;flex-direction:column;gap:7px}
+.mb{display:grid;grid-template-columns:88px 1fr 32px;align-items:center;gap:10px;font-size:13.5px}.mb span{color:var(--mut)}.mb b{text-align:right;font-weight:650}
+.mb .bar i{background:var(--c)}
+.plat{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg2);font-size:14px;color:var(--mut)}.plat b{color:var(--ink)}
+/* Plan, part 3: event done/skip, missed workout, month view */
+.evst{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.evst .btn.on{background:var(--ink);color:var(--card)}
+.ev.dn{opacity:.5}.ev.dn b{text-decoration:line-through}.ev.sk{opacity:.35;border-style:dashed}
+.miss{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:16px 20px}
+.miss b{display:block;font-weight:650}.miss small{color:var(--mut);font-size:13px}
+.mon h2{flex-wrap:wrap}.mon h2 small{display:flex;gap:10px;flex-wrap:wrap}
+.mlg{display:inline-flex;align-items:center;gap:5px}.mlg i,.mdots i{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mh{text-align:center;font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px}
+.mc{min-height:74px;border-radius:12px;background:var(--bg2);padding:7px 8px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mc.e{background:none}.mc.fu{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.mc b{font-size:13px;font-weight:650}.mc.td{box-shadow:inset 0 0 0 2px var(--acc)}.mc.all b{color:var(--acc-x)}
+.mdots{display:flex;gap:3px;flex-wrap:wrap}
+.mc small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc small.tr{color:var(--move-x);font-weight:600}
+@media(max-width:600px){.mc{min-height:58px;padding:5px;border-radius:9px}.mc small{font-size:10px}}

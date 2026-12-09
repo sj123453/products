@@ -31,6 +31,7 @@ const LIB=[
  {id:'squat',n:'Back squat',m:'quads',s:['glutes'],eq:'barbell',big:1,t:'w',r:'5-8',cue:'Brace, knees out, hips and chest rise together. Hit depth you can own.'},
  {id:'leg_press',n:'Leg press',m:'quads',s:['glutes'],eq:'machine',big:1,t:'w',r:'10-12',cue:'Feet shoulder-width. Lower until the knees are about 90 degrees, no bounce.'},
  {id:'goblet',n:'Goblet squat',m:'quads',s:['glutes'],eq:'dumbbell',big:1,t:'w',r:'10-12',cue:'Hold the weight at the chest. Sit between the heels.'},
+ {id:'bw_squat',n:'Bodyweight squat',m:'quads',s:['glutes'],eq:'bodyweight',t:'bw',r:'15-20',cue:'Feet shoulder-width, sit back and down, knees track over the toes.'},
  {id:'lunge',n:'Walking lunge',m:'quads',s:['glutes'],eq:'dumbbell',t:'w',r:'10-12',cue:'Long step, back knee near the floor, torso upright.'},
  {id:'leg_ext',n:'Leg extension',m:'quads',s:[],eq:'machine',t:'w',r:'12-15',cue:'Squeeze at the top for a second. Slow on the way down.'},
  {id:'rdl',n:'Romanian deadlift',m:'hamstrings',s:['glutes','back'],eq:'barbell',big:1,t:'w',r:'6-10',cue:'Soft knees, hips back. Lower until the hamstrings are tight.'},
