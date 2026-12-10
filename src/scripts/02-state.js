@@ -64,6 +64,7 @@ const save=()=>Store.save(S);
 const fuelTot=()=>{const t={k:0,p:0,c:0,f:0};Object.values(S.d.meals).flat().forEach(i=>{t.k+=i.k;t.p+=i.p;t.c+=i.c;t.f+=i.f});return t};
 const mealCount=()=>Object.values(S.d.meals).filter(a=>a.length).length;
 const sleepTarget=()=>{let d=mins(S.set.wake)-mins(S.set.bed);if(d<=0)d+=1440;return d/60};
+const gameOn=()=>S.set.game!==false;
 const lastSleep=()=>S.hist.sleep[6];
 const priDone=()=>S.d.pri.filter(x=>x.d).length;
 const moodNames=['','Low','Meh','Okay','Good','Great'];

@@ -2,6 +2,12 @@
 
 Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/23-insight.js`). Keep the two in step.
 
+## Next up (asked for by the owner, needed soon)
+- Workout section to full Areviax feature parity, with a clean look (features only, not Areviax styling).
+- Muscle diagrams: either draw our own (front/back body, tinted by muscles worked and recovery) or bring Areviax's across. Decide after the tester panel has seen both.
+- Bring over every feature from all the Areviax apps; list them against Pentad and mark each as done or missing.
+- Ask the tester panel for their opinion on the workout section and the diagrams once built.
+
 ## Needs the native iPhone app
 - Passive watch, Apple Health and calendar sync (sleep, heart rate, steps filled in without typing).
 - Screen Time / phone-use signals.
@@ -12,6 +18,18 @@ Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/2
 ## Needs accounts / a backend
 - Pods and friends (shared streaks).
 - Real AI assistant outside the Claude viewer (today: rules, plus Claude when the viewer offers it).
+
+## Ideas liked, not built yet
+- Plan drag: neighbouring blocks nudge out of the way, with a faint thread to the adjusted wind-down on Rest (needs a drag layer on the Plan week view).
+- Sunday shopping list: from remaining weekly Fuel targets and busy Plan evenings, a short list plus 10-minute high-protein meals (needs a real food/price source before naming shops).
+- Screen Time "toll": a shielded app unlocks for 15 minutes after one small pillar action (native iPhone app only, Screen Time API).
+- Gyroscope tilt on the Fuel liquid (device motion is not reliably available inside the claude.ai viewer; revisit in the native app).
+
+- Habit refinancing: at week's end, trade a missed workout or deep-work block for two lighter 20-minute sessions next week (strongest answer to the "nagging" feedback; needs a week-end prompt and a Plan/Move hook).
+- Decide-for-me card: at 18:00, if Mind flagged stress and no dinner or workout is logged, offer one pre-approved 15-minute meal and a 20-minute session.
+- Travel and jet-lag shifter: on a timezone change, re-time wind-down, meals and a morning-light nudge over 48 hours.
+- Momentum sparks from the Move card into the XP bar when a workout is saved (only with levels switched on, one short burst).
+- Paper-tear completion on Plan priorities: skipped (sound and haptics are not reliable on the web).
 
 ## Planned for the web version
 - Paste a coach programme or YouTube routine and turn it into a week.
@@ -24,6 +42,10 @@ Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/2
 - Deeper Mind and Mood pillars.
 
 ## Done recently
+- Pillar pentagon on Plan > Review: each edge brightens with the days you kept that pillar in the last 7; tilts with the pointer.
+- Fuel water cups fill like liquid with a gentle swish; Mind mood card has a slow 4-7-8 breathing glow (both stop for reduced motion).
+- After a heavy leg session the Brief suggests winding down 30 minutes earlier (rule of thumb, not measured).
+- Home: calmer header on a fresh day, Energy and focus moved to Plan > Today, levels/stars can be switched off in Settings, larger small text and stronger muted colours.
 - The Brief can lower today's loads (about 5%, 10% after a very short night) with a visible reason; logged as an outcome.
 - Weekly "Sleep and your lifts" insight from your own history (shown as a preview on sample data).
 - "How this is worked out" for 1RM, rank and the Brief, with margins.

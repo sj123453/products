@@ -44,7 +44,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .rtn{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
 .rd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 2px;border-radius:14px;background:var(--bg2);transition:background .2s}
 .rd:hover{background:var(--t3)}
-.rd small{font-size:11px;color:var(--dim);font-weight:700}
+.rd small{font-size:12px;color:var(--dim);font-weight:700}
 .rd b{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd.td{box-shadow:inset 0 0 0 2px var(--ink)}
 .lk{font-family:var(--font);font-size:13px;font-weight:650;color:var(--cx)}
@@ -59,7 +59,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .hrow{display:flex;gap:6px;margin-top:calc(var(--hs) * -.13)}
 .hrow:first-child{margin-top:0}
 .hc{width:var(--hs);height:calc(var(--hs) * 1.1547);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:color-mix(in srgb,var(--c) 30%,var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
-.hc b{font-size:11.5px;font-weight:700}.hc small{font-size:11px;color:var(--mut);font-weight:600}
+.hc b{font-size:12px;font-weight:700}.hc small{font-size:12px;color:var(--mut);font-weight:600}
 @media(max-width:420px){.hcomb{--hs:76px}}
 
 /* ---------- workout logger ---------- */
@@ -83,7 +83,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .cue{background:var(--bg2);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--mut);margin-top:10px}
 .best{font-size:13px;color:var(--mut);margin:12px 0 14px}
 .sr{display:grid;grid-template-columns:28px minmax(0,1fr) 72px 60px 48px;gap:8px;align-items:center;min-height:54px;position:relative}
-.sr.sh2{min-height:26px;font-size:11.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.sr.sh2{min-height:26px;font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
 .sr.sh2 span:nth-child(3),.sr.sh2 span:nth-child(4){text-align:center}
 .sr.sh2 span:last-child{text-align:right}
 .sn{font-weight:700;color:var(--mut);text-align:center}
@@ -97,7 +97,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .sck.on{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 .prb{position:absolute;right:-6px;top:-4px;display:grid;place-items:center;width:26px;height:26px;pointer-events:none}
 .prb svg{position:absolute;inset:0}
-.prb b{position:relative;font-size:8.5px;font-weight:800;color:var(--on)}
+.prb b{position:relative;font-size:12px;font-weight:800;color:var(--on)}
 .sfa{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .adde{width:100%;margin-top:16px;background:transparent;border:2px dashed var(--line2);color:var(--mut)}
 .adde:hover{border-color:var(--ink);color:var(--ink);background:transparent}
@@ -185,7 +185,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .hint{color:var(--mut);font-size:13px;margin:10px 0 12px}
 .rdy{margin-top:14px;font-size:14px;color:var(--mut);text-align:center}
 .rdy b{color:var(--ink)}
-.hc small{font-size:11.5px;color:var(--ink);font-weight:700}
+.hc small{font-size:12px;color:var(--ink);font-weight:700}
 .hc.ok small{color:var(--mut);font-weight:650}
 .chip.pr{background:var(--t2);color:var(--ink)}
 .lk{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
@@ -198,7 +198,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .sr.on .sin{background:var(--t2);border-color:transparent;border-style:solid}
 .best.pr{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}
 .prb{right:-4px;top:-8px;width:30px;height:30px}
-.prb b{font-size:9px}
+.prb b{font-size:12px}
 .sfa .btn{min-height:44px}
 .rkx{position:relative;width:40px;height:40px;flex:none}
 .rkx b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--on)}
@@ -208,7 +208,7 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .lg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:8px}
 .dotk{width:10px;height:10px;border-radius:50%;border:2px solid var(--c);margin-left:10px}
 .vs{color:var(--mut);font-size:13px;margin-top:10px}
-.hse .prt{font-size:11.5px;color:var(--mut);font-weight:650;margin-left:2px}
+.hse .prt{font-size:12px;color:var(--mut);font-weight:650;margin-left:2px}
 .hsh>span{min-width:76px;text-align:right}
 
 /* ---------- round 3: ink marks, calm colour, visible targets ---------- */
@@ -223,14 +223,14 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .sr.on .sin{border:1.5px solid var(--line2);background:var(--t2)}
 .prb b{color:var(--btn-ink)}
 .prb.in{position:relative;right:auto;top:auto;display:inline-grid;margin-right:4px;width:26px;height:26px}
-.sn2 .sm2{margin-left:8px;height:22px;font-size:11px;vertical-align:middle}
+.sn2 .sm2{margin-left:8px;height:22px;font-size:12px;vertical-align:middle}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips.scroll .chip{flex:none}
 .prx{display:flex;align-items:center;gap:5px;color:var(--ink);font-weight:650;margin-top:2px}
 .tr{color:var(--mut)}
 .lc .al{font-size:12px}
 .kc .hx small{font-weight:650}
-.sn .prb.in{margin:0;width:28px;height:28px}.sn .prb.in b{font-size:9px}
+.sn .prb.in{margin:0;width:28px;height:28px}.sn .prb.in b{font-size:12px}
 
 /* ---------- round 4: pillar strip, start pill, calmer logger, ink charts ---------- */
 .pstrip{display:flex;gap:8px;margin-top:4px}
@@ -263,10 +263,10 @@ button.kck:hover,a.kck:hover{border-color:var(--ink);color:var(--ink)}
 .bars.vol .b i{background:var(--t3)}
 .bars.vol .b.hi i{background:var(--ink)}
 .bars.vol .pl{flex-direction:column;justify-content:flex-end;align-items:center}
-.bars.vol .pl em{font-style:normal;font-size:11px;height:16px;color:var(--mut)}
+.bars.vol .pl em{font-style:normal;font-size:12px;height:16px;color:var(--mut)}
 .bars.vol .pl i{height:calc((100% - 16px) * var(--h));min-height:3px}
 .bars.vol .lb{height:34px;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.15}
-.bars.vol .lb em{font-style:normal;font-size:11px;color:var(--dim)}
+.bars.vol .lb em{font-style:normal;font-size:12px;color:var(--dim)}
 .chips.scroll{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .lau svg{color:var(--ink)}
 .hwh{padding:0}

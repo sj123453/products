@@ -4,7 +4,7 @@
 :root{
  --bg:#f6f7fb;--bg2:#f0f3f8;--card:#fff;--card2:#fff;
  --hair:rgba(15,23,43,.08);--line:#e6eaf1;--line2:#d3dae5;
- --ink:#0f172b;--mut:#45556c;--dim:#5b6a80;
+ --ink:#0f172b;--mut:#45556c;--dim:#4f5f76;
  --t1:rgba(15,23,43,.035);--t2:rgba(15,23,43,.06);--t3:rgba(15,23,43,.1);
  --btn:#1d293d;--btn-h:#0f172b;--btn-ink:#fff;--on:#07140d;--toast:#1d293d;
  --bar:rgba(255,255,255,.97);--scrim:rgba(15,23,43,.45);
@@ -29,7 +29,7 @@
  color-scheme:dark;
  --bg:#07090d;--bg2:#0b0f15;--card:#0e131a;--card2:#141b25;
  --hair:rgba(255,255,255,.07);--line:#1b2330;--line2:#283243;
- --ink:#eef3f9;--mut:#9aa7ba;--dim:#7b8aa0;
+ --ink:#eef3f9;--mut:#aebacb;--dim:#97a5b9;
  --t1:rgba(255,255,255,.035);--t2:rgba(255,255,255,.06);--t3:rgba(255,255,255,.1);
  --btn:#eef3f9;--btn-h:#fff;--btn-ink:#0f172b;--toast:#141b25;
  --bar:rgba(7,9,13,.97);--scrim:rgba(2,4,8,.72);

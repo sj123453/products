@@ -7,7 +7,8 @@ const addFood=(m,x)=>{S.d.meals[m].push({id:uid(),n:x[0],k:x[1],p:x[2],c:x[3],f:
 const mealsCard=(title,link)=>`<section class="card"><h2>${title}<button class="btn sm pri" data-a="mealnew">${ico('edit',16)}Type it in</button></h2>
    ${MEALS.map(([k,n])=>{const it=S.d.meals[k];return `<div class="meal"><h3>${n}<small class="num">${it.reduce((a,x)=>a+x.k,0)} kcal</small>${it.length?`<button class="madd" data-a="mealadd" data-m="${k}" aria-label="Add to ${n.toLowerCase()}">${ico('plus',16)}</button>`:''}</h3>${it.length?it.map(x=>`<div class="it"><span>${esc(x.n)}</span><small class="num">${x.k} kcal · ${x.p} g P</small><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="fdel" data-m="${k}" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">${ico('x',16)}</button></div>`).join(''):`<button class="mempty" data-a="mealadd" data-m="${k}">${ico('plus',16)}Add ${n.toLowerCase()}</button>`}</div>`}).join('')}</section>`;
 
-const waterCard=()=>`<section class="card"><h2>Water<small class="num">${S.d.water} / ${S.set.water} glasses</small></h2><div class="drops">${[...Array(S.set.water)].map((_,i)=>`<button class="drop ${i<S.d.water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses" aria-pressed="${i<S.d.water}">${ico('drop',18)}</button>`).join('')}</div></section>`;
+let WNEW=0;
+const waterCard=()=>`<section class="card"><h2>Water<small class="num">${S.d.water} / ${S.set.water} glasses</small></h2><div class="drops">${[...Array(S.set.water)].map((_,i)=>`<button class="drop ${i<S.d.water?'on':''}${i+1===WNEW?' wnew':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses" aria-pressed="${i<S.d.water}"><span class="lq" aria-hidden="true"><i></i></span>${ico('drop',18)}</button>`).join('')}</div></section>`;
 
 /* ---------- smart log: type a food, say roughly how much (ported from Areviax) ---------- */
 const SL={q:'',f:null,amt:'',meal:null};
@@ -135,7 +136,7 @@ Object.assign(FORM,{shop(f){const v=Object.fromEntries(new FormData(f)),t=v.t.tr
 
 /* ---------- shared actions ---------- */
 Object.assign(ACT,{
- water(d,t){const n=+d.n;S.d.water=S.d.water===n?n-1:n;update(t)},
+ water(d,t){const n=+d.n;S.d.water=S.d.water===n?n-1:n;WNEW=S.d.water===n?n:0;update(t);WNEW=0},
  qadd(d,t){const x=FOODQ[+d.i];addFood(defMeal(),x);update(t);toast(`<b>Added</b><span>${esc(x[0])}</span>`,'fuel')},
  combo(d,t){addFood('snacks',FOODQ[3]);addFood('snacks',FOODQ[0]);update(t)},
  fdel(d){S.d.meals[d.m]=S.d.meals[d.m].filter(x=>x.id!==d.id);update()},
