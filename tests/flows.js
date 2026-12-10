@@ -120,7 +120,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   await go('log');ok(await p.evaluate(()=>location.hash)==='#/home',name+': a hidden pillar page goes Home');
   await go('settings');await p.locator('[data-a=poff][data-p=fuel]').click();
   // Bars: scrolling down hides the top bar, scrolling up hides the tab bar, the top of the page shows both
-  await go('progress');const bars=()=>p.evaluate(()=>[document.documentElement.hasAttribute('data-hidetop'),document.documentElement.hasAttribute('data-hidebot')].join());
+  await go('progress');await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(250);const bars=()=>p.evaluate(()=>[document.documentElement.hasAttribute('data-hidetop'),document.documentElement.hasAttribute('data-hidebot')].join());
   await p.evaluate(()=>scrollTo(0,800));await p.waitForTimeout(150);ok(await bars()==='true,false',name+': scrolling down hides the top bar only');
   await p.evaluate(()=>scrollTo(0,500));await p.waitForTimeout(150);ok(await bars()==='false,true',name+': scrolling up hides the bottom bar only');
   await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(150);ok(await bars()==='false,false',name+': top of the page shows both bars');

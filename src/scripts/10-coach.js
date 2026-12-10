@@ -33,7 +33,7 @@ PAGES.coach=()=>{const c=ctxNow();
  <div class="coach"><div class="chat" id="chat" aria-live="polite">${S.chat.map(msgHTML).join('')}</div>
   <div class="sug">${SUGG.map(s=>`<button class="chip n" data-a="csug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>
   <form class="cin" data-f="chat"><input name="t" placeholder="Message your coach" aria-label="Message your coach" autocomplete="off"><button class="btn pri" type="submit" aria-label="Send">${ico('send',18)}</button></form>
-  <p class="dim" style="text-align:center;font-size:12px;margin-top:10px">Demo coach: replies come from simple rules until the AI is connected.</p></div>`};
+  <p class="dim" style="text-align:center;font-size:12px;margin-top:10px">${PentadAI.live?'Answers come from Claude using only what is in this app.':'Demo coach: simple rules answer, and Claude takes over where your viewer offers it.'}</p></div>`};
 
 /* the same conversation shows on the Coach page (#chat) and in the app-wide panel (#aichat) */
 const chats=()=>$$('#chat,#aichat');
