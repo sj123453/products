@@ -1029,6 +1029,10 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 @media(min-width:1000px){.hgrid{grid-template-areas:"brief list";grid-template-rows:auto}.hbrief{grid-area:brief}}
 .hgo{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:13px}
 
+/* Settings: pillar rows with reorder arrows. Tab bar is docked and solid: it never slides or blurs content */
+.prw{display:flex;align-items:center;gap:6px}.prw .swr{flex:1;min-width:0}.mvb{display:flex;gap:2px}.mvb .ib{width:36px;height:36px}.mvb .ib svg{transform:rotate(-90deg)}.mvb .ib.dn svg{transform:rotate(90deg)}.mvb .ib:disabled{opacity:.3}
+.tabbar{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+
 </style>
 </head>
 <body>
@@ -2609,11 +2613,12 @@ PAGES.settings=()=>{const L=level();
    <div class="acts"><button class="btn pri" type="submit">Save changes</button></div></form></section>
  </div><div class="stack">
   <section class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Appearance">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,n])=>`<button class="${(S.skin||'light')===k?'on':''}" data-a="skin" data-k="${k}" aria-pressed="${(S.skin||'light')===k}">${n}</button>`).join('')}</div></section>
-  <section class="card"><h2>Pillars you use</h2><p class="mut" style="margin-bottom:6px;font-size:14px">Hide the ones you don’t track. They leave the mode bar, Home and your stars. Move and Plan always stay.</p><div class="setl">${['fuel','rest','mind'].map(p=>{const on=!S.set.off.includes(p);return `<button class="swr p-${p}" data-a="poff" data-p="${p}" aria-pressed="${on}"><span><b>${PL[p].n}</b><div class="mut" style="font-size:13px">${PL[p].d}</div></span><i class="sw ${on?'on':''}"></i></button>`}).join('')}</div></section>
+  <section class="card"><h2>Your pillars</h2><p class="mut" style="margin-bottom:6px;font-size:14px">Switch on the ones you use and put them in the order you want. The top bar, Home and your stars follow. Keep at least one.</p><div class="setl">${(S.set.ord||PKALL).map((p,i,A)=>{const on=!S.set.off.includes(p);return `<div class="prw p-${p}"><button class="swr" data-a="poff" data-p="${p}" aria-pressed="${on}"><span><b>${PL[p].n}</b><div class="mut" style="font-size:13px">${PL[p].d}</div></span><i class="sw ${on?'on':''}"></i></button><span class="mvb"><button class="ib" data-a="pmv" data-p="${p}" data-d="-1" aria-label="Move ${PL[p].n} earlier" ${i?'':'disabled'}>${ico('chev',16)}</button><button class="ib dn" data-a="pmv" data-p="${p}" data-d="1" aria-label="Move ${PL[p].n} later" ${i<A.length-1?'':'disabled'}>${ico('chev',16)}</button></span></div>`}).join('')}</div></section>
   <section class="card"><h2>Calendar panel</h2><div class="setl"><button class="swr" data-a="rail" aria-pressed="${S.railOn}"><span><b>Show the calendar on every page</b><div class="mut" style="font-size:13px">Always on in Plan. Optional in Move, Fuel, Rest, Mind and Coach.</div></span><i class="sw ${S.railOn?'on':''}"></i></button></div></section>
   <section class="card"><h2>Your data</h2><p class="mut" style="margin-bottom:14px">${S.sample?'You are looking at sample data. ':''}Everything is stored on this device only and works offline. Export a backup now and then; if you use Strong or Hevy, import your history so your last numbers and records carry over.</p><div class="phr"><button class="btn sm" data-a="export">Export backup</button><label class="btn sm" for="imp" tabindex="0">Import backup</label><input id="imp" class="sr" type="file" accept="application/json"><button class="btn sm" data-a="excsv">Export sets (CSV)</button><label class="btn sm" for="impc" tabindex="0">Import Strong or Hevy (CSV)</label><input id="impc" class="sr" type="file" accept=".csv,text/csv"><button class="btn sm" data-a="fresh">Start fresh</button><button class="btn sm ghost" data-a="reset">Load sample data</button></div></section>
  </div></div>`};
-Object.assign(ACT,{poff(d){const o=S.set.off,i=o.indexOf(d.p);i<0?o.push(d.p):o.splice(i,1);applyOff();chromeInit();builtMode='';save();paint()},
+Object.assign(ACT,{pmv(d){const o=S.set.ord,i=o.indexOf(d.p),j=i+ +d.d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];applyOff();chromeInit();builtMode='';save();paint()},
+ poff(d){const o=S.set.off,i=o.indexOf(d.p);if(i<0&&PKALL.filter(p=>!o.includes(p)).length<2){toast('Keep at least one pillar on');return}i<0?o.push(d.p):o.splice(i,1);applyOff();chromeInit();builtMode='';save();paint()},
  skin(d){S.skin=d.k;save();applySkin();paint()},
  reset(){openModal(`<h2>Load sample data?</h2><p class="mut" style="margin-bottom:16px">This replaces what you have with the demo sessions, goals and logs.</p><div class="acts"><button class="btn" data-a="mclose">Cancel</button><button class="btn pri" data-a="reset2">Load sample</button></div>`)},
  reset2(){Store.clear();location.hash='#/home';location.reload()},
@@ -2728,7 +2733,7 @@ Object.assign(IC,{
 });
 const MORD=['move','fuel','rest','mind','plan'],MALL=[...MORD];
 /* hide the pillars you do not use: they leave the mode bar, Home, Today and the star maths. Move and Plan always stay. */
-function applyOff(){const o=S.set.off||[];PK.splice(0,PK.length,...PKALL.filter(p=>!o.includes(p)));MORD.splice(0,MORD.length,...MALL.filter(p=>!o.includes(p)));if(!MORD.includes(lastMode))lastMode='plan'}
+function applyOff(){const o=S.set.off||[],ord=(S.set.ord||[]).filter((p,i,a)=>PKALL.includes(p)&&a.indexOf(p)===i);PKALL.forEach(p=>{if(!ord.includes(p))ord.push(p)});S.set.ord=ord;const use=ord.filter(p=>!o.includes(p));PK.splice(0,PK.length,...use);MORD.splice(0,MORD.length,...use);if(!MORD.includes(lastMode))lastMode=MORD[0]||'plan'}
 const MODES={
  move:{n:'Move',tabs:[['workout','Workout','move',['session']],['cardio','Cardio','pulse'],['challenges','Challenges','flag'],['progress','Stats','chart',['history']]]},
  fuel:{n:'Fuel',tabs:[['log','Food log','list'],['protein','Protein','chart'],['diet','Diet','plan'],['kitchen','Kitchen','cart']]},
@@ -2749,7 +2754,7 @@ const noteChip=t=>`<span class="chip n">${t}</span>`;
 /* the things the new pages need on top of the first save format. Runs once at load and after "Start fresh". */
 function seedCardio(){const t=new Date(),r=prng(5),o=[],ty=['run','run','ride','walk','run','row'];for(let i=1;i<=26;i+=3){const k=ty[i%ty.length],km=k==='ride'?+(14+r()*10).toFixed(1):k==='walk'?+(3+r()*3).toFixed(1):k==='row'?+(3+r()*2).toFixed(1):+(4+r()*3.5).toFixed(1),sp=k==='ride'?4:k==='walk'?11:k==='row'?5.2:5.6;o.push({id:uid(),date:iso(addD(t,-i)),type:k,km,min:Math.round(km*sp+r()*3)})}return o}
 const SHOP0=[['Chicken breast','Protein'],['Greek yoghurt','Dairy'],['Eggs, 12','Dairy'],['Rolled oats','Pantry'],['Bananas','Fruit and veg'],['Spinach','Fruit and veg'],['Brown rice','Pantry'],['Whey protein','Pantry']];
-function ensureState(){const sm=S.sample;S.set.off=S.set.off||[];if(typeof regCx==='function')regCx();applyOff();
+function ensureState(){const sm=S.sample;S.set.off=S.set.off||[];S.set.ord=S.set.ord||[...PKALL];if(typeof regCx==='function')regCx();applyOff();
  S.cardio=S.cardio||(sm?seedCardio():[]);
  S.chal=S.chal||{tests:sm?{pushups:{v:32,date:iso(addD(new Date(),-9))},plank:{v:95,date:iso(addD(new Date(),-9))}}:{},joined:{},log:{}};
  S.fu=S.fu||{fav:[],recent:[],goal:'maintain',pace:0.25,shop:SHOP0.slice(0,sm?8:0).map(([t,c],i)=>({id:uid(),t,c,d:i<2&&sm})),plan:{},shakes:[]};
@@ -2975,9 +2980,9 @@ Object.assign(ACT,{
  calv(d){S.calView=d.k;save();paint()}
 });
 
-/* bars: scrolling down slides the top bar away, scrolling up slides the tab bar away; near the top of a page both show */
+/* bars: scrolling down slides the top bar away, the tab bar stays put; near the top of a page both show */
 (()=>{const d=document.documentElement;let y0=0,f=0;const set=(t,b)=>{d.toggleAttribute('data-hidetop',t);d.toggleAttribute('data-hidebot',b)};
- const tick=()=>{f=0;const max=d.scrollHeight-innerHeight,y=Math.max(0,Math.min(scrollY,max));if(y<48||max<120){set(0,0);y0=y;return}const dy=y-y0;if(Math.abs(dy)<10)return;set(dy>0,dy<0);y0=y};
+ const tick=()=>{f=0;const max=d.scrollHeight-innerHeight,y=Math.max(0,Math.min(scrollY,max));if(y<48||max<120){set(0,0);y0=y;return}const dy=y-y0;if(Math.abs(dy)<10)return;set(dy>0,0);y0=y};
  addEventListener('scroll',()=>{if(!f)f=requestAnimationFrame(tick)},{passive:true});
  addEventListener('hashchange',()=>{set(0,0);y0=0})})();
 
@@ -3031,7 +3036,7 @@ function briefInfo(){const ls=lastSleep(),tg=sleepTarget(),debt=ls?tg-ls:0,en=S.
  const head=ls?`Adjusted for ${hrs(ls)} sleep`:'Two quick taps';
  const say=A.length?(tired?`You’re running a bit low${ls?`, ${hrs(ls)} of sleep against a ${hrs(tg)} goal`:''}. I’d make these changes:`:'Here is what I’d change today:'):`${ls?hrs(ls)+' of sleep. ':''}Your plan holds as written. Peak focus is likely ${hm(P.s)}–${hm(P.e)}.`;
  return{head,say,A,need}}
-const lifter=()=>['fuel','rest','mind'].every(p=>S.set.off.includes(p));
+const lifter=()=>!S.set.off.includes('move')&&['fuel','rest','mind'].every(p=>S.set.off.includes(p));
 const rib=(k,ic,t,sub,p)=>`<button class="rib p-${p}" data-a="ribt" data-k="${k}" aria-expanded="false"><i class="bi">${ico(ic,18)}</i><span><b>${t}</b><small>${sub}</small></span>${ico('chev',16)}</button>`;
 function focusStrip(){if(lifter())return '';return S.d.rib==='focus'?focusFull():rib('focus','battery','Energy and focus','Peak focus '+hm(peakWin().s)+'–'+hm(peakWin().e)+' · estimate','rest')}
 function briefCard(){if(lifter())return '';const st=S.d.brief,B=S.d.bch||{};

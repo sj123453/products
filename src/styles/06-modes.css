@@ -216,3 +216,7 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 /* AI first: the Brief leads Home, the five pillars sit equal beneath it */
 @media(min-width:1000px){.hgrid{grid-template-areas:"brief list";grid-template-rows:auto}.hbrief{grid-area:brief}}
 .hgo{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:13px}
+
+/* Settings: pillar rows with reorder arrows. Tab bar is docked and solid: it never slides or blurs content */
+.prw{display:flex;align-items:center;gap:6px}.prw .swr{flex:1;min-width:0}.mvb{display:flex;gap:2px}.mvb .ib{width:36px;height:36px}.mvb .ib svg{transform:rotate(-90deg)}.mvb .ib.dn svg{transform:rotate(90deg)}.mvb .ib:disabled{opacity:.3}
+.tabbar{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}

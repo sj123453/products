@@ -27,7 +27,7 @@ function briefInfo(){const ls=lastSleep(),tg=sleepTarget(),debt=ls?tg-ls:0,en=S.
  const head=ls?`Adjusted for ${hrs(ls)} sleep`:'Two quick taps';
  const say=A.length?(tired?`You’re running a bit low${ls?`, ${hrs(ls)} of sleep against a ${hrs(tg)} goal`:''}. I’d make these changes:`:'Here is what I’d change today:'):`${ls?hrs(ls)+' of sleep. ':''}Your plan holds as written. Peak focus is likely ${hm(P.s)}–${hm(P.e)}.`;
  return{head,say,A,need}}
-const lifter=()=>['fuel','rest','mind'].every(p=>S.set.off.includes(p));
+const lifter=()=>!S.set.off.includes('move')&&['fuel','rest','mind'].every(p=>S.set.off.includes(p));
 const rib=(k,ic,t,sub,p)=>`<button class="rib p-${p}" data-a="ribt" data-k="${k}" aria-expanded="false"><i class="bi">${ico(ic,18)}</i><span><b>${t}</b><small>${sub}</small></span>${ico('chev',16)}</button>`;
 function focusStrip(){if(lifter())return '';return S.d.rib==='focus'?focusFull():rib('focus','battery','Energy and focus','Peak focus '+hm(peakWin().s)+'–'+hm(peakWin().e)+' · estimate','rest')}
 function briefCard(){if(lifter())return '';const st=S.d.brief,B=S.d.bch||{};

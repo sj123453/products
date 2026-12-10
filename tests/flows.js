@@ -119,10 +119,10 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   ok(await p.locator('.md[data-m=fuel]').count()===0&&await p.locator('.hrw').count()===4,name+': hidden pillar leaves the mode bar and Home');
   await go('log');ok(await p.evaluate(()=>location.hash)==='#/home',name+': a hidden pillar page goes Home');
   await go('settings');await p.locator('[data-a=poff][data-p=fuel]').click();
-  // Bars: scrolling down hides the top bar, scrolling up hides the tab bar, the top of the page shows both
+  // Bars: scrolling down hides the top bar, the tab bar stays docked, the top of the page shows both
   await go('progress');await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(250);const bars=()=>p.evaluate(()=>[document.documentElement.hasAttribute('data-hidetop'),document.documentElement.hasAttribute('data-hidebot')].join());
   await p.evaluate(()=>scrollTo(0,800));await p.waitForTimeout(150);ok(await bars()==='true,false',name+': scrolling down hides the top bar only');
-  await p.evaluate(()=>scrollTo(0,500));await p.waitForTimeout(150);ok(await bars()==='false,true',name+': scrolling up hides the bottom bar only');
+  await p.evaluate(()=>scrollTo(0,500));await p.waitForTimeout(150);ok(await bars()==='false,false',name+': scrolling up shows the top bar and the tab bar never moves');
   await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(150);ok(await bars()==='false,false',name+': top of the page shows both bars');
   // Start fresh: clears the sample, keeps the routine
   await go('home');await p.locator('[data-a=fresh]').first().click();await p.fill('#n-n','Sam');await p.locator('.mdl button[type=submit]').click();await p.waitForTimeout(200);
