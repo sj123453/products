@@ -8,7 +8,14 @@ Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/2
 - Bring over every feature from all the Areviax apps; list them against Pentad and mark each as done or missing.
 - Ask the tester panel for their opinion on the workout section and the diagrams once built.
 
+## Areviax (MASS app) workout parity: first audit
+Source: `areviax/mass-app` (single HTML, ~2.5 MB; images in `images/muscle_full` 820 KB, `images/muscle_icons` 48 KB, `images/equip_icons`). Keyword check against Pentad `src/scripts`, so confirm each by hand before building.
+- Already in Pentad (some form): plate calculator, lift ranks, muscle readiness/recovery, cardio log, weekly volume, plateau detection, streaks, records.
+- Missing or thin: session notes with templates, progress photos, photo-based muscle map (Areviax `renderPhotoMuscleMap`), warm-up flow (`showWarmupFlow`), exercise swap during a session, progress projection and tonnage views, streak calendar and repair, cool-down stretch picker, template list management, RPE, supersets, deload.
+- Muscle diagrams: recommend drawing our own SVG front/back body (tinted by recovery) rather than copying Areviax PNGs: keeps the file small, matches the tokens, themes for light and dark, and avoids copying Areviax styling. Show the panel both before deciding.
+
 ## Flagship: the 48-hour look-ahead ("windshield, not rear-view mirror")
+- DONE (web, one day ahead): Tomorrow check on Home. Next: widen to 48 hours, add the weekly-pattern view, and feed it real sleep/HRV once the native app exists.
 - Web version first (rules, no fake percentages): each evening, look at tomorrow in Plan, the planned lift, wind-down, and the typed sleep average. If a late event, a short sleep average and an early heavy session collide, show one 1-tap card that moves the session or deep-work block and says why. Label it a rule-based estimate.
 - Native version later: feed it Apple Health sleep and HRV, workouts, Screen Time and the calendar, and widen it to a rolling 48 hours.
 - Never show a made-up risk number. Say "likely" and show the inputs behind it.
