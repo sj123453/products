@@ -89,10 +89,10 @@ const WEEK_DEF=()=>['push','pull',null,'legs','upper',null,null];
 const BASE_W={bench:72.5,ohp:45,incline_db:24,lat_raise:9,pushdown:30,row:62.5,pullup:0,lat_pd:52.5,face_pull:22.5,db_curl:13,squat:95,rdl:85,leg_press:170,leg_curl:37.5,calf:65,cable_row:50,db_press:20,hammer:12,oh_ext:18};
 function seedSessions(today){const rnd=prng(7),tpl=TPL_DEF(),wk=WEEK_DEF(),out=[],t0=weekStart(today);
  for(let w=-5;w<=0;w++)for(let d=0;d<7;d++){const day=addD(t0,w*7+d);if(iso(day)>=iso(today))continue;const key=wk[d];if(!key||rnd()<.14)continue;
-  const T=tpl[key],prog=(w+5)*.6,ex=T.ex.map(e=>{const lib=EXI[e.id],base=BASE_W[e.id]||0,wt=lib.t==='bw'?0:Math.round((base+prog*(base>60?1.25:base>20?.6:.25))/1.25)*1.25;
+  const T=tpl[key],prog=(w+5)*.6,sl=Math.round((5.2+((w+5)*7+d)*37%30/10)*10)/10,lo=sl<6.5?.96:1,ex=T.ex.map(e=>{const lib=EXI[e.id],base=BASE_W[e.id]||0,wt=lib.t==='bw'?0:Math.round((base+prog*(base>60?1.25:base>20?.6:.25))*lo/1.25)*1.25;
    return{id:e.id,sets:Array.from({length:e.s},(_,i)=>({w:lib.t==='bw'?0:Math.max(0,wt-(i>e.s-2&&base>40?2.5:0)),r:Math.max(5,(+e.r.split('-')[0])+(rnd()<.5?1:0)+(i===0?1:0)-(i>1?1:0)),done:1}))}});
   const vol=ex.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+s.w*s.r,0),0);
-  out.push({id:lid(),date:iso(day),at:fromIso(iso(day)).setHours(18,0,0,0),name:T.name,tpl:key,dur:46+Math.round(rnd()*22),ex,vol:Math.round(vol),prs:[]})}
+  out.push({id:lid(),date:iso(day),at:fromIso(iso(day)).setHours(18,0,0,0),name:T.name,tpl:key,dur:46+Math.round(rnd()*22),ex,vol:Math.round(vol),prs:[],sl})}
  /* mark PRs: best e1RM so far per exercise */
  const best={};out.forEach(s=>{s.prs=[];s.ex.forEach(e=>{const m=Math.max(0,...e.sets.map(x=>e1rm(x.w,x.r)));if(m>(best[e.id]||0)){if(best[e.id])s.prs.push(e.id);best[e.id]=m}})});
  return out}

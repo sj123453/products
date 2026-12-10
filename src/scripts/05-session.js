@@ -9,6 +9,8 @@ const volTxt=k=>{const v=U()==='lb'?k*2.20462:k;return Math.round(v).toLocaleStr
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 
 function newSession(name,tpl,ex){S.lift.active={id:uid(),name,tpl:tpl||null,start:Date.now(),ex:ex.map(e=>({id:e.id,sets:Array.from({length:e.s||3},()=>({w:'',r:'',done:0}))}))};save();nav('session')}
+/* the Brief can lower today's loads: S.d.ld is a factor under 1; applied to suggested and last-time weights, rounded to the plate step */
+const ldW=(w,id)=>{const f=S.d.ld;if(!f||f>=1||!(+w>0)||(id&&EXI[id].t!=='w'))return w;const i=INC();return Math.max(i,Math.round(+w*f/i)*i)};
 const prevFor=(id,i)=>{const p=lastPerf(id);return p?(p[i]||p[p.length-1]):null};
 const prevTxt=(L,p)=>!p?'-':L.t==='time'?p.r+'s':L.t==='bw'?(p.w?'+'+dw(p.w)+' × ':'BW × ')+p.r:dw(p.w)+' × '+p.r;
 
@@ -16,10 +18,10 @@ let NEXT=null;
 function exCard(X,ei){const sg=sugW(X.id),L=EXI[X.id],tgt=(S.lift.tpl[S.lift.active.tpl]||{ex:[]}).ex.find(e=>e.id===X.id),h=bestE1(X.id),dn=X.sets.filter(s=>s.done).length,cur=Math.max(0,...X.sets.filter(s=>s.done&&L.t==='w').map(s=>e1rm(s.w,s.r))),pr=X.sets.some(s=>s.pr);
  return `<section class="card sx p-move"><div class="sxh"><div><h3>${esc(L.n)}</h3><p><span class="chip n">${MNAME[L.m]}</span><small class="num">${dn} of ${X.sets.length} sets · target ${tgt?tgt.s+' × '+tgt.r:L.r}</small></p></div><div class="sxa">${L.eq==='barbell'?`<button class="ib q" data-a="plate" data-w="${(()=>{const s=X.sets.find(x=>!x.done)||X.sets[X.sets.length-1],p=prevFor(X.id,0),w=s&&s.w!==''?s.w:sg?sg.w:p?p.w:'';return w===''?'':dw(w)})()}" aria-label="Plate calculator for ${esc(L.n)}">${ico('plates',18)}</button>`:''}<button class="ib q" data-a="scue" data-e="${ei}" aria-label="Form cue for ${esc(L.n)}" aria-pressed="${!!X.cue}">${ico('info',18)}</button><button class="ib q" data-a="sexdel" data-e="${ei}" aria-label="Remove ${esc(L.n)}">${ico('x',18)}</button></div></div>
  ${X.cue?`<p class="cue">${esc(L.cue)}</p>`:''}
- ${pr?`<p class="best pr"><span class="prb in">${hexMark('kept',26)}<b>PR</b></span><b>New best</b><span class="num"> · est 1RM ${fw(cur)}</span></p>`:h?`<p class="best num">Best estimated 1RM ${fw(h)}</p>`:`<p class="best">First time logged. Whatever you do is your baseline.</p>`}${sg&&!dn?`<p class="best sug">${sg.why}, so try <b class="num">${fw(sg.w)}</b></p>`:''}
+ ${pr?`<p class="best pr"><span class="prb in">${hexMark('kept',26)}<b>PR</b></span><b>New best</b><span class="num"> · est 1RM ${fw(cur)}</span></p>`:h?`<p class="best num">Best estimated 1RM ${fw(h)}</p>`:`<p class="best">First time logged. Whatever you do is your baseline.</p>`}${sg&&!dn?`<p class="best sug">${sg.why}, so try <b class="num">${fw(ldW(sg.w,X.id))}</b>${S.d.ld&&S.d.ld<1?' <small>(lowered for today)</small>':''}</p>`:''}
  <div class="sg"><div class="sr sh2"><span>Set</span><span>Last</span><span>${L.t==='time'?'Sec':L.t==='bw'?'+'+U():U()}</span><span>${L.t==='time'?'':'Reps'}</span><span>Done</span></div>
  ${X.sets.map((s,i)=>{const p=prevFor(X.id,i);return `<div class="sr ${s.done?'on':''}${NEXT&&NEXT.e===ei&&NEXT.i===i?' nx':''}"><span class="sn num">${s.pr?`<span class="prb in" title="Personal record">${hexMark('kept',28)}<b>PR</b></span>`:i+1}</span><span class="sp num">${prevTxt(L,p)}</span>
-  ${L.t==='time'?`<input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Seconds for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}"><span></span>`:`<input class="sin" data-e="${ei}" data-i="${i}" data-f="w" inputmode="decimal" aria-label="${L.t==='bw'?'Added weight':'Weight'} for set ${i+1}" placeholder="${sg?dw(sg.w):p?dw(p.w):L.t==='bw'?'0':''}" value="${s.w===''?'':dw(s.w)}"><input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Reps for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}">`}
+  ${L.t==='time'?`<input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Seconds for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}"><span></span>`:`<input class="sin" data-e="${ei}" data-i="${i}" data-f="w" inputmode="decimal" aria-label="${L.t==='bw'?'Added weight':'Weight'} for set ${i+1}" placeholder="${sg?dw(ldW(sg.w,X.id)):p?dw(ldW(p.w,X.id)):L.t==='bw'?'0':''}" value="${s.w===''?'':dw(s.w)}"><input class="sin" data-e="${ei}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Reps for set ${i+1}" placeholder="${p?p.r:''}" value="${s.r}">`}
   <button class="sck ${s.done?'on':''}" data-a="sset" data-e="${ei}" data-i="${i}" aria-pressed="${!!s.done}" aria-label="${s.done?'Undo':'Log'} set ${i+1}">${ico('check',22)}</button></div>`}).join('')}</div>
  ${dn&&dn===X.sets.length&&L.t==='w'?feelHTML(X,ei):''}<div class="sfa"><button class="btn sm" data-a="sadd" data-e="${ei}">${ico('plus',16)}Add set</button>${X.sets.length>1&&!X.sets[X.sets.length-1].done?`<button class="btn sm ghost" data-a="sdel" data-e="${ei}">Remove empty set</button>`:''}</div></section>`}
 
@@ -28,6 +30,7 @@ PAGES.session=()=>{const A=S.lift.active;
  const tot=A.ex.reduce((n,e)=>n+e.sets.length,0),done=A.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
  NEXT=null;A.ex.some((X,e)=>X.sets.some((st,i)=>{if(!st.done){NEXT={e,i};return true}}));
  return `<div class="sess"><header class="sh"><div class="sh1"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b>${A.past?`<small>Logging for ${relDay(A.past)}</small>`:`<small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small>`}${S.sample?'<span class="chip n sm2">Sample data</span>':''}</div><button class="ib phonly" data-a="aiopen" aria-label="Assistant">${ico('coach',20)}</button><button class="btn pri sm" data-a="finish">Finish</button></div>
+ ${S.d.ld&&S.d.ld<1?`<p class="ldn p-plan"><i class="bi">${ico('spark',16)}</i><span><b>Loads −${Math.round((1-S.d.ld)*100)}% today</b> ${esc(S.d.ldr||'Penta Brief')}. Your usual numbers come back tomorrow.</span></p>`:''}
  <div class="spr"><div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${tot}" aria-label="Sets done"><i style="width:${tot?done/tot*100:0}%"></i></div><small class="num">${done} of ${tot} sets</small></div>
  <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><small class="rst">Rest${NEXT?`<em>Next: ${esc(EXI[A.ex[NEXT.e].id].n)}, set ${NEXT.i+1}</em>`:''}</small><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></header>
  <div class="sxs">${A.ex.map(exCard).join('')}</div>
@@ -52,7 +55,7 @@ Object.assign(ACT,{
  startTpl(d){const T=S.lift.tpl[d.k];closeModal();newSession(T.name,d.k,T.ex)},
  startEmpty(){closeModal();newSession('Workout',null,[])},
  sset(d,t){const A=S.lift.active,X=A.ex[+d.e],s=X.sets[+d.i],L=EXI[X.id];
-  if(!s.done){const p=prevFor(X.id,+d.i);let w=s.w,r=s.r;if(r===''&&p)r=p.r;const sg=sugW(X.id);if(w===''||w==null)w=sg?sg.w:p?p.w:(L.t==='w'?'':0);
+  if(!s.done){const p=prevFor(X.id,+d.i);let w=s.w,r=s.r;if(r===''&&p)r=p.r;const sg=sugW(X.id);if(w===''||w==null)w=sg?ldW(sg.w,X.id):p?ldW(p.w,X.id):(L.t==='w'?'':0);
    if(r===''||!(+r>0)||(L.t==='w'&&w==='')){toast(`<b>Add ${L.t==='w'?'weight and reps':L.t==='time'?'seconds':'reps'}</b>`,'move');const inp=$(`.sin[data-e="${d.e}"][data-i="${d.i}"]`);inp&&inp.focus();return}
    s.w=w===''?0:w;s.r=r;s.done=1;
    if(L.t==='w'){const est=e1rm(s.w,s.r),prior=Math.max(bestE1(X.id),...X.sets.filter(x=>x.done&&x!==s).map(x=>e1rm(x.w,x.r)),0);if(prior>0&&est>prior+.05)s.pr=1}
@@ -72,7 +75,7 @@ Object.assign(ACT,{
   openModal(`<h2>Finish workout?<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><div class="stats" style="margin-bottom:14px"><div class="stat"><b class="num">${m.dur}</b><small>minutes</small></div><div class="stat"><b class="num">${m.n}</b><small>sets</small></div><div class="stat"><b class="num">${volTxt(m.vol)}</b><small>volume</small></div></div>
   ${m.prs.length?`<div class="prl">${m.prs.map(id=>`<span class="chip p-plan">${hexMark('kept',14)}${esc(EXI[id].n)}</span>`).join('')}</div><p class="mut" style="margin:8px 0 14px">${m.prs.length} personal record${m.prs.length>1?'s':''}. Nice work.</p>`:''}
   <p class="mut" style="margin-bottom:16px">Worked: ${hits(m.mus).slice(0,5).join(', ')}</p><div class="acts"><button class="btn ghost" data-a="mclose">Keep going</button><button class="btn pri" data-a="finish2">Save workout</button></div>`)},
- finish2(){const A=S.lift.active,m=summary(A),ex=A.ex.map(X=>Object.assign({id:X.id,sets:X.sets.filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0,done:1}))},X.feel?{feel:X.feel}:{})).filter(X=>X.sets.length),rec={id:A.id,date:A.past||todayStr(),at:Date.now(),name:A.name,tpl:A.tpl,dur:m.dur,ex,vol:m.vol,prs:m.prs};
+ finish2(){const A=S.lift.active,m=summary(A),ex=A.ex.map(X=>Object.assign({id:X.id,sets:X.sets.filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0,done:1}))},X.feel?{feel:X.feel}:{})).filter(X=>X.sets.length),rec={id:A.id,date:A.past||todayStr(),at:Date.now(),name:A.name,tpl:A.tpl,dur:m.dur,ex,vol:m.vol,prs:m.prs};if(!A.past){const sl=lastSleep();if(sl>0)rec.sl=sl;if(S.d.ld&&S.d.ld<1)rec.ld=S.d.ld}
   S.lift.sessions.push(rec);S.lift.active=null;REST.end=0;save();closeModal();nav('move');update();toast(`<b>Workout saved</b><span>${m.n} sets · ${volTxt(m.vol)}</span>`,'move')}
 });
 

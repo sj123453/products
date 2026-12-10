@@ -220,3 +220,8 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 /* Settings: pillar rows with reorder arrows. Tab bar is docked and solid: it never slides or blurs content */
 .prw{display:flex;align-items:center;gap:6px}.prw .swr{flex:1;min-width:0}.mvb{display:flex;gap:2px}.mvb .ib{width:36px;height:36px}.mvb .ib svg{transform:rotate(-90deg)}.mvb .ib.dn svg{transform:rotate(90deg)}.mvb .ib:disabled{opacity:.3}
 .tabbar{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* insight, explainers, coming soon, lighter-load note */
+.insc .ins{font-size:17px;line-height:1.4;margin:6px 0}.insc .ins b{font-weight:650;display:inline}.insc .exm,.insc .ins2{font-size:14px;line-height:1.45;margin:10px 0;color:var(--ink)}.insc small.mut{display:block;font-size:13.5px;line-height:1.4}.insc .lk{margin-top:6px}
+.how{margin-left:2px}
+.ldn{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.4}.ldn .bi{flex:none;color:var(--cx)}
+.soon{list-style:none;margin:8px 0 0;padding:0}.soon li{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.soon li:first-child{border-top:0}.soon b{display:block;font-size:15px}.soon small{display:block;font-size:13.5px;line-height:1.4;color:var(--mut);margin-top:2px}.soon .chip{flex:none;white-space:nowrap}

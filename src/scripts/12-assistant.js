@@ -43,6 +43,7 @@ const AIPIL=[[/workout|gym|lift|legs?|push|pull|run|train|squat|bench|cardio/,'m
 function aiWhen(q){const dn=['mon','tue','wed','thu','fri','sat','sun'];let day=dow();if(/tomorrow/.test(q))day=(dow()+1)%7;else{const k=dn.findIndex(d=>new RegExp('\\b'+d+'[a-z]*\\b').test(q));if(k>=0)day=k}
  const m=q.match(/(?:at|@)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/)||q.match(/(?:at|@)\s*(\d{1,2})(?::(\d{2}))?()\b/);if(!m)return null;let h=+m[1],mi=+(m[2]||0);if(h>23||mi>59)return null;
  if(m[3]==='pm'&&h<12)h+=12;else if(m[3]==='am'&&h===12)h=0;else if(!m[3]&&h>0&&h<7)h+=12;return{day,start:h*60+mi}}
+const aiDayLbl=(q,day)=>{const n=(day-dow()+7)%7,d=new Date();d.setDate(d.getDate()+n);return (n===0?'today':n===1?'tomorrow':DAYL[day])+' ('+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')+')'};
 function aiRules(text,c){const q=text.toLowerCase(),A=c.session,u=U();
  const nm=q.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|lbs?|pounds)?\s*(?:x|×|for|by|@)\s*(\d+)/);
  if(A&&A.next&&nm&&(/\b(log|did|hit|got|done|lifted|set)\b/.test(q)||/^\s*\d/.test(q))){const w=kgOf(nm[1].replace(',','.')),r=+nm[2];return{text:`${A.next.exercise}, set ${A.next.setNo} of ${A.next.of}: ${nm[1]} ${u} for ${r}. Log it?`,actions:[{label:`Log ${nm[1]} ${u} × ${r}`,do:'tool',name:'logSet',args:{w,r}}]}}
@@ -55,7 +56,7 @@ function aiRules(text,c){const q=text.toLowerCase(),A=c.session,u=U();
  else if(/\b(start|begin|resume)\b.*(workout|session|training|lift|gym)|let.?s (train|lift|go)|\bstart (my )?(workout|session)/.test(q))return{text:c.move.workout==='Rest day'?'Today is a rest day in your routine. I can start your next workout anyway from the Move page.':`Starting ${c.move.workout}. Your last numbers are filled in.`,actions:c.move.workout==='Rest day'?[{label:'Open Move',do:'go',args:'move'}]:[{label:'Start '+c.move.workout,do:'tool',name:'startWorkout',args:{}}]};
  if(/\b(drank|drink|had|add|log)\b.*\b(water|glass)/.test(q)){const n=+(q.match(/(\d+)/)||[0,1])[1]||1;return{text:`Water is at ${c.fuel.water} of ${c.fuel.waterGoal} glasses.`,actions:[{label:`Add ${n} glass${n>1?'es':''}`,do:'tool',name:'addWater',args:{n}}]}}
  if(/\b(schedule|book|add|put|set up|block|remind)\b/.test(q)){const w=aiWhen(q);if(w){const pl=AIPIL.find(x=>x[0].test(q))||[0,'plan',30];let t=text.replace(/\b(please|can you|could you|schedule|book|add|put|set up|block|remind me to|remind me|in my calendar|to my calendar|on my calendar|for me)\b/gi,' ').replace(/\b(at|@)\s*\d{1,2}(:\d{2})?\s*(am|pm)?/gi,' ').replace(/\d{1,2}(:\d{2})?\s*(am|pm)\b/gi,' ').replace(/\b(today|tomorrow|on|mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/gi,' ').replace(/\s+/g,' ').trim();t=(t||'Event');t=t[0].toUpperCase()+t.slice(1);
-   return{text:`${t} on ${DAYL[w.day]} at ${hm(w.start)}. Your calendar repeats weekly, so it will show every ${DAYL[w.day]}. Add it?`,actions:[{label:`Add ${t} · ${DAYS[w.day]} ${hm(w.start)}`,do:'tool',name:'addEvent',args:{title:t,p:pl[1],day:w.day,start:w.start,dur:pl[2]}}]}}}
+   return{text:`${t} ${aiDayLbl(q,w.day)} at ${hm(w.start)}. Your calendar repeats weekly, so it will show every ${DAYL[w.day]}. Add it?`,actions:[{label:`Add ${t} · ${DAYS[w.day]} ${hm(w.start)}`,do:'tool',name:'addEvent',args:{title:t,p:pl[1],day:w.day,start:w.start,dur:pl[2]}}]}}}
  return null}
 
 /* panel */
