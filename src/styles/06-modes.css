@@ -202,3 +202,13 @@ html[data-route=home] .tabbar{display:none}
 @media(min-width:1000px){.qfab{right:28px;bottom:28px}}
 html[data-route=home] .tabbar~.qfab{bottom:20px}
 #dmic.on{background:var(--danger);color:#fff}
+
+/* Home: slim collapsible assistant rows under the workout card */
+@media(min-width:1000px){.hgrid{grid-template-areas:"hero list" "brief list";grid-template-rows:auto 1fr}}
+.hbrief{gap:8px;align-content:start}
+.rib{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit}
+.rib span{flex:1;min-width:0}.rib b{display:block;font-size:14.5px}.rib small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rib .bi{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--cx) 12%,var(--card));color:var(--cx)}
+.rib>svg{color:var(--mut);transform:rotate(90deg)}
+.tst{bottom:calc(88px + env(safe-area-inset-bottom))}
+.snote{padding-right:76px}

@@ -1015,6 +1015,16 @@ html[data-route=home] .tabbar{display:none}
 html[data-route=home] .tabbar~.qfab{bottom:20px}
 #dmic.on{background:var(--danger);color:#fff}
 
+/* Home: slim collapsible assistant rows under the workout card */
+@media(min-width:1000px){.hgrid{grid-template-areas:"hero list" "brief list";grid-template-rows:auto 1fr}}
+.hbrief{gap:8px;align-content:start}
+.rib{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit}
+.rib span{flex:1;min-width:0}.rib b{display:block;font-size:14.5px}.rib small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rib .bi{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--cx) 12%,var(--card));color:var(--cx)}
+.rib>svg{color:var(--mut);transform:rotate(90deg)}
+.tst{bottom:calc(88px + env(safe-area-inset-bottom))}
+.snote{padding-right:76px}
+
 </style>
 </head>
 <body>
@@ -1476,10 +1486,9 @@ function homeHero(){const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],tn=trai
 const hrowHTML=p=>{const i=keepInfo(p),k=keptToday(p);return `<a class="hrw p-${p} ${k?'on':''}" href="#/${p==='plan'?'today':hubOf(p)}"><span class="hic">${ico(PL[p].ic,22)}</span><span class="hmid"><b>${PL[p].n}</b><small>${esc(p==='move'?i.sub:i.mid)}</small>${hbadge(p)}</span><span class="hst num" title="${i.num} ${i.unit} in a row">${i.num}<small>${i.unit}</small></span><span class="hck" role="img" aria-label="${k?'Kept today':'Not kept yet'}">${k?ico('check',16):''}</span></a>`};
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
  return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of '+PK.length+' kept',pct:kept/PK.length,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar kept today':'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '),chips:`<button class="chip n num" data-a="stars" title="How stars and levels work">Lv ${L.lvl} · ${L.rank}</button>`})}
- <div class="hgrid"><div class="hbrief">${shutCard()}${briefCard()}</div>${homeHero()}
+ <div class="hgrid">${homeHero()}<div class="hbrief">${shutCard()}${briefCard()}${focusStrip()}</div>
  <section class="card hlist"><h2>Your day<span class="hact"><button class="ib ${lowOn()?'on':''}" data-a="low" aria-pressed="${lowOn()}" aria-label="Low-battery mode" title="Low-battery mode: smaller goals for a rough day">${ico('battery',20)}</button><a class="lk" href="#/settings">Edit pillars</a></span></h2>${lowOn()?'<p class="lowb">Low-battery mode is on. Every pillar is kept at a smaller bar today.</p>':''}${PK.map(hrowHTML).join('')}</section>
- ${focusStrip()}
- <section class="card htip" style="--c:var(--mut);--cx:var(--ink)"><div class="ins"><div class="ic">${ico('coach',20)}</div><div><span class="chip n" style="margin-bottom:6px">Demo coach</span><b>${esc(ins.t)}</b><p>${esc(ins.d)}</p><div class="a">${ins.a.map(x=>`<button class="btn sm ${x[2]==='coach'?'':'pri'}" data-a="${x[1]}" data-r="${x[2]}">${x[0]}</button>`).join('')}</div></div></div></section></div>
+ </div>
  <p class="hfoot">${weekCount()} of ${weekTarget()} workouts this week · Saved on this device, works offline · <a href="#/settings">Back up</a></p>
  ${qfabHTML()}
  ${S.sample?`<div class="snote"><span>You are looking at sample data.</span><button class="btn sm" data-a="fresh">Start fresh</button></div>`:''}`};
@@ -3002,7 +3011,7 @@ const r15=m=>Math.round(m/15)*15;
 
 /* when you think best: an estimate from your wake time and how short last night was (not a measurement) */
 function peakWin(){const w=mins(S.set.wake),ls=lastSleep(),debt=ls?Math.max(0,sleepTarget()-ls):0,s=r15(w+150+debt*30);return{s,e:s+150,c:r15(w+510+debt*20)}}
-function focusStrip(){const w=mins(S.set.wake),b=mins(S.set.bed)<=w?mins(S.set.bed)+1440:mins(S.set.bed),P=peakWin(),T=b-w,at=m=>clamp((m-w)/T*100,0,100),n=nowMin(),nn=n<w?n+1440:n,ev=nextEvent();
+function focusFull(){const w=mins(S.set.wake),b=mins(S.set.bed)<=w?mins(S.set.bed)+1440:mins(S.set.bed),P=peakWin(),T=b-w,at=m=>clamp((m-w)/T*100,0,100),n=nowMin(),nn=n<w?n+1440:n,ev=nextEvent();
  return `<section class="card fstrip" aria-label="Energy and focus today"><h2>Energy and focus<small>Estimate</small></h2><div class="ftl" role="img" aria-label="Peak focus ${hm(P.s)} to ${hm(P.e)}, slump around ${hm(P.c)}"><i class="fzk" style="left:${at(P.s)}%;width:${at(P.e)-at(P.s)}%"></i><i class="fzs" style="left:${at(P.c-45)}%;width:${at(P.c+45)-at(P.c-45)}%"></i>${nn>=w&&nn<=b?`<i class="fzn" style="left:${at(nn)}%"><span>Now</span></i>`:''}</div>
  <div class="fleg"><span class="lk1"><i class="fzk"></i>Peak focus <b class="num">${hm(P.s)}–${hm(P.e)}</b></span><span class="lk1"><i class="fzs"></i>Likely slump <b class="num">${hm(P.c)}</b></span></div>
  <p class="fn2">${ev&&!ev.tomorrow?`${ev.now?'Now':'Next'}: <b>${esc(ev.e.title)}</b>${ev.now?'':' '+hm(ev.e.start)+' · '+untilLabel(ev)}`:'Nothing else on your calendar today'}. Worked out from your wake time and sleep, not measured.</p></section>`}
@@ -3018,10 +3027,14 @@ function briefInfo(){const ls=lastSleep(),tg=sleepTarget(),debt=ls?tg-ls:0,en=S.
  const head=ls?`Adjusted for ${hrs(ls)} sleep`:'Two quick taps';
  const say=A.length?(tired?`You’re running a bit low${ls?`, ${hrs(ls)} of sleep against a ${hrs(tg)} goal`:''}. I’d make these changes:`:'Here is what I’d change today:'):`${ls?hrs(ls)+' of sleep. ':''}Your plan holds as written. Peak focus is likely ${hm(P.s)}–${hm(P.e)}.`;
  return{head,say,A,need}}
-function briefCard(){const st=S.d.brief,B=S.d.bch||{};
+const lifter=()=>['fuel','rest','mind'].every(p=>S.set.off.includes(p));
+const rib=(k,ic,t,sub,p)=>`<button class="rib p-${p}" data-a="ribt" data-k="${k}" aria-expanded="false"><i class="bi">${ico(ic,18)}</i><span><b>${t}</b><small>${sub}</small></span>${ico('chev',16)}</button>`;
+function focusStrip(){if(lifter())return '';return S.d.rib==='focus'?focusFull():rib('focus','battery','Energy and focus','Peak focus '+hm(peakWin().s)+'–'+hm(peakWin().e)+' · estimate','rest')}
+function briefCard(){if(lifter())return '';const st=S.d.brief,B=S.d.bch||{};
  if(st==='apply')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Penta Brief applied</b> ${esc((S.d.bsum||[]).join(' · ')||'Plan holds as written')}</span><button class="lk" data-a="bundo">${(S.d.bsum||[]).length?'Undo':'Reopen'}</button></div>`;
  if(st==='keep')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Keeping your original plan</b> Nothing was changed</span><button class="lk" data-a="bundo">Reopen</button></div>`;
- const I=briefInfo();
+const I=briefInfo();
+ if(S.d.rib!=='brief')return rib('brief','spark','Penta Brief',I.need.length?'Two quick taps to tune today':I.A.length?I.A.length+(I.A.length===1?' change':' changes')+' suggested for today':'Today’s plan holds as written','plan');
  const asks=I.need.map(x=>x==='sleep'?`<div class="bask"><small>How did you sleep?</small><div class="chips">${[['Under 6 h',5.5],['6–7 h',6.5],['7–8 h',7.5],['8 h +',8.5]].map(([n,v])=>`<button class="chip" data-a="bsleep" data-v="${v}">${n}</button>`).join('')}</div></div>`:`<div class="bask"><small>How is your energy?</small><div class="chips">${[['Low',1],['Okay',2],['High',3]].map(([n,v])=>`<button class="chip" data-a="ben" data-v="${v}">${n}</button>`).join('')}</div></div>`).join('');
  return `<section class="card brief p-plan" aria-label="Penta Brief"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Penta Brief</b><span class="chip n">Rule-based preview</span></div><h2 class="bh">${esc(I.head)}</h2><p class="bs">${esc(I.say)}</p>
  ${I.A.length?`<ul class="bl">${I.A.map(a=>`<li class="p-${a.p}"><i class="dot"></i>${esc(a.t)}</li>`).join('')}</ul>`:''}${asks}
@@ -3029,6 +3042,7 @@ function briefCard(){const st=S.d.brief,B=S.d.bch||{};
 const hbadge=p=>{const b=(S.d.badge||{})[p];return b?`<em class="hbd">${esc(b)}</em>`:''};
 
 Object.assign(ACT,{
+ ribt(d){S.d.rib=S.d.rib===d.k?'':d.k;save();paint()},
  bsleep(d){S.hist.sleep[6]=+d.v;update()},
  ben(d){S.d.energy=+d.v;update()},
  bkeep(){S.d.brief='keep';save();paint()},
@@ -3078,8 +3092,9 @@ const qfabHTML=()=>`<div class="qfab" id="qfab"><div class="qm" hidden><button c
 const GAVE=['Training','Food','Sleep','People','Focus','Outside'],DRAIN=['Meetings','Poor sleep','Stress','Screens','Skipped meals','Nothing'];
 const shutDue=()=>{const ws=mins(S.set.bed)-30;return ws>12*60?nowMin()>=ws:nowMin()>=20*60};
 function tomorrowLine(){const d=(dow()+1)%7,k=S.lift.week[d],T=k&&S.lift.tpl[k],ev=eventsOn(d).filter(e=>e.k!=='wind').slice(0,2).map(e=>esc(e.title)+' '+hm(e.start));return [T?esc(T.name)+' at '+hm((eventsOn(d).find(e=>e.k==='lift')||{start:mins(S.set.trainAt||'18:00')}).start):'Rest day',...ev.filter(x=>!T||!x.startsWith(esc(T.name))),'Bed by '+S.set.bed].join(' · ')}
-function shutCard(){if(!shutDue())return '';const sh=S.d.shut,K=PK.filter(keptToday).length;
+function shutCard(){if(!shutDue()||lifter())return '';const sh=S.d.shut,K=PK.filter(keptToday).length;
  if(sh)return `<section class="card shut done p-rest"><div class="bk"><span class="bi">${ico('lock',18)}</span><b>Day closed</b><span class="chip n num">${K} of ${PK.length} kept</span></div><p class="bs">Energy from <b>${esc(sh.g)}</b>, drained by <b>${esc(sh.d)}</b>. Saved.</p><div class="tmr"><small>Tomorrow</small><b>${tomorrowLine()}</b></div></section>`;
+ if(S.d.rib!=='shut')return rib('shut','moon','Close your day','30 seconds · unlocks tomorrow’s plan','rest');
  const g=S.d.sg,dr=S.d.sd;
  return `<section class="card shut p-rest" aria-label="Close your day"><div class="bk"><span class="bi">${ico('moon',18)}</span><b>Close your day</b><span class="chip n">30 seconds</span></div><div class="srings">${PK.map(p=>`<span class="p-${p}" title="${PL[p].n}">${hexMark(keptToday(p)?'kept':'planned',22,'var(--cx)')}<small>${PL[p].n}</small></span>`).join('')}</div>
  <div class="bask"><small>What gave you energy?</small><div class="chips">${GAVE.map(x=>`<button class="chip ${g===x?'on':''}" data-a="sg" data-v="${x}" aria-pressed="${g===x}">${x}</button>`).join('')}</div></div>

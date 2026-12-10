@@ -11,7 +11,7 @@ const r15=m=>Math.round(m/15)*15;
 
 /* when you think best: an estimate from your wake time and how short last night was (not a measurement) */
 function peakWin(){const w=mins(S.set.wake),ls=lastSleep(),debt=ls?Math.max(0,sleepTarget()-ls):0,s=r15(w+150+debt*30);return{s,e:s+150,c:r15(w+510+debt*20)}}
-function focusStrip(){const w=mins(S.set.wake),b=mins(S.set.bed)<=w?mins(S.set.bed)+1440:mins(S.set.bed),P=peakWin(),T=b-w,at=m=>clamp((m-w)/T*100,0,100),n=nowMin(),nn=n<w?n+1440:n,ev=nextEvent();
+function focusFull(){const w=mins(S.set.wake),b=mins(S.set.bed)<=w?mins(S.set.bed)+1440:mins(S.set.bed),P=peakWin(),T=b-w,at=m=>clamp((m-w)/T*100,0,100),n=nowMin(),nn=n<w?n+1440:n,ev=nextEvent();
  return `<section class="card fstrip" aria-label="Energy and focus today"><h2>Energy and focus<small>Estimate</small></h2><div class="ftl" role="img" aria-label="Peak focus ${hm(P.s)} to ${hm(P.e)}, slump around ${hm(P.c)}"><i class="fzk" style="left:${at(P.s)}%;width:${at(P.e)-at(P.s)}%"></i><i class="fzs" style="left:${at(P.c-45)}%;width:${at(P.c+45)-at(P.c-45)}%"></i>${nn>=w&&nn<=b?`<i class="fzn" style="left:${at(nn)}%"><span>Now</span></i>`:''}</div>
  <div class="fleg"><span class="lk1"><i class="fzk"></i>Peak focus <b class="num">${hm(P.s)}–${hm(P.e)}</b></span><span class="lk1"><i class="fzs"></i>Likely slump <b class="num">${hm(P.c)}</b></span></div>
  <p class="fn2">${ev&&!ev.tomorrow?`${ev.now?'Now':'Next'}: <b>${esc(ev.e.title)}</b>${ev.now?'':' '+hm(ev.e.start)+' · '+untilLabel(ev)}`:'Nothing else on your calendar today'}. Worked out from your wake time and sleep, not measured.</p></section>`}
@@ -27,10 +27,14 @@ function briefInfo(){const ls=lastSleep(),tg=sleepTarget(),debt=ls?tg-ls:0,en=S.
  const head=ls?`Adjusted for ${hrs(ls)} sleep`:'Two quick taps';
  const say=A.length?(tired?`You’re running a bit low${ls?`, ${hrs(ls)} of sleep against a ${hrs(tg)} goal`:''}. I’d make these changes:`:'Here is what I’d change today:'):`${ls?hrs(ls)+' of sleep. ':''}Your plan holds as written. Peak focus is likely ${hm(P.s)}–${hm(P.e)}.`;
  return{head,say,A,need}}
-function briefCard(){const st=S.d.brief,B=S.d.bch||{};
+const lifter=()=>['fuel','rest','mind'].every(p=>S.set.off.includes(p));
+const rib=(k,ic,t,sub,p)=>`<button class="rib p-${p}" data-a="ribt" data-k="${k}" aria-expanded="false"><i class="bi">${ico(ic,18)}</i><span><b>${t}</b><small>${sub}</small></span>${ico('chev',16)}</button>`;
+function focusStrip(){if(lifter())return '';return S.d.rib==='focus'?focusFull():rib('focus','battery','Energy and focus','Peak focus '+hm(peakWin().s)+'–'+hm(peakWin().e)+' · estimate','rest')}
+function briefCard(){if(lifter())return '';const st=S.d.brief,B=S.d.bch||{};
  if(st==='apply')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Penta Brief applied</b> ${esc((S.d.bsum||[]).join(' · ')||'Plan holds as written')}</span><button class="lk" data-a="bundo">${(S.d.bsum||[]).length?'Undo':'Reopen'}</button></div>`;
  if(st==='keep')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Keeping your original plan</b> Nothing was changed</span><button class="lk" data-a="bundo">Reopen</button></div>`;
- const I=briefInfo();
+const I=briefInfo();
+ if(S.d.rib!=='brief')return rib('brief','spark','Penta Brief',I.need.length?'Two quick taps to tune today':I.A.length?I.A.length+(I.A.length===1?' change':' changes')+' suggested for today':'Today’s plan holds as written','plan');
  const asks=I.need.map(x=>x==='sleep'?`<div class="bask"><small>How did you sleep?</small><div class="chips">${[['Under 6 h',5.5],['6–7 h',6.5],['7–8 h',7.5],['8 h +',8.5]].map(([n,v])=>`<button class="chip" data-a="bsleep" data-v="${v}">${n}</button>`).join('')}</div></div>`:`<div class="bask"><small>How is your energy?</small><div class="chips">${[['Low',1],['Okay',2],['High',3]].map(([n,v])=>`<button class="chip" data-a="ben" data-v="${v}">${n}</button>`).join('')}</div></div>`).join('');
  return `<section class="card brief p-plan" aria-label="Penta Brief"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Penta Brief</b><span class="chip n">Rule-based preview</span></div><h2 class="bh">${esc(I.head)}</h2><p class="bs">${esc(I.say)}</p>
  ${I.A.length?`<ul class="bl">${I.A.map(a=>`<li class="p-${a.p}"><i class="dot"></i>${esc(a.t)}</li>`).join('')}</ul>`:''}${asks}
@@ -38,6 +42,7 @@ function briefCard(){const st=S.d.brief,B=S.d.bch||{};
 const hbadge=p=>{const b=(S.d.badge||{})[p];return b?`<em class="hbd">${esc(b)}</em>`:''};
 
 Object.assign(ACT,{
+ ribt(d){S.d.rib=S.d.rib===d.k?'':d.k;save();paint()},
  bsleep(d){S.hist.sleep[6]=+d.v;update()},
  ben(d){S.d.energy=+d.v;update()},
  bkeep(){S.d.brief='keep';save();paint()},
@@ -87,8 +92,9 @@ const qfabHTML=()=>`<div class="qfab" id="qfab"><div class="qm" hidden><button c
 const GAVE=['Training','Food','Sleep','People','Focus','Outside'],DRAIN=['Meetings','Poor sleep','Stress','Screens','Skipped meals','Nothing'];
 const shutDue=()=>{const ws=mins(S.set.bed)-30;return ws>12*60?nowMin()>=ws:nowMin()>=20*60};
 function tomorrowLine(){const d=(dow()+1)%7,k=S.lift.week[d],T=k&&S.lift.tpl[k],ev=eventsOn(d).filter(e=>e.k!=='wind').slice(0,2).map(e=>esc(e.title)+' '+hm(e.start));return [T?esc(T.name)+' at '+hm((eventsOn(d).find(e=>e.k==='lift')||{start:mins(S.set.trainAt||'18:00')}).start):'Rest day',...ev.filter(x=>!T||!x.startsWith(esc(T.name))),'Bed by '+S.set.bed].join(' · ')}
-function shutCard(){if(!shutDue())return '';const sh=S.d.shut,K=PK.filter(keptToday).length;
+function shutCard(){if(!shutDue()||lifter())return '';const sh=S.d.shut,K=PK.filter(keptToday).length;
  if(sh)return `<section class="card shut done p-rest"><div class="bk"><span class="bi">${ico('lock',18)}</span><b>Day closed</b><span class="chip n num">${K} of ${PK.length} kept</span></div><p class="bs">Energy from <b>${esc(sh.g)}</b>, drained by <b>${esc(sh.d)}</b>. Saved.</p><div class="tmr"><small>Tomorrow</small><b>${tomorrowLine()}</b></div></section>`;
+ if(S.d.rib!=='shut')return rib('shut','moon','Close your day','30 seconds · unlocks tomorrow’s plan','rest');
  const g=S.d.sg,dr=S.d.sd;
  return `<section class="card shut p-rest" aria-label="Close your day"><div class="bk"><span class="bi">${ico('moon',18)}</span><b>Close your day</b><span class="chip n">30 seconds</span></div><div class="srings">${PK.map(p=>`<span class="p-${p}" title="${PL[p].n}">${hexMark(keptToday(p)?'kept':'planned',22,'var(--cx)')}<small>${PL[p].n}</small></span>`).join('')}</div>
  <div class="bask"><small>What gave you energy?</small><div class="chips">${GAVE.map(x=>`<button class="chip ${g===x?'on':''}" data-a="sg" data-v="${x}" aria-pressed="${g===x}">${x}</button>`).join('')}</div></div>

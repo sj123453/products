@@ -56,10 +56,9 @@ function homeHero(){const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],tn=trai
 const hrowHTML=p=>{const i=keepInfo(p),k=keptToday(p);return `<a class="hrw p-${p} ${k?'on':''}" href="#/${p==='plan'?'today':hubOf(p)}"><span class="hic">${ico(PL[p].ic,22)}</span><span class="hmid"><b>${PL[p].n}</b><small>${esc(p==='move'?i.sub:i.mid)}</small>${hbadge(p)}</span><span class="hst num" title="${i.num} ${i.unit} in a row">${i.num}<small>${i.unit}</small></span><span class="hck" role="img" aria-label="${k?'Kept today':'Not kept yet'}">${k?ico('check',16):''}</span></a>`};
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
  return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of '+PK.length+' kept',pct:kept/PK.length,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar kept today':'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '),chips:`<button class="chip n num" data-a="stars" title="How stars and levels work">Lv ${L.lvl} · ${L.rank}</button>`})}
- <div class="hgrid"><div class="hbrief">${shutCard()}${briefCard()}</div>${homeHero()}
+ <div class="hgrid">${homeHero()}<div class="hbrief">${shutCard()}${briefCard()}${focusStrip()}</div>
  <section class="card hlist"><h2>Your day<span class="hact"><button class="ib ${lowOn()?'on':''}" data-a="low" aria-pressed="${lowOn()}" aria-label="Low-battery mode" title="Low-battery mode: smaller goals for a rough day">${ico('battery',20)}</button><a class="lk" href="#/settings">Edit pillars</a></span></h2>${lowOn()?'<p class="lowb">Low-battery mode is on. Every pillar is kept at a smaller bar today.</p>':''}${PK.map(hrowHTML).join('')}</section>
- ${focusStrip()}
- <section class="card htip" style="--c:var(--mut);--cx:var(--ink)"><div class="ins"><div class="ic">${ico('coach',20)}</div><div><span class="chip n" style="margin-bottom:6px">Demo coach</span><b>${esc(ins.t)}</b><p>${esc(ins.d)}</p><div class="a">${ins.a.map(x=>`<button class="btn sm ${x[2]==='coach'?'':'pri'}" data-a="${x[1]}" data-r="${x[2]}">${x[0]}</button>`).join('')}</div></div></div></section></div>
+ </div>
  <p class="hfoot">${weekCount()} of ${weekTarget()} workouts this week · Saved on this device, works offline · <a href="#/settings">Back up</a></p>
  ${qfabHTML()}
  ${S.sample?`<div class="snote"><span>You are looking at sample data.</span><button class="btn sm" data-a="fresh">Start fresh</button></div>`:''}`};
