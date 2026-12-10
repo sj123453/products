@@ -29,10 +29,10 @@ function keepInfo(p){const done=keptToday(p);
  if(p==='move'){const k=plannedKey(),t=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr())[0]:null,ws=weekStreak();
   return{done,sub:tn?`Done: ${tn.name} · ${tn.dur} min`:k&&t?`${t.name} · ${t.ex.length} exercises`:missed()?'Catch up: '+S.lift.tpl[missed().k].name:'Rest day',mid:tn&&nextWorkout()?`Start ${nextWorkout().T.name} ›`:`${weekCount()} of ${weekTarget()} this week`,nx:tn?nextWorkout():null,n:ws,num:ws,unit:ws===1?'week':'weeks',ctl:S.lift.active?'resume':'start'}}
  const st=streakOf(p),u=st===1?'day':'days';
- if(p==='fuel')return{done,sub:`Protein goal ${S.set.p} g`,mid:`${Math.round(fuelTot().p)} of ${S.set.p} g`,n:st,num:st,unit:u};
+ if(p==='fuel')return{done,sub:`Protein goal ${needP()} g`,mid:`${Math.round(fuelTot().p)} of ${needP()} g`,n:st,num:st,unit:u};
  if(p==='rest')return{done,sub:`Goal ${hrs(sleepTarget())}`,mid:lastSleep()?`${hrs(lastSleep())} last night`:'Not logged',n:st,num:st,unit:u};
  if(p==='mind')return{done,sub:'Mood, breath, journal',mid:S.d.mood?moodNames[S.d.mood]:'Not checked in',n:st,num:st,unit:u};
- return{done,sub:'Your top three',mid:`${priDone()} of 3 done`,n:st,num:st,unit:u}}
+ return{done,sub:'Your top three',mid:`${priDone()} of ${needPri()} done`,n:st,num:st,unit:u}}
 function keepCard(p){const i=keepInfo(p),ctl=i.done?`<span class="kck on" role="img" aria-label="Kept today">${ico('check',26)}</span>`:i.ctl?`<button class="kck go" data-a="${i.ctl==='resume'?'resume':'startToday'}" aria-label="${i.ctl==='resume'?'Resume workout':'Start workout'}">${ico('play',18)}<span>${i.ctl==='resume'?'Resume':'Start'}</span></button>`:`<a class="kck" href="#/${p}" aria-label="Open ${PL[p].n}">${ico('plus',26)}</a>`;
  return `<article class="kc ${i.done?'done':'pend'} p-${p}"><div class="kh"><div class="kic">${ico(PL[p].ic,26)}</div><div class="kt"><h3><a href="#/${p}">${PL[p].n}</a></h3><p>${esc(i.sub)}</p></div>${ctl}</div>${hexRow(p)}<div class="kf">${tally(i.n)}${i.nx?`<button class="km lk2" data-a="startTpl" data-k="${i.nx.k}">${esc(i.mid)}</button>`:`<span class="km num">${esc(i.mid)}</span>`}<span class="kn"><b class="num">${i.num}</b><small>${i.unit}</small></span></div></article>`}
 
@@ -44,20 +44,24 @@ function insight(){const ls=lastSleep(),tg=sleepTarget(),ft=fuelTot(),pl=S.set.p
 
 const pstrip=()=>`<div class="pstrip" role="list">${PK.map(p=>{const k=keptToday(p);return `<a class="ps ${k?'on':''}" role="listitem" href="#/${p}" aria-label="${PL[p].n}: ${k?'kept':'not yet'}"><span>${ico(PL[p].ic,22)}</span><small>${PL[p].n}</small></a>`}).join('')}</div>`;
 /* Home: the same page in every mode. One "today" card (the workout and what is next on the calendar), one row per pillar, one coach tip. */
-function homeHero(){const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr()).slice(-1)[0]:null,nw=nextWorkout(),n=nextEvent();let t,sub,btn;
+function homeHero(){const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],tn=trainedToday()?sessionsOn(todayStr()).slice(-1)[0]:null,nw=nextWorkout();let t,sub,btn,tag='';
  if(A){const tot=A.ex.reduce((x,e)=>x+e.sets.length,0),dn=A.ex.reduce((x,e)=>x+e.sets.filter(s=>s.done).length,0);t=esc(A.name);sub=`In progress · ${dn} of ${tot} sets`;btn=`<button class="btn pri" data-a="resume">${ico('play',16)}Resume</button>`}
  else if(tn){t='Done: '+esc(tn.name);sub=`${tn.dur} min · ${volTxt(tn.vol)}${tn.prs.length?' · '+tn.prs.length+' PR':''}${nw?' · next: '+esc(nw.T.name)+' '+nw.when:''}`;btn=`<a class="btn" href="#/history">See workout</a>`}
- else if(T){t=esc(T.name);sub=`${T.ex.length} exercises · about ${estMin(T)} min`;btn=`<button class="btn pri" data-a="startToday">${ico('play',16)}Start workout</button><button class="btn" data-a="lenpick">Short on time</button>`}
- else if(missed()){const m=missed(),M=S.lift.tpl[m.k];t='Catch up: '+esc(M.name);sub=`You missed it on ${DAYL[m.i]}. Today is free, so it fits here.`;btn=`<button class="btn pri" data-a="misstart" data-k="${m.k}">${ico('play',16)}Start ${esc(M.name)}</button><button class="btn" data-a="missoff">Skip it this week</button>`}
+ else if(T){const m=lowOn()?'min':S.d.len||'full',ex=lenEx(T,m);t=esc(T.name);sub=`${ex.length} ${ex.length===1?'exercise':'exercises'} · about ${estMin({ex})} min${m==='full'?'':' · '+LENS[m][0].toLowerCase()+' version'}`;btn=`<button class="btn pri" data-a="startToday">${ico('play',16)}Start workout</button><button class="btn" data-a="lenpick">Short on time</button>`}
+ else if(missed()){const m=missed(),M=S.lift.tpl[m.k];t='Catch up: '+esc(M.name);tag=`<span class="chip n">Rescheduled from ${DAYS[m.i]}</span>`;sub=`You missed it on ${DAYL[m.i]}. Today is free, so it fits here.`;btn=`<button class="btn pri" data-a="misstart" data-k="${m.k}">${ico('play',16)}Start ${esc(M.name)}</button><button class="btn" data-a="missoff">Skip it this week</button>`}
  else{t='Rest day';sub=`Recovery is part of the plan${nw?' · next: '+esc(nw.T.name)+' '+nw.when:''}`;btn=`<button class="btn" data-a="build">Build a workout</button>`}
- return `<section class="card focus p-move hhero"><div class="tk">Today’s workout</div><h2 class="hht">${t}</h2><p class="hhs">${sub}</p><div class="phr">${btn}</div>
- ${n?`<button class="hup p-${n.e.p}" data-a="evedit" data-id="${n.e.id}"><i class="dot"></i><span><small>${n.now?'Happening now':'Up next'}</small><b>${esc(n.e.title)}</b></span><span class="num">${n.tomorrow?untilLabel(n):hm(n.e.start)+' · '+untilLabel(n)}</span>${ico('chev',16)}</button>`:`<a class="hup" href="#/calendar"><i class="dot"></i><span><small>Up next</small><b>Nothing else today</b></span>${ico('chev',16)}</a>`}</section>`}
-const hrowHTML=p=>{const i=keepInfo(p),k=keptToday(p);return `<a class="hrw p-${p} ${k?'on':''}" href="#/${p==='plan'?'today':hubOf(p)}"><span class="hic">${ico(PL[p].ic,22)}</span><span class="hmid"><b>${PL[p].n}</b><small>${esc(p==='move'?i.sub:i.mid)}</small></span><span class="hst num" title="${i.num} ${i.unit} in a row">${i.num}<small>${i.unit}</small></span><span class="hck" role="img" aria-label="${k?'Kept today':'Not kept yet'}">${k?ico('check',16):''}</span></a>`};
+ return `<section class="card focus p-move hhero"><div class="tk">Today’s workout${lowOn()?' · low-battery day':''}</div>${tag}<h2 class="hht">${t}</h2><p class="hhs">${sub}</p><div class="phr">${btn}</div>
+
+</section>`}
+const hrowHTML=p=>{const i=keepInfo(p),k=keptToday(p);return `<a class="hrw p-${p} ${k?'on':''}" href="#/${p==='plan'?'today':hubOf(p)}"><span class="hic">${ico(PL[p].ic,22)}</span><span class="hmid"><b>${PL[p].n}</b><small>${esc(p==='move'?i.sub:i.mid)}</small>${hbadge(p)}</span><span class="hst num" title="${i.num} ${i.unit} in a row">${i.num}<small>${i.unit}</small></span><span class="hck" role="img" aria-label="${k?'Kept today':'Not kept yet'}">${k?ico('check',16):''}</span></a>`};
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
- return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of '+PK.length+' kept',pct:kept/PK.length,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar kept today':'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '),chips:`<a class="chip n num" href="#/review" title="Level ${L.lvl}">Lv ${L.lvl} · ${L.rank}</a>`})}
- <div class="hgrid">${homeHero()}
- <section class="card hlist"><h2>Your day<a class="lk" href="#/settings">Edit pillars</a></h2>${PK.map(hrowHTML).join('')}</section>
+ return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of '+PK.length+' kept',pct:kept/PK.length,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar kept today':'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '),chips:`<button class="chip n num" data-a="stars" title="How stars and levels work">Lv ${L.lvl} · ${L.rank}</button>`})}
+ <div class="hgrid"><div class="hbrief">${shutCard()}${briefCard()}</div>${homeHero()}
+ <section class="card hlist"><h2>Your day<span class="hact"><button class="ib ${lowOn()?'on':''}" data-a="low" aria-pressed="${lowOn()}" aria-label="Low-battery mode" title="Low-battery mode: smaller goals for a rough day">${ico('battery',20)}</button><a class="lk" href="#/settings">Edit pillars</a></span></h2>${lowOn()?'<p class="lowb">Low-battery mode is on. Every pillar is kept at a smaller bar today.</p>':''}${PK.map(hrowHTML).join('')}</section>
+ ${focusStrip()}
  <section class="card htip" style="--c:var(--mut);--cx:var(--ink)"><div class="ins"><div class="ic">${ico('coach',20)}</div><div><span class="chip n" style="margin-bottom:6px">Demo coach</span><b>${esc(ins.t)}</b><p>${esc(ins.d)}</p><div class="a">${ins.a.map(x=>`<button class="btn sm ${x[2]==='coach'?'':'pri'}" data-a="${x[1]}" data-r="${x[2]}">${x[0]}</button>`).join('')}</div></div></div></section></div>
+ <p class="hfoot">${weekCount()} of ${weekTarget()} workouts this week · Saved on this device, works offline · <a href="#/settings">Back up</a></p>
+ ${qfabHTML()}
  ${S.sample?`<div class="snote"><span>You are looking at sample data.</span><button class="btn sm" data-a="fresh">Start fresh</button></div>`:''}`};
 
 Object.assign(ACT,{

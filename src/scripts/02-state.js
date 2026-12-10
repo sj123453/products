@@ -71,6 +71,8 @@ const sessionsOn=date=>S.lift.sessions.filter(s=>s.date===date);
 const trainedToday=()=>sessionsOn(todayStr()).length>0;
 const plannedKey=(d=dow())=>d===dow()&&S.lift.ovr&&S.lift.ovr.d===todayStr()?S.lift.ovr.k:S.lift.week[d];
 const weekTarget=()=>S.lift.week.filter(Boolean).length;
+/* Low-battery mode: every pillar is kept at a smaller bar (a short lift, 60% protein, two wind-down steps, one priority) */
+const lowOn=()=>!!(S.set&&S.set.low),needP=()=>Math.round(S.set.p*(lowOn()?.6:1)),needPri=()=>lowOn()?1:3,needWind=()=>lowOn()?2:4,windN=()=>Object.values(S.d.wind).filter(Boolean).length;
 
 /* quests: derived ones tick themselves from what you log; manual ones are tapped */
 const ACTS=[
@@ -80,7 +82,7 @@ const ACTS=[
  {id:'protein',p:'fuel',t:'Hit your protein goal',r:'fuel',f:()=>fuelTot().p>=S.set.p},
  {id:'water',p:'fuel',t:'Drink all your water',r:'fuel',f:()=>S.d.water>=S.set.water},
  {id:'meals',p:'fuel',t:'Log three meals',r:'fuel',f:()=>mealCount()>=3},
- {id:'winddown',p:'rest',t:'Finish your wind-down',r:'rest',f:()=>Object.values(S.d.wind).every(Boolean)},
+ {id:'winddown',p:'rest',t:'Finish your wind-down',r:'rest',f:()=>windN()>=needWind()},
  {id:'screens',p:'rest',t:'Screens off 30 min before bed',man:1,f:()=>S.d.man.screens},
  {id:'sleep',p:'rest',t:'Sleep logged for last night',r:'rest',f:()=>lastSleep()>0},
  {id:'mood',p:'mind',t:'Mood check-in',r:'mind',f:()=>S.d.mood>0},
@@ -93,7 +95,7 @@ const ACTS=[
 const prog=p=>{const a=ACTS.filter(x=>x.p===p),d=a.filter(x=>x.f()).length;return{d,n:a.length,pct:d/a.length}};
 const dayScore=()=>ACTS.filter(a=>a.f()).length;
 /* "kept": the one yes/no per pillar per day that fills a hexagon. Move is kept by training on a training day (rest days are kept). */
-const KEPT={move:()=>trainedToday()||!plannedKey(),fuel:()=>fuelTot().p>=S.set.p,rest:()=>Object.values(S.d.wind).every(Boolean),mind:()=>S.d.mood>0,plan:()=>priDone()===3};
+const KEPT={move:()=>trainedToday()||(!plannedKey()&&!missed()&&!S.lift.active),fuel:()=>fuelTot().p>=needP(),rest:()=>windN()>=needWind(),mind:()=>S.d.mood>0,plan:()=>priDone()>=needPri()};
 const keptToday=p=>!!KEPT[p]();
 function keptOn(p,date){if(date===todayStr())return keptToday(p);if(p==='move')return sessionsOn(date).length>0||!!(S.days[date]&&S.days[date].move);return !!(S.days[date]&&S.days[date][p])}
 function streakOf(p){let n=0,d=new Date();if(!keptToday(p))d=addD(d,-1);for(let i=0;i<400;i++,d=addD(d,-1)){if(keptOn(p,iso(d)))n++;else break}return n}

@@ -47,7 +47,7 @@ function summary(A){const sets=[],prs=[],mus={};let vol=0;A.ex.forEach(X=>{const
 const hits=m=>Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>MNAME[x[0]]);
 
 Object.assign(ACT,{
- startToday(){if(S.lift.active){nav('session');return}const k=plannedKey();if(!k){ACT.build();return}const T=S.lift.tpl[k];newSession(T.name,k,T.ex)},
+ startToday(){if(S.lift.active){nav('session');return}const k=plannedKey();if(!k){ACT.build();return}const T=S.lift.tpl[k],m=lowOn()?'min':S.d.len||'full';newSession(T.name+(m==='full'?'':' · '+LENS[m][0].toLowerCase()),k,lenEx(T,m))},
  resume(){nav('session')},
  startTpl(d){const T=S.lift.tpl[d.k];closeModal();newSession(T.name,d.k,T.ex)},
  startEmpty(){closeModal();newSession('Workout',null,[])},
