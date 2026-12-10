@@ -212,3 +212,7 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .rib>svg{color:var(--mut);transform:rotate(90deg)}
 .tst{bottom:calc(88px + env(safe-area-inset-bottom))}
 .snote{padding-right:76px}
+
+/* AI first: the Brief leads Home, the five pillars sit equal beneath it */
+@media(min-width:1000px){.hgrid{grid-template-areas:"brief list";grid-template-rows:auto}.hbrief{grid-area:brief}}
+.hgo{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:13px}

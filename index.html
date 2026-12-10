@@ -1025,6 +1025,10 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .tst{bottom:calc(88px + env(safe-area-inset-bottom))}
 .snote{padding-right:76px}
 
+/* AI first: the Brief leads Home, the five pillars sit equal beneath it */
+@media(min-width:1000px){.hgrid{grid-template-areas:"brief list";grid-template-rows:auto}.hbrief{grid-area:brief}}
+.hgo{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:13px}
+
 </style>
 </head>
 <body>
@@ -1483,10 +1487,10 @@ function homeHero(){const A=S.lift.active,k=plannedKey(),T=S.lift.tpl[k],tn=trai
  return `<section class="card focus p-move hhero"><div class="tk">Today’s workout${lowOn()?' · low-battery day':''}</div>${tag}<h2 class="hht">${t}</h2><p class="hhs">${sub}</p><div class="phr">${btn}</div>
 
 </section>`}
-const hrowHTML=p=>{const i=keepInfo(p),k=keptToday(p);return `<a class="hrw p-${p} ${k?'on':''}" href="#/${p==='plan'?'today':hubOf(p)}"><span class="hic">${ico(PL[p].ic,22)}</span><span class="hmid"><b>${PL[p].n}</b><small>${esc(p==='move'?i.sub:i.mid)}</small>${hbadge(p)}</span><span class="hst num" title="${i.num} ${i.unit} in a row">${i.num}<small>${i.unit}</small></span><span class="hck" role="img" aria-label="${k?'Kept today':'Not kept yet'}">${k?ico('check',16):''}</span></a>`};
+const hrowHTML=p=>{const i=keepInfo(p),k=keptToday(p);return `<a class="hrw p-${p} ${k?'on':''}" href="#/${p==='plan'?'today':hubOf(p)}"><span class="hic">${ico(PL[p].ic,22)}</span><span class="hmid"><b>${PL[p].n}</b><small>${esc(p==='move'?i.sub:i.mid)}</small>${hbadge(p)}</span>${p==='move'&&(S.lift.active||(!trainedToday()&&plannedKey()))?`<span class="hgo">${S.lift.active?'Resume':'Start'}</span>`:`<span class="hst num" title="${i.num} ${i.unit} in a row">${i.num}<small>${i.unit}</small></span>`}<span class="hck" role="img" aria-label="${k?'Kept today':'Not kept yet'}">${k?ico('check',16):''}</span></a>`};
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
  return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept+' of '+PK.length+' kept',pct:kept/PK.length,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar kept today':'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '),chips:`<button class="chip n num" data-a="stars" title="How stars and levels work">Lv ${L.lvl} · ${L.rank}</button>`})}
- <div class="hgrid">${homeHero()}<div class="hbrief">${shutCard()}${briefCard()}${focusStrip()}</div>
+ <div class="hgrid">${lifter()?homeHero():''}<div class="hbrief">${shutCard()}${briefCard()}${focusStrip()}</div>
  <section class="card hlist"><h2>Your day<span class="hact"><button class="ib ${lowOn()?'on':''}" data-a="low" aria-pressed="${lowOn()}" aria-label="Low-battery mode" title="Low-battery mode: smaller goals for a rough day">${ico('battery',20)}</button><a class="lk" href="#/settings">Edit pillars</a></span></h2>${lowOn()?'<p class="lowb">Low-battery mode is on. Every pillar is kept at a smaller bar today.</p>':''}${PK.map(hrowHTML).join('')}</section>
  </div>
  <p class="hfoot">${weekCount()} of ${weekTarget()} workouts this week · Saved on this device, works offline · <a href="#/settings">Back up</a></p>
@@ -3034,7 +3038,7 @@ function briefCard(){if(lifter())return '';const st=S.d.brief,B=S.d.bch||{};
  if(st==='apply')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Penta Brief applied</b> ${esc((S.d.bsum||[]).join(' · ')||'Plan holds as written')}</span><button class="lk" data-a="bundo">${(S.d.bsum||[]).length?'Undo':'Reopen'}</button></div>`;
  if(st==='keep')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Keeping your original plan</b> Nothing was changed</span><button class="lk" data-a="bundo">Reopen</button></div>`;
 const I=briefInfo();
- if(S.d.rib!=='brief')return rib('brief','spark','Penta Brief',I.need.length?'Two quick taps to tune today':S.sample?'Tap to see how it reshapes a rough night':I.A.length?I.A.length+(I.A.length===1?' change':' changes')+' suggested for today':'Today’s plan holds as written','plan');
+ if((S.d.rib||'brief')!=='brief')return rib('brief','spark','Penta Brief',I.need.length?'Two quick taps to tune today':S.sample?'Tap to see how it reshapes a rough night':I.A.length?I.A.length+(I.A.length===1?' change':' changes')+' suggested for today':'Today’s plan holds as written','plan');
  const asks=I.need.map(x=>x==='sleep'?`<div class="bask"><small>How did you sleep?</small><div class="chips">${[['Under 6 h',5.5],['6–7 h',6.5],['7–8 h',7.5],['8 h +',8.5]].map(([n,v])=>`<button class="chip" data-a="bsleep" data-v="${v}">${n}</button>`).join('')}</div></div>`:`<div class="bask"><small>How is your energy?</small><div class="chips">${[['Low',1],['Okay',2],['High',3]].map(([n,v])=>`<button class="chip" data-a="ben" data-v="${v}">${n}</button>`).join('')}</div></div>`).join('');
  return `<section class="card brief p-plan" aria-label="Penta Brief"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Penta Brief</b><span class="chip n">Rule-based preview</span></div><h2 class="bh">${esc(I.head)}</h2><p class="bs">${esc(I.say)}</p>
  ${I.A.length?`<ul class="bl">${I.A.map(a=>`<li class="p-${a.p}"><i class="dot"></i>${esc(a.t)}</li>`).join('')}</ul>`:''}${asks}
@@ -3043,7 +3047,7 @@ const hbadge=p=>{const b=(S.d.badge||{})[p];return b?`<em class="hbd">${esc(b)}<
 
 Object.assign(ACT,{
  bbad(){S.hist.sleep[6]=5;S.d.rib='brief';save();update()},
- ribt(d){S.d.rib=S.d.rib===d.k?'':d.k;save();paint()},
+ ribt(d){S.d.rib=(S.d.rib||'brief')===d.k?'none':d.k;save();paint()},
  bsleep(d){S.hist.sleep[6]=+d.v;update()},
  ben(d){S.d.energy=+d.v;update()},
  bkeep(){S.d.brief='keep';save();paint()},
