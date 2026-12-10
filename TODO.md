@@ -8,6 +8,12 @@ Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/2
 - Bring over every feature from all the Areviax apps; list them against Pentad and mark each as done or missing.
 - Ask the tester panel for their opinion on the workout section and the diagrams once built.
 
+## Flagship: the 48-hour look-ahead ("windshield, not rear-view mirror")
+- Web version first (rules, no fake percentages): each evening, look at tomorrow in Plan, the planned lift, wind-down, and the typed sleep average. If a late event, a short sleep average and an early heavy session collide, show one 1-tap card that moves the session or deep-work block and says why. Label it a rule-based estimate.
+- Native version later: feed it Apple Health sleep and HRV, workouts, Screen Time and the calendar, and widen it to a rolling 48 hours.
+- Never show a made-up risk number. Say "likely" and show the inputs behind it.
+- Ties to: Habit refinancing, Decide-for-me, What-if previews below.
+
 ## Needs the native iPhone app
 - Passive watch, Apple Health and calendar sync (sleep, heart rate, steps filled in without typing).
 - Screen Time / phone-use signals.
