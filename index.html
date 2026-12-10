@@ -3034,14 +3034,15 @@ function briefCard(){if(lifter())return '';const st=S.d.brief,B=S.d.bch||{};
  if(st==='apply')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Penta Brief applied</b> ${esc((S.d.bsum||[]).join(' · ')||'Plan holds as written')}</span><button class="lk" data-a="bundo">${(S.d.bsum||[]).length?'Undo':'Reopen'}</button></div>`;
  if(st==='keep')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Keeping your original plan</b> Nothing was changed</span><button class="lk" data-a="bundo">Reopen</button></div>`;
 const I=briefInfo();
- if(S.d.rib!=='brief')return rib('brief','spark','Penta Brief',I.need.length?'Two quick taps to tune today':I.A.length?I.A.length+(I.A.length===1?' change':' changes')+' suggested for today':'Today’s plan holds as written','plan');
+ if(S.d.rib!=='brief')return rib('brief','spark','Penta Brief',I.need.length?'Two quick taps to tune today':S.sample?'Tap to see how it reshapes a rough night':I.A.length?I.A.length+(I.A.length===1?' change':' changes')+' suggested for today':'Today’s plan holds as written','plan');
  const asks=I.need.map(x=>x==='sleep'?`<div class="bask"><small>How did you sleep?</small><div class="chips">${[['Under 6 h',5.5],['6–7 h',6.5],['7–8 h',7.5],['8 h +',8.5]].map(([n,v])=>`<button class="chip" data-a="bsleep" data-v="${v}">${n}</button>`).join('')}</div></div>`:`<div class="bask"><small>How is your energy?</small><div class="chips">${[['Low',1],['Okay',2],['High',3]].map(([n,v])=>`<button class="chip" data-a="ben" data-v="${v}">${n}</button>`).join('')}</div></div>`).join('');
  return `<section class="card brief p-plan" aria-label="Penta Brief"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Penta Brief</b><span class="chip n">Rule-based preview</span></div><h2 class="bh">${esc(I.head)}</h2><p class="bs">${esc(I.say)}</p>
  ${I.A.length?`<ul class="bl">${I.A.map(a=>`<li class="p-${a.p}"><i class="dot"></i>${esc(a.t)}</li>`).join('')}</ul>`:''}${asks}
- <div class="phr"><button class="btn pri" data-a="bapply">${I.A.length?'Apply plan':'Got it'}</button>${I.A.length?'<button class="btn ghost" data-a="bkeep">Keep original</button>':''}</div></section>`}
+ ${S.sample&&!S.d.brief&&lastSleep()>5.5?`<p class="fn">Sample day. <button class="lk" data-a="bbad">Preview a rough night</button> to see the plan reshape.</p>`:''}<div class="phr"><button class="btn pri" data-a="bapply">${I.A.length?'Apply plan':'Got it'}</button>${I.A.length?'<button class="btn ghost" data-a="bkeep">Keep original</button>':''}</div></section>`}
 const hbadge=p=>{const b=(S.d.badge||{})[p];return b?`<em class="hbd">${esc(b)}</em>`:''};
 
 Object.assign(ACT,{
+ bbad(){S.hist.sleep[6]=5;S.d.rib='brief';save();update()},
  ribt(d){S.d.rib=S.d.rib===d.k?'':d.k;save();paint()},
  bsleep(d){S.hist.sleep[6]=+d.v;update()},
  ben(d){S.d.energy=+d.v;update()},
