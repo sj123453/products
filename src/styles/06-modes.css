@@ -221,7 +221,7 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .prw{display:flex;align-items:center;gap:6px}.prw .swr{flex:1;min-width:0}.mvb{display:flex;gap:2px}.mvb .ib{width:36px;height:36px}.mvb .ib svg{transform:rotate(-90deg)}.mvb .ib.dn svg{transform:rotate(90deg)}.mvb .ib:disabled{opacity:.3}
 .tabbar{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
 /* insight, explainers, coming soon, lighter-load note */
-.insc .ins{font-size:17px;line-height:1.4;margin:6px 0}.insc .ins b{font-weight:650;display:inline}.insc .exm,.insc .ins2{font-size:14px;line-height:1.45;margin:10px 0;color:var(--ink)}.insc small.mut{display:block;font-size:13.5px;line-height:1.4}.insc .lk{margin-top:6px}
+.insc .insl{font-size:17px;line-height:1.4;margin:6px 0}.insc .insl b{font-weight:650;display:inline}.insc .exm,.insc .ins2{font-size:14px;line-height:1.45;margin:10px 0;color:var(--ink)}.insc small.mut{display:block;font-size:13.5px;line-height:1.4}.insc .lk{margin-top:6px}
 .how{margin-left:2px}
 .ldn{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.4}.ldn .bi{flex:none;color:var(--cx)}
 .soon{list-style:none;margin:8px 0 0;padding:0}.soon li{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.soon li:first-child{border-top:0}.soon b{display:block;font-size:15px}.soon small{display:block;font-size:13.5px;line-height:1.4;color:var(--mut);margin-top:2px}.soon .chip{flex:none;white-space:nowrap}
@@ -240,3 +240,17 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 @media(prefers-reduced-motion:reduce){.drop .lq i,.aura,.drop.wnew .lq{animation:none!important}.aura{opacity:.7;transform:scale(.95)}}
 .totem .tot{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.totem .pent{width:230px;max-width:100%;flex:none;transition:transform .25s var(--ease);transform-style:preserve-3d}.totem .totl{flex:1;min-width:150px}
 @media(prefers-reduced-motion:reduce){.totem .pent{transition:none}}
+
+/* workout parity: warm-up rows, session notes */
+.sr.wu .sin{opacity:.8}.sr.wu>span:first-child{color:var(--cx);font-weight:700}
+.snt{display:grid;gap:6px;margin:14px 0 6px}.snt span{font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.snt textarea{width:100%;background:var(--card);color:var(--ink);border:1.5px solid var(--line2);border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;resize:vertical}
+.hnote{margin-top:10px;font-size:14px;color:var(--mut)}.hnote b{color:var(--ink);margin-right:6px}
+
+/* Home: one primary card, the rest tucked under one line */
+.hmore{margin-top:10px}.hmore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border:1.5px solid var(--line2);border-radius:14px;background:var(--card);font-weight:600;font-size:15px;color:var(--ink)}
+.hmore>summary::-webkit-details-marker{display:none}.hmore>summary::after{content:'+';font-size:20px;color:var(--dim)}.hmore[open]>summary::after{content:'\2212'}
+.hmore>*:not(summary){margin-top:10px}
+/* exercise card header: title gets the room, buttons stay compact */
+.sxh>div:first-child{flex:1;min-width:0}.sxh p{flex-wrap:wrap;gap:6px 10px}.sxa{flex:none}
+@media(max-width:520px){.sxa .ib.q{width:38px;height:38px}.sxa{margin-right:-4px}}
