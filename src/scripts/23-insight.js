@@ -67,3 +67,15 @@ Object.assign(ACT,{
  laskip(){S.la={date:laDate(),st:'skip'};save();paint()},
  laun(){laUndo();S.la=null;save();paint();if(typeof renderRail==='function'){renderRail();renderUpn()}}
 });
+
+/* Mind: mood against the same days' sleep (own history, needs 2 and 2) */
+function moodInsight(){const P=[0,1,2,3,4,5,6].map(i=>({m:S.hist.mood[i]||0,s:S.hist.sleep[i]||0})).filter(p=>p.m>0&&p.s>0),lo=P.filter(p=>p.s<SLEEP_LO),hi=P.filter(p=>p.s>=SLEEP_LO),av=a=>a.reduce((n,p)=>n+p.m,0)/a.length;
+ return lo.length>=2&&hi.length>=2?{ok:1,lo:av(lo),hi:av(hi),nl:lo.length,nh:hi.length}:{ok:0,n:P.length,nl:lo.length,nh:hi.length}}
+function moodInsightCard(){const I=moodInsight(),ex=S.sample;
+ const main=I.ok?`<p class="insl"><b>${Math.abs(I.hi-I.lo)<.3?'Your mood looks steady whatever the sleep':'On days after under '+hrs(SLEEP_LO)+' of sleep your mood averaged '+moodNames[Math.round(I.lo)]+', against '+moodNames[Math.round(I.hi)]+' after longer nights'}</b></p><small class="mut">From the last seven days (${I.nl} short nights, ${I.nh} longer ones). ${ex?'Sample days, so this shows what the finding looks like.':'A small sample, so read it as a hint, not a rule.'}</small>`
+ :`<p class="insl"><b>Still learning.</b> ${I.n} day${I.n===1?'':'s'} with both a mood and a night of sleep.</p><small class="mut">I wait for 2 short nights and 2 longer ones in the last week before saying anything.</small>`;
+ return `<section class="card insc p-mind" aria-label="Mood and sleep"><h2>Mood and sleep<small>${ex?'Preview':'This week'}</small></h2>${main}</section>`}
+/* a number that went up: the biggest 4-week gain in estimated 1RM, for the Home header */
+function gainLine(){const cut=new Date(Date.now()-28*864e5).toISOString().slice(0,10);let best=null;
+ LIB.forEach(e=>{if(e.t!=='w')return;const H=historyOf(e.id);if(!H.length)return;const m=h=>Math.max(...h.sets.map(x=>e1rm(x.w,x.r)||0)),now=Math.max(...H.map(m)),old=H.filter(h=>h.date<cut);if(!old.length)return;const was=Math.max(...old.map(m)),d=now-was;if(d>0&&(!best||d>best.d))best={n:e.n,d}});
+ return best&&best.d>=1?best.n+' is up '+fw(best.d)+' in four weeks.':''}

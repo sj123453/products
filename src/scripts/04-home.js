@@ -58,13 +58,12 @@ function homeCards(){const c=(nowMin()>=1020?[shutCard(),lookCard(),briefCard()]
 let HMORE=false;
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hmore'))HMORE=e.target.open},true);
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
- return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept?kept+' of '+PK.length+' kept':'A fresh day',pct:kept?kept/PK.length:null,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar kept today':kept?'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '):'Start with whichever one suits you.',chips:gameOn()?`<button class="chip n num" data-a="stars" title="How stars and levels work">Lv ${L.lvl} · ${L.rank}</button>`:''})}
+ return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept?kept+' of '+PK.length+' kept':'A fresh day',pct:kept?kept/PK.length:null,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar kept today':kept?'Still to keep: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '):gainLine()||'Start with whichever one suits you.',chips:gameOn()?`<button class="chip n num" data-a="stars" title="How stars and levels work">Lv ${L.lvl} · ${L.rank}</button>`:''})}
  <div class="hgrid">${lifter()?homeHero():''}<div class="hbrief">${homeCards()}</div>
- <section class="card hlist"><h2>Your day<span class="hact"><button class="ib ${lowOn()?'on':''}" data-a="low" aria-pressed="${lowOn()}" aria-label="Low-battery mode" title="Low-battery mode: smaller goals for a rough day">${ico('battery',20)}</button><a class="lk" href="#/settings">Edit pillars</a></span></h2>${lowOn()?'<p class="lowb">Low-battery mode is on. Every pillar is kept at a smaller bar today.</p>':''}${PK.map(hrowHTML).join('')}</section>
+ <section class="card hlist"><h2>Your day<span class="hact"><button class="ib ${lowOn()?'on':''}" data-a="low" aria-pressed="${lowOn()}" aria-label="Low-battery mode" title="Low-battery mode: smaller goals for a rough day">${ico('battery',20)}</button><a class="lk" href="#/settings">Edit pillars</a></span></h2>${lowOn()?'<p class="lowb">Low-battery mode is on. Every pillar is kept at a smaller bar today.</p>':''}${PK.map(hrowHTML).join('')}<div class="hqa"><button class="btn sm ghost" data-a="dump">${ico('mic',16)}Brain dump</button>${PK.includes('fuel')?`<button class="btn sm ghost" data-a="qfood">${ico('plus',16)}Log a meal</button>`:''}</div></section>
  </div>
  <p class="hfoot">${weekCount()} of ${weekTarget()} workouts this week · Saved on this device, works offline · <a href="#/settings">Back up</a></p>
- ${qfabHTML()}
- ${S.sample?`<div class="snote"><span>You are looking at sample data.</span><button class="btn sm" data-a="fresh">Start fresh</button></div>`:''}`};
+${S.sample?`<p class="hfoot sdn">Sample data · <button class="lk" data-a="fresh">Start fresh with your own</button></p>`:''}`};
 
 Object.assign(ACT,{
  go(d){location.hash='#/'+d.r},

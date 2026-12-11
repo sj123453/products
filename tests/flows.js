@@ -13,7 +13,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   ok(await p.locator('.brief').count()===1&&await p.locator('.hrw').count()===5,name+': AI Brief leads Home with five equal pillar rows');
   ok(await p.locator('.hrw').count()===5&&await p.locator('.hrw .hck').count()===5,name+': five pillar rows with kept marks');
   ok(await p.locator('.card.focus').count()===0,name+': no workout card competes with the Brief on Home');
-  ok(await p.locator('.snote').count()===1,name+': sample-data note shown');
+  ok(await p.locator('.sdn').count()===1,name+': sample-data note shown');
   // Logger: start, log a prefilled set, beat a record, rest timer, add set, finish, save
   await p.evaluate(()=>{S.lift.week[dow()]='push';save()});await go('move');
   await p.locator('[data-a=startToday]').first().click();await p.waitForSelector('.sess');

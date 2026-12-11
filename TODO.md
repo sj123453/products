@@ -4,7 +4,7 @@ Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/2
 
 ## Next up (asked for by the owner, needed soon)
 - Workout section to full Areviax feature parity, with a clean look (features only, not Areviax styling).
-- Muscle diagrams: either draw our own (front/back body, tinted by muscles worked and recovery) or bring Areviax's across. Decide after the tester panel has seen both.
+- (Own front/back diagram now built; panel to judge it.) Muscle diagrams: either draw our own (front/back body, tinted by muscles worked and recovery) or bring Areviax's across. Decide after the tester panel has seen both.
 - Bring over every feature from all the Areviax apps; list them against Pentad and mark each as done or missing.
 - Ask the tester panel for their opinion on the workout section and the diagrams once built.
 
@@ -61,6 +61,7 @@ Source: `areviax/mass-app` (single HTML, ~2.5 MB; images in `images/muscle_full`
 - Deeper Mind and Mood pillars.
 
 ## Done recently
+- Muscle recovery is a front/back body diagram (own SVG, tinted by recovery, tap for percent) with a Grid toggle; Mind > Mood has a Mood and sleep insight; Home header shows a real 4-week lift gain; floating plus replaced by Brain dump / Log a meal buttons.
 - Workout logger: swap exercise, warm-up sets, session notes. Home shows one main card and tucks the rest under "N more for today" (the panel's top complaint in run 8).
 - Pillar pentagon on Plan > Review: each edge brightens with the days you kept that pillar in the last 7; tilts with the pointer.
 - Fuel water cups fill like liquid with a gentle swish; Mind mood card has a slow 4-7-8 breathing glow (both stop for reduced motion).
