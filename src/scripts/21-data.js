@@ -29,7 +29,7 @@ function importCSV(text){const R=csvParse(text);if(R.length<2)throw 0;const H=R[
   S.lift.sessions.push({id:uid(),date:g.date,at:g.ts,name:g.name,tpl:null,dur:g.min||Math.max(20,ex.reduce((a,e)=>a+e.sets.length,0)*3),ex,vol:Math.round(vol),prs:[],imp:1});n++;IMPSETS+=ex.reduce((a,e)=>a+e.sets.length,0)});IMPNEW=(S.lift.cx||[]).length-nx0;
  S.lift.sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at||0)-(b.at||0));save();return n}
 Object.assign(ACT,{
- export(){saveFile('pentad-backup-'+todayStr()+'.json',JSON.stringify(S,null,1),'application/json').then(()=>toast('<b>Backup exported</b><span>Keep the file somewhere safe</span>'))},
+ export(){saveFile('pentad-backup-'+todayStr()+'.json',JSON.stringify(S,null,1),'application/json').then(()=>{S.set.bk=todayStr();save();toast('<b>Backup exported</b><span>Keep the file somewhere safe</span>')})},
  excsv(){if(!S.lift.sessions.length){toast('<b>No workouts to export yet</b>','move');return}saveFile('pentad-sets-'+todayStr()+'.csv',exCSV(),'text/csv').then(()=>toast('<b>Spreadsheet exported</b><span>Every set, one per row</span>','move'))}
 });
 document.addEventListener('change',e=>{if(e.target.id!=='impc'||!e.target.files[0])return;const f=e.target.files[0],r=new FileReader();r.onload=()=>{try{const n=importCSV(r.result);paint();toast(`<b>${n} workout${n===1?'':'s'} imported</b><span>${n?IMPSETS+' working sets'+(IMPNEW?', '+IMPNEW+' new exercise'+(IMPNEW===1?'':'s')+' added':'')+'. Warm-ups skipped. Records updated.':'Nothing new in that file'}</span>`,'move')}catch(x){toast('<b>That does not look like a Strong or Hevy export</b><span>It needs Date, Exercise, Weight and Reps columns</span>')}e.target.value=''};r.readAsText(f)});

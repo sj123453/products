@@ -32,7 +32,7 @@ function weekHTML(){const wd=weekDates(),td=dow(),hh=56,H=(T1-T0)/60*hh;
 function dayHTML(){const sel=S.calDay;return `<div class="card dayv" style="padding:12px 10px">${weekStrip('calDay')}<div class="mt">${tlHTML(sel,60)}</div></div>`}
 
 /* add / edit event */
-function addEvent(o){const e={id:uid(),day:o.day??dow(),start:o.start??540,dur:o.dur??30,title:o.title||'Event',p:o.p||'plan',k:o.k};S.events.push(e);save();return e}
+function addEvent(o){const e={id:uid(),day:o.day??dow(),start:o.start??540,dur:o.dur??30,title:o.title||'Event',p:o.p||'plan',k:o.k};if(o.once)e.once=o.once;S.events.push(e);save();return e}
 function evModal(id,pre){const e=id?S.events.find(x=>x.id===id):Object.assign({title:'',p:'plan',day:S.railDay,start:Math.min(22*60,Math.ceil((nowMin()+1)/30)*30),dur:30},pre||{});if(!e)return;
  if(e.k==='lift'){openModal(`<h2>${esc(e.title)}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2>${e.day===dow()?evStatHTML(e):''}<p class="mut" style="margin-bottom:14px">${DAYL[e.day]} · about ${dur(e.dur)}. Training days come from your routine; a time you set here sticks for ${DAYL[e.day]}.</p><form data-f="evl" data-id="${e.id}"><div class="fld"><label for="f-s">Starts</label><input class="inp" id="f-s" type="time" name="start" value="${hm(e.start)}" required></div><div class="acts"><a class="btn ghost" href="#/workout" data-a="mclose">Change routine</a><button class="btn pri p-plan" type="submit">Save</button></div></form>`);return}
  openModal(`<h2>${id?'Edit event':'New event'}<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2>${id&&e.day===dow()?evStatHTML(e):''}<form data-f="ev" data-id="${id||''}">

@@ -9,7 +9,7 @@ const moodRow=()=>`<div class="wk7" style="margin-top:18px">${moodWeek().map(x=>
 const focusWeek=()=>{const o=Array.from({length:7},(_,i)=>{const d=addD(new Date(),i-6),k=iso(d);return{k,l:i===6?'Today':DAYS[dIdx(d)].slice(0,2),m:i===6?S.d.focus:(S.focus.log.find(x=>x.date===k)||{}).min||0,today:i===6}});return o};
 
 PAGES.mood=()=>{const W=moodWeek(),got=W.filter(x=>x.v),avg=got.length?got.reduce((n,x)=>n+x.v,0)/got.length:0;
- return `${pageHead('mind','Mood','A quick check-in, once a day.',railBtn())}
+ return `${pageHead('mind','Mood','A quick check-in, once a day.',railBtn())}${linkLine('mind')}
  <div class="grid g21"><section class="card focus aurac"><i class="aura" aria-hidden="true"></i><h2>How are you feeling?<small>${S.d.mood?moodNames[S.d.mood]:'Tap one'}</small></h2>${moodPick()}${moodRow()}</section>
  <section class="card"><h2>Last seven days</h2><div class="stats"><div class="stat"><b class="num">${got.length}</b><small>check-ins</small></div><div class="stat"><b>${avg?moodNames[Math.round(avg)]:'None'}</b><small>on average</small></div></div><p class="hint" style="margin-top:12px">${S.d.mood&&S.d.mood<=2?'A low day. A walk, a glass of water and an early night help more than you’d think.':'Patterns show after a week or two. Compare with your sleep on the Rest pages.'}</p></section></div>${moodInsightCard()}`};
 

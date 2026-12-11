@@ -266,3 +266,8 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .bbase{fill:var(--t2);stroke:var(--line2);stroke-width:.6}.bm{stroke:var(--card);stroke-width:.8;cursor:pointer;transition:filter .2s}.bm:hover,.bm:focus-visible{filter:brightness(1.15);outline:none}.bm.sel{stroke:var(--ink);stroke-width:1.4}
 .bcap{text-align:center;font-size:14px;color:var(--mut);margin:10px 0 4px;min-height:22px}.bcap b{color:var(--ink)}
 .hcw[hidden]{display:none}
+/* assistant starter chips wrap instead of scrolling off the edge */
+.aip .sug{flex-wrap:wrap;overflow:visible;max-height:none}
+
+/* how a pillar connects to the others: one quiet line under the page header */
+.xlk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--t2);color:var(--mut);font-size:14px;line-height:1.4}.xlk i{flex:none;margin-top:2px;color:var(--dim)}

@@ -18,7 +18,7 @@ function aiSession(){const A=S.lift.active;if(!A)return null;let cur=null;A.ex.s
 const TOOLS={
  go(a){if(!PAGES[a.route])return{ok:0,msg:'No such page'};location.hash='#/'+a.route;return{ok:1,msg:'Opened '+PAGETITLE(a.route)}},
  addEvent(a){const day=a.day??dow(),start=a.start??540;if(S.events.some(e=>e.day===day&&e.title===a.title&&e.start===start))return{ok:0,msg:'Already in your calendar',p:'plan'};
-  addEvent({title:a.title,p:a.p||'plan',day,start,dur:a.dur||30,k:a.k});renderRail();renderUpn();return{ok:1,msg:`Added ${a.title} · ${DAYS[day]} ${hm(start)}`,p:a.p||'plan'}},
+  addEvent({title:a.title,p:a.p||'plan',day,start,dur:a.dur||30,k:a.k,once:a.once||undefined});renderRail();renderUpn();return{ok:1,msg:`Added ${a.title} · ${DAYS[day]} ${hm(start)}`,p:a.p||'plan'}},
  startWorkout(a){if(S.lift.active){nav('session');return{ok:1,msg:'Workout resumed',p:'move'}}const k=a.key||plannedKey();if(!k||!S.lift.tpl[k])return{ok:0,msg:'No workout is planned today',p:'move'};const T=S.lift.tpl[k];newSession(T.name,k,T.ex);return{ok:1,msg:'Started '+T.name,p:'move'}},
  logSet(a){const A=S.lift.active;if(!A)return{ok:0,msg:'No workout in progress',p:'move'};const t=aiSession().next;if(!t)return{ok:0,msg:'Every set is already logged',p:'move'};
   const e=a.e??t.exerciseIdx,i=a.i??t.setIdx,s=A.ex[e]&&A.ex[e].sets[i];if(!s)return{ok:0,msg:'That set does not exist',p:'move'};if(s.done)return{ok:0,msg:'That set is already logged',p:'move'};
@@ -29,7 +29,7 @@ const TOOLS={
 const PentadTools={
  spec:[
   {name:'go',description:'Open a page',args:{route:'home|today|plan (goals)|calendar|review|workout|session|cardio|challenges|progress|history|log|protein|diet|kitchen|sleep|wind|recover|mobility|mood|breathe|journal|focus|coach|settings'}},
-  {name:'addEvent',description:'Add a calendar event (the calendar repeats weekly)',args:{title:'string',pillar:'move|fuel|rest|mind|plan',day:'0 Mon … 6 Sun',start:'minutes after midnight',dur:'minutes'}},
+  {name:'addEvent',description:'Add a calendar event (repeats weekly unless once is set to a YYYY-MM-DD date, which makes it a one-off)',args:{title:'string',pillar:'move|fuel|rest|mind|plan',day:'0 Mon … 6 Sun',start:'minutes after midnight',once:'YYYY-MM-DD, optional, makes it a one-off',dur:'minutes'}},
   {name:'startWorkout',description:"Start today's planned workout, or resume the one in progress",args:{key:'optional routine key'}},
   {name:'logSet',description:'Log the next unfinished set of the workout in progress',args:{w:'weight in kg',r:'reps'}},
   {name:'restTimer',description:'Start the rest timer',args:{sec:'seconds'}},
@@ -43,6 +43,7 @@ const AIPIL=[[/workout|gym|lift|legs?|push|pull|run|train|squat|bench|cardio/,'m
 function aiWhen(q){const dn=['mon','tue','wed','thu','fri','sat','sun'];let day=dow();if(/tomorrow/.test(q))day=(dow()+1)%7;else{const k=dn.findIndex(d=>new RegExp('\\b'+d+'[a-z]*\\b').test(q));if(k>=0)day=k}
  const m=q.match(/(?:at|@)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/)||q.match(/(?:at|@)\s*(\d{1,2})(?::(\d{2}))?()\b/);if(!m)return null;let h=+m[1],mi=+(m[2]||0);if(h>23||mi>59)return null;
  if(m[3]==='pm'&&h<12)h+=12;else if(m[3]==='am'&&h===12)h=0;else if(!m[3]&&h>0&&h<7)h+=12;return{day,start:h*60+mi}}
+const aiOnce=(q,day)=>{if(/\b(every|each|weekly|repeat)/.test(q))return '';const n=(day-dow()+7)%7,d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const aiDayLbl=(q,day)=>{const n=(day-dow()+7)%7,d=new Date();d.setDate(d.getDate()+n);return (n===0?'today':n===1?'tomorrow':DAYL[day])+' ('+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')+')'};
 function aiRules(text,c){const q=text.toLowerCase(),A=c.session,u=U();
  const nm=q.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|lbs?|pounds)?\s*(?:x|×|for|by|@)\s*(\d+)/);
@@ -56,7 +57,7 @@ function aiRules(text,c){const q=text.toLowerCase(),A=c.session,u=U();
  else if(/\b(start|begin|resume)\b.*(workout|session|training|lift|gym)|let.?s (train|lift|go)|\bstart (my )?(workout|session)/.test(q))return{text:c.move.workout==='Rest day'?'Today is a rest day in your routine. I can start your next workout anyway from the Move page.':`Starting ${c.move.workout}. Your last numbers are filled in.`,actions:c.move.workout==='Rest day'?[{label:'Open Move',do:'go',args:'move'}]:[{label:'Start '+c.move.workout,do:'tool',name:'startWorkout',args:{}}]};
  if(/\b(drank|drink|had|add|log)\b.*\b(water|glass)/.test(q)){const n=+(q.match(/(\d+)/)||[0,1])[1]||1;return{text:`Water is at ${c.fuel.water} of ${c.fuel.waterGoal} glasses.`,actions:[{label:`Add ${n} glass${n>1?'es':''}`,do:'tool',name:'addWater',args:{n}}]}}
  if(/\b(schedule|book|add|put|set up|block|remind)\b/.test(q)){const w=aiWhen(q);if(w){const pl=AIPIL.find(x=>x[0].test(q))||[0,'plan',30];let t=text.replace(/\b(please|can you|could you|schedule|book|add|put|set up|block|remind me to|remind me|in my calendar|to my calendar|on my calendar|for me)\b/gi,' ').replace(/\b(at|@)\s*\d{1,2}(:\d{2})?\s*(am|pm)?/gi,' ').replace(/\d{1,2}(:\d{2})?\s*(am|pm)\b/gi,' ').replace(/\b(today|tomorrow|on|mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/gi,' ').replace(/\s+/g,' ').trim();t=(t||'Event');t=t[0].toUpperCase()+t.slice(1);
-   return{text:`${t} ${aiDayLbl(q,w.day)} at ${hm(w.start)}. Your calendar repeats weekly, so it will show every ${DAYL[w.day]}. Add it?`,actions:[{label:`Add ${t} · ${DAYS[w.day]} ${hm(w.start)}`,do:'tool',name:'addEvent',args:{title:t,p:pl[1],day:w.day,start:w.start,dur:pl[2]}}]}}}
+   return{text:`${t} ${aiDayLbl(q,w.day)} at ${hm(w.start)}. ${aiOnce(q,w.day)?'Just this once; it drops off the calendar afterwards.':'Repeating every '+DAYL[w.day]+'.'} Add it?`,actions:[{label:`Add ${t} · ${DAYS[w.day]} ${hm(w.start)}`,do:'tool',name:'addEvent',args:{title:t,p:pl[1],day:w.day,start:w.start,dur:pl[2],once:aiOnce(q,w.day)}}]}}}
  return null}
 
 /* panel */

@@ -52,7 +52,7 @@ function laInfo(){if(S.set.off.includes('move')||nowMin()<12*60)return null;cons
  return{d,T,lift,why,act,tdate:laDate()}}
 function laUndo(){const L=S.la;if(!L||!L.u)return;const u=L.u;if(u.mv){S.lift.at=S.lift.at||{};if(u.mv.p==null)delete S.lift.at[u.mv.d];else S.lift.at[u.mv.d]=u.mv.p}
  if(u.dp){const e=S.events.find(x=>x.id===u.dp.id);if(e)e.start=u.dp.s}syncLift();if(L.date===todayStr()&&L.ld&&S.d.ldr==='Tomorrow check'){S.d.ld=0;S.d.ldr=''}}
-function laTick(){const L=S.la;if(!L)return;if(L.date<todayStr()){laUndo();S.la=null;save()}else if(L.date===todayStr()&&L.st==='done'&&L.ld&&!L.ap){S.d.ld=L.ld;S.d.ldr='Tomorrow check';L.ap=1;save()}}
+function laTick(){if(S.events.some(e=>e.once&&e.once<todayStr())){S.events=S.events.filter(e=>!(e.once&&e.once<todayStr()));save()}const L=S.la;if(!L)return;if(L.date<todayStr()){laUndo();S.la=null;save()}else if(L.date===todayStr()&&L.st==='done'&&L.ld&&!L.ap){S.d.ld=L.ld;S.d.ldr='Tomorrow check';L.ap=1;save()}}
 function lookCard(){laTick();if(lifter())return '';const L=S.la&&S.la.date===laDate()?S.la:null;
  if(L&&L.st==='skip')return '';
  if(L&&L.st==='done')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Tomorrow adjusted</b> ${esc(L.sum.join(' · '))}</span><button class="lk" data-a="laun">Undo</button></div>`;
@@ -79,3 +79,10 @@ function moodInsightCard(){const I=moodInsight(),ex=S.sample;
 function gainLine(){const cut=new Date(Date.now()-28*864e5).toISOString().slice(0,10);let best=null;
  LIB.forEach(e=>{if(e.t!=='w')return;const H=historyOf(e.id);if(!H.length)return;const m=h=>Math.max(...h.sets.map(x=>e1rm(x.w,x.r)||0)),now=Math.max(...H.map(m)),old=H.filter(h=>h.date<cut);if(!old.length)return;const was=Math.max(...old.map(m)),d=now-was;if(d>0&&(!best||d>best.d))best={n:e.n,d}});
  return best&&best.d>=1?best.n+' is up '+fw(best.d)+' in four weeks.':''}
+
+/* one plain line per pillar page that says how it connects to the others (only when there is something true to say) */
+function linkLine(p){let t='';const sl=lastSleep(),hard=(S.lift.active||S.lift.sessions.filter(s=>s.date===todayStr()).slice(-1)[0]);
+ if(p==='fuel'){const need=Math.round(Math.max(0,S.set.p-fuelTot().p));if(trainedToday()&&need>0)t='You trained today, so protein counts for more: about '+need+' g to go for recovery.';else if(sl&&sl<SLEEP_LO)t='Short night ('+hrs(sl)+'): regular meals and water help more than extra caffeine today.'}
+ else if(p==='rest'){if(S.d.ld&&S.d.ld<1)t='Because of last night, today\u2019s workout loads are lowered '+Math.round((1-S.d.ld)*100)+'%.';else if(trainedToday()||S.lift.active)t='You trained today, so sleep is when the repair happens. Aim for '+hrs(sleepTarget())+'.'}
+ else if(p==='mind'){const m=S.d.mood;if(m&&m<=2&&sl&&sl<SLEEP_LO)t='A low mood after a short night is common. Training can wait for an easier day, and a walk helps.';else if(m&&m>=4&&trainedToday())t='Good mood on a training day: a pattern worth noticing over a few weeks.'}
+ return t?`<p class="xlk"><i>${ico('route',14)}</i><span>${esc(t)}</span></p>`:''}
