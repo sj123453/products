@@ -16,13 +16,14 @@ let builtMode='';
 function chromeInit(){
  $('#top').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a>
  <div class="modes" id="modes" role="group" aria-label="Mode" style="--mn:${MORD.length+1}"><i class="md-ind" aria-hidden="true"></i><a class="md p-plan" data-m="home" href="#/home">${ico('home',20)}<span>Home</span></a>${MORD.map(m=>`<a class="md p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,20)}<span>${MODES[m].n}</span></a>`).join('')}</div>
- <div class="topr"><a class="chip n num deskonly" href="#/review" title="Stars: one for each pillar you keep, two extra for a perfect day, one for each record" id="topst"></a><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--acc)">${ico('coach',20)}</button><a class="ib deskonly" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a></div>`}
+ <div class="topr"><a class="chip n num deskonly" href="#/review" title="Stars: one for each pillar you keep, two extra for a perfect day, one for each record" id="topst"></a><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--acc)">${ico('coach',20)}</button><a class="ib deskonly" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a></div>`;
+ $('#tabs').style.setProperty('--tn',MORD.length+1);$('#tabs').innerHTML=`<i class="tabs-ind"></i><a class="tab p-plan" data-m="home" href="#/home">${ico('home',22)}<span>Home</span></a>${MORD.map(m=>`<a class="tab p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,22)}<span>${MODES[m].n}</span></a>`).join('')}`}
 
 /* on Home the sidebar lists the five modes; inside a mode it lists that mode's pages under a way back Home */
 function buildPages(m){builtMode=m;const H=m==='home',tb=H?MORD.map(k=>[hubOf(k),MODES[k].n,PL[k].ic,k]):MODES[m].tabs;
  $('#nav').innerHTML=`<a class="ni" data-n="home" href="#/home">${ico('home',21)}<span class="lbl">Home</span></a><div class="ng">${H?'Modes':MODES[m].n}</div>`+tb.map(t=>`<a class="ni${H?' nm p-'+t[3]:''}" ${H?'':`data-n="${t[0]}"`} href="#/${t[0]}">${ico(t[2],21)}<span class="lbl">${t[1]}</span></a>`).join('')+`<div class="ng">More</div><a class="ni ai" data-n="coach" href="#/coach">${ico('coach',21)}<span class="lbl">Coach</span></a><a class="ni" data-n="settings" href="#/settings">${ico('gear',21)}<span class="lbl">Settings</span></a>
  <div class="navfoot"><a class="lv" href="#/review" aria-label="Level and stars"></a><p class="pv">Preview with sample data</p></div>`;
- $('#tabs').style.setProperty('--tn',tb.length);$('#tabs').innerHTML=H?'':`<i class="tabs-ind"></i>`+tb.map(t=>`<a class="tab" data-n="${t[0]}" href="#/${t[0]}">${ico(t[2],22)}${t[1]}</a>`).join('')}
+ $('#pgs').innerHTML=H?'':tb.map(t=>`<a class="pgl" data-n="${t[0]}" href="#/${t[0]}">${ico(t[2],18)}<span>${t[1]}</span></a>`).join('');$('#pgs').style.setProperty('--pn',tb.length)}
 
 function chromeUpdate(r){const m=base(r),pm=pillOf(r),mi=pm==='home'?0:MORD.indexOf(pm)+1,ti=tabOf(r),L=level(),a=$('#app');if(r!=='home')lastMode=m;if(modeOf(r))MLAST[m]=r;
  if(builtMode!==pm)buildPages(pm);
@@ -32,7 +33,7 @@ function chromeUpdate(r){const m=base(r),pm=pillOf(r),mi=pm==='home'?0:MORD.inde
  $$('.md').forEach(e=>{const k=e.dataset.m,on=k===pm;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');if(k!=='home')e.setAttribute('href','#/'+(on?hubOf(k):MLAST[k]||hubOf(k)))});
  $('#modes').style.setProperty('--mi',mi);
  $$('[data-n]').forEach(e=>{const on=e.dataset.n===ti||(e.dataset.n==='settings'&&r==='settings')||(e.dataset.n==='coach'&&r==='coach');e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
- const t=$('#tabs'),i=tabIdx(r);t.classList.toggle('off',i<0);if(i>=0)t.style.setProperty('--ti',i);
+ $('#tabs').style.setProperty('--ti',mi);$$('#tabs .tab').forEach(e=>{const k=e.dataset.m,on=k===pm;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');if(k!=='home')e.setAttribute('href','#/'+(on?hubOf(k):MLAST[k]||hubOf(k)))});
  $('.lv').innerHTML=`${lauBadge(L.lvl,1)}<div><b>${L.rank} · ${L.stars} ★</b><small class="num">${L.into} of ${L.need} to level ${L.lvl+1}</small>${bar(L.pct,'var(--acc)')}</div>`;
  $('#topst').textContent='★ '+L.stars.toLocaleString();
  themeMeta();renderUpn();renderRail()}

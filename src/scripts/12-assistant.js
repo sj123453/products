@@ -70,12 +70,12 @@ function aiRefresh(){if(!$('#ai .aip'))return;const c=ctxNow();$('#aiw').textCon
 let _aiRet=null;
 function aiOpen(){const c=ctxNow();_aiRet=document.activeElement;if(!S.chat.length)S.chat=[{r:'ai',t:`${insight().t}. ${insight().d}`,actions:[]}];
  $('#ai').innerHTML=`<div class="aibg" data-a="aiclose"></div><section class="aip" role="dialog" aria-modal="true" aria-label="Assistant">
-  <header class="aih"><div class="aht"><span class="aiic">${ico('coach',20)}</span><div><h2>Assistant <span class="chip n">${PentadAI.live?'Claude':'Demo'}</span></h2><p id="aiw">${esc(aiLine(c))}</p></div></div><div class="aihb"><button class="ib" data-a="aifull" aria-label="Open as a full page" title="Full page">${ico('route',18)}</button><button class="ib" data-a="aiclose" aria-label="Close assistant">${ico('x',20)}</button></div></header>
+  <header class="aih"><div class="aht"><span class="aiic">${ico('coach',20)}</span><div><h2>Assistant</h2><p id="aiw">${esc(aiLine(c))}</p></div></div><div class="aihb"><button class="ib" data-a="aifull" aria-label="Open as a full page" title="Full page">${ico('route',18)}</button><button class="ib" data-a="aiclose" aria-label="Close assistant">${ico('x',20)}</button></div></header>
   <div class="chat" id="aichat" aria-live="polite">${S.chat.map(msgHTML).join('')}</div>
   <div class="sug" id="aisug">${aiSugHTML(c)}</div>
   <form class="cin" data-f="chat"><input name="t" placeholder="Ask or tell the assistant" aria-label="Message the assistant" autocomplete="off"><button class="btn pri" type="submit" aria-label="Send">${ico('send',18)}</button></form>
   <details class="aiacc"><summary>What it can see and do</summary><p>It sees your routine, recovery, history, the workout in progress (sets, weights, rest timer), food and water, sleep, mood, goals and your calendar. It can open pages, add calendar events, start a workout, log a set, start the rest timer and log water. It suggests each action as a button and nothing changes until you tap it.</p></details>
-  <p class="aidemo">${PentadAI.live?'Answers come from Claude using only what is in this app. It suggests; you tap to confirm.':'Demo assistant: simple rules answer, and Claude takes over where your viewer offers it.'}</p></section>`;
+  <p class="aidemo">${PentadAI.live?'Answers come from Claude using only what is in this app. It suggests; you tap to confirm.':'It suggests; you tap to confirm.'}</p></section>`;
  document.body.classList.add('aiopen');const a=$('#aichat');a.scrollTop=a.scrollHeight;setTimeout(()=>{const i=$('#ai .cin input');i&&i.focus({preventScroll:true})},60)}
 function aiClose(){$('#ai').innerHTML='';document.body.classList.remove('aiopen');_aiRet&&_aiRet.focus&&_aiRet.focus({preventScroll:true});_aiRet=null}
 document.body.insertAdjacentHTML('beforeend',`<div id="ai"></div><button class="aifab" id="aifab" data-a="aiopen" aria-label="Open assistant">${ico('coach',20)}<span>Assistant</span></button>`);

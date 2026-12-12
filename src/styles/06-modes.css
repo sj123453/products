@@ -274,3 +274,25 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .hwk{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:12px}.hwk .hic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--cx)}.hwk .btn{flex:none}
 .hlo{margin:10px 0 0;font-size:13px;color:var(--mut)}
 @media(max-width:520px){.fn,.hfoot,.hmid small,.hlist .hrw small,.bs,.bask small,.sxh p{font-size:13.5px}.hfoot .lk,.fn .lk{min-height:36px}.sck{width:50px;height:50px}.sr{min-height:58px}}
+/* Phone, one level: the five modes live in the bottom bar (with Home); a mode's pages are a row of labelled links under the brand bar */
+.pgs{display:none}
+@media(max-width:999px){
+ .modes{display:none}.top .topr{margin-left:auto}
+ html[data-route=home] .tabbar{display:grid}
+ .tab span{font-size:11px;line-height:1.1}
+ .tab.on span{font-weight:800}
+ .pgs{display:grid;grid-template-columns:repeat(var(--pn,4),minmax(0,1fr));gap:4px;position:sticky;top:var(--top-h);z-index:var(--z-sticky);height:50px;padding:5px 10px;background:var(--bar);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--hair);transition:transform .34s var(--ease)}
+ html[data-route=home] .pgs,html[data-route=session] .pgs{display:none}
+ .pgl{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border-radius:12px;color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;min-width:0}
+ .pgl span{overflow:hidden;text-overflow:ellipsis}
+ .pgl svg{flex:none}
+ .pgl.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc-x)}
+ html[data-hidetop] .pgs{transform:translateY(calc(-1 * var(--top-h)))}
+ .upn{top:calc(var(--top-h) + 50px)}
+ html[data-hidetop] .upn{transform:translateY(calc(-100% - var(--top-h) - 50px))}
+ .qfab,html[data-route=home] .tabbar~.qfab{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:999px){
+ .top .brand,.top .brand span{display:flex}.top .brand{padding:0 4px;width:auto;font-size:18px}.top .brand span{display:inline}
+ .pgl svg{display:none}.pgl{font-size:13.5px}
+}

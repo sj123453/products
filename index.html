@@ -1086,6 +1086,28 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .hwk{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:12px}.hwk .hic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--cx)}.hwk .btn{flex:none}
 .hlo{margin:10px 0 0;font-size:13px;color:var(--mut)}
 @media(max-width:520px){.fn,.hfoot,.hmid small,.hlist .hrw small,.bs,.bask small,.sxh p{font-size:13.5px}.hfoot .lk,.fn .lk{min-height:36px}.sck{width:50px;height:50px}.sr{min-height:58px}}
+/* Phone, one level: the five modes live in the bottom bar (with Home); a mode's pages are a row of labelled links under the brand bar */
+.pgs{display:none}
+@media(max-width:999px){
+ .modes{display:none}.top .topr{margin-left:auto}
+ html[data-route=home] .tabbar{display:grid}
+ .tab span{font-size:11px;line-height:1.1}
+ .tab.on span{font-weight:800}
+ .pgs{display:grid;grid-template-columns:repeat(var(--pn,4),minmax(0,1fr));gap:4px;position:sticky;top:var(--top-h);z-index:var(--z-sticky);height:50px;padding:5px 10px;background:var(--bar);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--hair);transition:transform .34s var(--ease)}
+ html[data-route=home] .pgs,html[data-route=session] .pgs{display:none}
+ .pgl{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border-radius:12px;color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;min-width:0}
+ .pgl span{overflow:hidden;text-overflow:ellipsis}
+ .pgl svg{flex:none}
+ .pgl.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc-x)}
+ html[data-hidetop] .pgs{transform:translateY(calc(-1 * var(--top-h)))}
+ .upn{top:calc(var(--top-h) + 50px)}
+ html[data-hidetop] .upn{transform:translateY(calc(-100% - var(--top-h) - 50px))}
+ .qfab,html[data-route=home] .tabbar~.qfab{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:999px){
+ .top .brand,.top .brand span{display:flex}.top .brand{padding:0 4px;width:auto;font-size:18px}.top .brand span{display:inline}
+ .pgl svg{display:none}.pgl{font-size:13.5px}
+}
 
 </style>
 </head>
@@ -1094,7 +1116,7 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 <header class="top" id="top"></header>
 <div class="app" id="app">
  <aside class="nav" id="nav" aria-label="Main"></aside>
- <div class="colmain"><div class="upn" id="upn"></div><main class="main" id="main" tabindex="-1"></main></div>
+ <div class="colmain"><nav class="pgs" id="pgs" aria-label="Pages"></nav><div class="upn" id="upn"></div><main class="main" id="main" tabindex="-1"></main></div>
  <aside class="rail" id="rail" aria-label="Calendar"></aside>
  <nav class="tabbar" id="tabs" aria-label="Sections"></nav>
 </div>
@@ -1554,7 +1576,7 @@ function wkStrip(){if(lifter())return '';const A=S.lift.active,k=plannedKey(),T=
  return `<section class="card hwk p-move"><span class="hic">${ico(PL.move.ic,22)}</span><span class="hmid"><b>${esc(A?A.name:T.name)}</b><small>${A?'In progress':ex.length+(ex.length===1?' exercise':' exercises')+' · about '+estMin({ex})+' min'}</small></span><button class="btn pri sm" data-a="${A?'resume':'startToday'}">${ico('play',16)}${A?'Resume':'Start'}</button></section>`}
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hmore'))HMORE=e.target.open},true);
 PAGES.home=()=>{const n=new Date(),kept=PK.filter(keptToday).length,ins=insight(),L=level();
- return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept?kept+' of '+PK.length+' done':'A fresh day',pct:kept?kept/PK.length:null,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar done today':kept?'Still to do: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '):gainLine()||'Start with whichever one suits you.',chips:gameOn()?`<button class="chip n num" data-a="stars" title="How stars and levels work">Lv ${L.lvl} · ${L.rank}</button>`:''})}
+ return `${dayHead({k:DAYL[dow()],big:n.getDate()+' '+MONL[n.getMonth()],status:kept?kept+' of '+PK.length+' done':'A fresh day',pct:kept?kept/PK.length:null,label:'Pillars kept today',cls:'p-move',note:kept===PK.length?'Every pillar done today':kept?'Still to do: '+PK.filter(p=>!keptToday(p)).map(p=>PL[p].n).join(', '):gainLine()||'Start with whichever one suits you.',chips:gameOn()?`<button class="chip n num" data-a="stars" title="This week's workouts. Tap for levels and stars">${weekTarget()?weekCount()+' of '+weekTarget()+' workouts':'Lv '+L.lvl}</button>`:''})}
  <div class="hgrid">${lifter()?homeHero():''}<div class="hbrief">${wkStrip()}${homeCards()}</div>
  <section class="card hlist"><h2>Your day<span class="hact"><button class="ib" data-a="dump" aria-label="Brain dump" title="Brain dump: say or type anything and it is filed">${ico('mic',20)}</button><button class="ib ${lowOn()?'on':''}" data-a="low" aria-pressed="${lowOn()}" aria-label="Low-battery mode" title="Low-battery mode: smaller goals for a rough day">${ico('battery',20)}</button><a class="lk" href="#/settings">Edit pillars</a></span></h2>${lowOn()?'<p class="lowb">Low-battery mode is on. Every pillar is kept at a smaller bar today.</p>':''}${PK.map(hrowHTML).join('')}</section>
  </div>
@@ -2662,7 +2684,7 @@ PAGES.coach=()=>{const c=ctxNow();
  <div class="coach"><div class="chat" id="chat" aria-live="polite">${S.chat.map(msgHTML).join('')}</div>
   <div class="sug">${SUGG.map(s=>`<button class="chip n" data-a="csug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>
   <form class="cin" data-f="chat"><input name="t" placeholder="Message your coach" aria-label="Message your coach" autocomplete="off"><button class="btn pri" type="submit" aria-label="Send">${ico('send',18)}</button></form>
-  <p class="dim" style="text-align:center;font-size:12px;margin-top:10px">${PentadAI.live?'Answers come from Claude using only what is in this app.':'Demo coach: simple rules answer, and Claude takes over where your viewer offers it.'}</p></div>`};
+  <p class="dim" style="text-align:center;font-size:12px;margin-top:10px">${PentadAI.live?'Answers come from Claude using only what is in this app.':'It suggests; you tap to confirm.'}</p></div>`};
 
 /* the same conversation shows on the Coach page (#chat) and in the app-wide panel (#aichat) */
 const chats=()=>$$('#chat,#aichat');
@@ -2780,12 +2802,12 @@ function aiRefresh(){if(!$('#ai .aip'))return;const c=ctxNow();$('#aiw').textCon
 let _aiRet=null;
 function aiOpen(){const c=ctxNow();_aiRet=document.activeElement;if(!S.chat.length)S.chat=[{r:'ai',t:`${insight().t}. ${insight().d}`,actions:[]}];
  $('#ai').innerHTML=`<div class="aibg" data-a="aiclose"></div><section class="aip" role="dialog" aria-modal="true" aria-label="Assistant">
-  <header class="aih"><div class="aht"><span class="aiic">${ico('coach',20)}</span><div><h2>Assistant <span class="chip n">${PentadAI.live?'Claude':'Demo'}</span></h2><p id="aiw">${esc(aiLine(c))}</p></div></div><div class="aihb"><button class="ib" data-a="aifull" aria-label="Open as a full page" title="Full page">${ico('route',18)}</button><button class="ib" data-a="aiclose" aria-label="Close assistant">${ico('x',20)}</button></div></header>
+  <header class="aih"><div class="aht"><span class="aiic">${ico('coach',20)}</span><div><h2>Assistant</h2><p id="aiw">${esc(aiLine(c))}</p></div></div><div class="aihb"><button class="ib" data-a="aifull" aria-label="Open as a full page" title="Full page">${ico('route',18)}</button><button class="ib" data-a="aiclose" aria-label="Close assistant">${ico('x',20)}</button></div></header>
   <div class="chat" id="aichat" aria-live="polite">${S.chat.map(msgHTML).join('')}</div>
   <div class="sug" id="aisug">${aiSugHTML(c)}</div>
   <form class="cin" data-f="chat"><input name="t" placeholder="Ask or tell the assistant" aria-label="Message the assistant" autocomplete="off"><button class="btn pri" type="submit" aria-label="Send">${ico('send',18)}</button></form>
   <details class="aiacc"><summary>What it can see and do</summary><p>It sees your routine, recovery, history, the workout in progress (sets, weights, rest timer), food and water, sleep, mood, goals and your calendar. It can open pages, add calendar events, start a workout, log a set, start the rest timer and log water. It suggests each action as a button and nothing changes until you tap it.</p></details>
-  <p class="aidemo">${PentadAI.live?'Answers come from Claude using only what is in this app. It suggests; you tap to confirm.':'Demo assistant: simple rules answer, and Claude takes over where your viewer offers it.'}</p></section>`;
+  <p class="aidemo">${PentadAI.live?'Answers come from Claude using only what is in this app. It suggests; you tap to confirm.':'It suggests; you tap to confirm.'}</p></section>`;
  document.body.classList.add('aiopen');const a=$('#aichat');a.scrollTop=a.scrollHeight;setTimeout(()=>{const i=$('#ai .cin input');i&&i.focus({preventScroll:true})},60)}
 function aiClose(){$('#ai').innerHTML='';document.body.classList.remove('aiopen');_aiRet&&_aiRet.focus&&_aiRet.focus({preventScroll:true});_aiRet=null}
 document.body.insertAdjacentHTML('beforeend',`<div id="ai"></div><button class="aifab" id="aifab" data-a="aiopen" aria-label="Open assistant">${ico('coach',20)}<span>Assistant</span></button>`);
@@ -3131,7 +3153,7 @@ function briefCard(){if(lifter())return '';const st=S.d.brief,B=S.d.bch||{};
 const I=briefInfo();
  if((S.d.rib||'brief')!=='brief')return rib('brief','spark','Penta Brief',I.need.length?'Two quick taps to tune today':S.sample?'Tap to see how it reshapes a rough night':I.A.length?I.A.length+(I.A.length===1?' change':' changes')+' suggested for today':'Today’s plan holds as written','plan');
  const asks=I.need.map(x=>x==='sleep'?`<div class="bask"><small>How did you sleep?</small><div class="chips">${[['Under 6 h',5.5],['6–7 h',6.5],['7–8 h',7.5],['8 h +',8.5]].map(([n,v])=>`<button class="chip" data-a="bsleep" data-v="${v}">${n}</button>`).join('')}</div></div>`:`<div class="bask"><small>How is your energy?</small><div class="chips">${[['Low',1],['Okay',2],['High',3]].map(([n,v])=>`<button class="chip" data-a="ben" data-v="${v}">${n}</button>`).join('')}</div></div>`).join('');
- return `<section class="card brief p-plan" aria-label="Penta Brief"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Penta Brief</b><span class="chip n">Rule-based preview</span></div><h2 class="bh">${esc(I.head)}</h2><p class="bs">${esc(I.say)}</p>
+ return `<section class="card brief p-plan" aria-label="Penta Brief"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Penta Brief</b></div><h2 class="bh">${esc(I.head)}</h2><p class="bs">${esc(I.say)}</p>
  ${I.A.length?`<ul class="bl">${I.A.map(a=>`<li class="p-${a.p}"><i class="dot"></i>${esc(a.t)}</li>`).join('')}</ul>`:''}${asks}
  <p class="fn">${S.sample&&!S.d.brief&&lastSleep()>5.5?`<button class="lk" data-a="bbad">Preview a rough night</button> · `:''}${HOWLINK('ready')}</p><div class="phr"><button class="btn pri" data-a="bapply">${I.A.length?'Apply plan':'Got it'}</button>${I.A.length?'<button class="btn ghost" data-a="bkeep">Keep original</button>':''}</div></section>`}
 const hbadge=p=>{const b=(S.d.badge||{})[p];return b?`<em class="hbd">${esc(b)}</em>`:''};
@@ -3332,7 +3354,7 @@ function lookCard(){laTick();if(lifter())return '';const L=S.la&&S.la.date===laD
  if(L&&L.st==='skip')return '';
  if(L&&L.st==='done')return `<div class="bstrip p-plan"><i class="bi">${ico('spark',18)}</i><span><b>Tomorrow adjusted</b> ${esc(L.sum.join(' · '))}</span><button class="lk" data-a="laun">Undo</button></div>`;
  const I=laInfo();if(!I)return '';
- return `<section class="card brief look p-plan" aria-label="Tomorrow check"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Tomorrow check</b><span class="chip n">Rule-based preview</span></div><h2 class="bh">Tomorrow looks tight</h2><p class="bs">${esc(I.why.join(', ').replace(/^./,c=>c.toUpperCase()))}. That combination often ends with a skipped session, so I’d ease it now:</p><ul class="bl">${I.act.map(a=>`<li class="p-${a.id==='dp'?'plan':'move'}"><i class="dot"></i>${esc(a.t)}</li>`).join('')}</ul><p class="fn">${HOWLINK('look')}</p><div class="phr"><button class="btn pri" data-a="laok">Accept</button><button class="btn ghost" data-a="laskip">Leave it</button></div></section>`}
+ return `<section class="card brief look p-plan" aria-label="Tomorrow check"><div class="bk"><span class="bi">${ico('spark',18)}</span><b>Tomorrow check</b></div><h2 class="bh">Tomorrow looks tight</h2><p class="bs">${esc(I.why.join(', ').replace(/^./,c=>c.toUpperCase()))}. That combination often ends with a skipped session, so I’d ease it now:</p><ul class="bl">${I.act.map(a=>`<li class="p-${a.id==='dp'?'plan':'move'}"><i class="dot"></i>${esc(a.t)}</li>`).join('')}</ul><p class="fn">${HOWLINK('look')}</p><div class="phr"><button class="btn pri" data-a="laok">Accept</button><button class="btn ghost" data-a="laskip">Leave it</button></div></section>`}
 Object.assign(ACT,{
  laok(){const I=laInfo();if(!I)return;const u={},s=[];I.act.forEach(a=>{
   if(a.id==='mv'){S.lift.at=S.lift.at||{};u.mv={d:I.d,p:S.lift.at[I.d]==null?null:S.lift.at[I.d]};S.lift.at[I.d]=a.at;s.push('workout later')}
@@ -3399,13 +3421,14 @@ let builtMode='';
 function chromeInit(){
  $('#top').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a>
  <div class="modes" id="modes" role="group" aria-label="Mode" style="--mn:${MORD.length+1}"><i class="md-ind" aria-hidden="true"></i><a class="md p-plan" data-m="home" href="#/home">${ico('home',20)}<span>Home</span></a>${MORD.map(m=>`<a class="md p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,20)}<span>${MODES[m].n}</span></a>`).join('')}</div>
- <div class="topr"><a class="chip n num deskonly" href="#/review" title="Stars: one for each pillar you keep, two extra for a perfect day, one for each record" id="topst"></a><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--acc)">${ico('coach',20)}</button><a class="ib deskonly" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a></div>`}
+ <div class="topr"><a class="chip n num deskonly" href="#/review" title="Stars: one for each pillar you keep, two extra for a perfect day, one for each record" id="topst"></a><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--acc)">${ico('coach',20)}</button><a class="ib deskonly" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a></div>`;
+ $('#tabs').style.setProperty('--tn',MORD.length+1);$('#tabs').innerHTML=`<i class="tabs-ind"></i><a class="tab p-plan" data-m="home" href="#/home">${ico('home',22)}<span>Home</span></a>${MORD.map(m=>`<a class="tab p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,22)}<span>${MODES[m].n}</span></a>`).join('')}`}
 
 /* on Home the sidebar lists the five modes; inside a mode it lists that mode's pages under a way back Home */
 function buildPages(m){builtMode=m;const H=m==='home',tb=H?MORD.map(k=>[hubOf(k),MODES[k].n,PL[k].ic,k]):MODES[m].tabs;
  $('#nav').innerHTML=`<a class="ni" data-n="home" href="#/home">${ico('home',21)}<span class="lbl">Home</span></a><div class="ng">${H?'Modes':MODES[m].n}</div>`+tb.map(t=>`<a class="ni${H?' nm p-'+t[3]:''}" ${H?'':`data-n="${t[0]}"`} href="#/${t[0]}">${ico(t[2],21)}<span class="lbl">${t[1]}</span></a>`).join('')+`<div class="ng">More</div><a class="ni ai" data-n="coach" href="#/coach">${ico('coach',21)}<span class="lbl">Coach</span></a><a class="ni" data-n="settings" href="#/settings">${ico('gear',21)}<span class="lbl">Settings</span></a>
  <div class="navfoot"><a class="lv" href="#/review" aria-label="Level and stars"></a><p class="pv">Preview with sample data</p></div>`;
- $('#tabs').style.setProperty('--tn',tb.length);$('#tabs').innerHTML=H?'':`<i class="tabs-ind"></i>`+tb.map(t=>`<a class="tab" data-n="${t[0]}" href="#/${t[0]}">${ico(t[2],22)}${t[1]}</a>`).join('')}
+ $('#pgs').innerHTML=H?'':tb.map(t=>`<a class="pgl" data-n="${t[0]}" href="#/${t[0]}">${ico(t[2],18)}<span>${t[1]}</span></a>`).join('');$('#pgs').style.setProperty('--pn',tb.length)}
 
 function chromeUpdate(r){const m=base(r),pm=pillOf(r),mi=pm==='home'?0:MORD.indexOf(pm)+1,ti=tabOf(r),L=level(),a=$('#app');if(r!=='home')lastMode=m;if(modeOf(r))MLAST[m]=r;
  if(builtMode!==pm)buildPages(pm);
@@ -3415,7 +3438,7 @@ function chromeUpdate(r){const m=base(r),pm=pillOf(r),mi=pm==='home'?0:MORD.inde
  $$('.md').forEach(e=>{const k=e.dataset.m,on=k===pm;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');if(k!=='home')e.setAttribute('href','#/'+(on?hubOf(k):MLAST[k]||hubOf(k)))});
  $('#modes').style.setProperty('--mi',mi);
  $$('[data-n]').forEach(e=>{const on=e.dataset.n===ti||(e.dataset.n==='settings'&&r==='settings')||(e.dataset.n==='coach'&&r==='coach');e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
- const t=$('#tabs'),i=tabIdx(r);t.classList.toggle('off',i<0);if(i>=0)t.style.setProperty('--ti',i);
+ $('#tabs').style.setProperty('--ti',mi);$$('#tabs .tab').forEach(e=>{const k=e.dataset.m,on=k===pm;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');if(k!=='home')e.setAttribute('href','#/'+(on?hubOf(k):MLAST[k]||hubOf(k)))});
  $('.lv').innerHTML=`${lauBadge(L.lvl,1)}<div><b>${L.rank} · ${L.stars} ★</b><small class="num">${L.into} of ${L.need} to level ${L.lvl+1}</small>${bar(L.pct,'var(--acc)')}</div>`;
  $('#topst').textContent='★ '+L.stars.toLocaleString();
  themeMeta();renderUpn();renderRail()}
