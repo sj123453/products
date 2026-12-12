@@ -16,7 +16,7 @@ let builtMode='';
 function chromeInit(){
  $('#top').innerHTML=`<a class="brand" href="#/home" aria-label="Pentad home">${LOGO}<span>PENTAD</span></a>
  <div class="modes" id="modes" role="group" aria-label="Mode" style="--mn:${MORD.length+1}"><i class="md-ind" aria-hidden="true"></i><a class="md p-plan" data-m="home" href="#/home">${ico('home',20)}<span>Home</span></a>${MORD.map(m=>`<a class="md p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,20)}<span>${MODES[m].n}</span></a>`).join('')}</div>
- <div class="topr"><a class="chip n num deskonly" href="#/review" title="Stars: one for each pillar you keep, two extra for a perfect day, one for each record" id="topst"></a><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--acc)">${ico('coach',20)}</button><a class="ib deskonly" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a></div>`;
+ <div class="topr"><button class="ib" data-a="aiopen" aria-label="Assistant" style="--c:var(--acc)">${ico('coach',20)}</button><a class="ib deskonly" data-n="settings" href="#/settings" aria-label="Settings">${ico('user',20)}</a></div>`;
  $('#tabs').style.setProperty('--tn',MORD.length+1);$('#tabs').innerHTML=`<i class="tabs-ind"></i><a class="tab p-plan" data-m="home" href="#/home">${ico('home',22)}<span>Home</span></a>${MORD.map(m=>`<a class="tab p-${m}" data-m="${m}" href="#/${hubOf(m)}">${ico(PL[m].ic,22)}<span>${MODES[m].n}</span></a>`).join('')}`}
 
 /* on Home the sidebar lists the five modes; inside a mode it lists that mode's pages under a way back Home */
@@ -34,8 +34,8 @@ function chromeUpdate(r){const m=base(r),pm=pillOf(r),mi=pm==='home'?0:MORD.inde
  $('#modes').style.setProperty('--mi',mi);
  $$('[data-n]').forEach(e=>{const on=e.dataset.n===ti||(e.dataset.n==='settings'&&r==='settings')||(e.dataset.n==='coach'&&r==='coach');e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
  $('#tabs').style.setProperty('--ti',mi);$$('#tabs .tab').forEach(e=>{const k=e.dataset.m,on=k===pm;e.classList.toggle('on',on);on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');if(k!=='home')e.setAttribute('href','#/'+(on?hubOf(k):MLAST[k]||hubOf(k)))});
- $('.lv').innerHTML=`${lauBadge(L.lvl,1)}<div><b>${L.rank} · ${L.stars} ★</b><small class="num">${L.into} of ${L.need} to level ${L.lvl+1}</small>${bar(L.pct,'var(--acc)')}</div>`;
- $('#topst').textContent='★ '+L.stars.toLocaleString();
+ $('.lv').innerHTML=`${lauBadge(L.lvl,1)}<div><b>Level ${L.lvl}</b><small class="num">${L.into} of ${L.need} ★ to level ${L.lvl+1}</small>${bar(L.pct,'var(--acc)')}</div>`;
+
  themeMeta();renderUpn();renderRail()}
 
 const PAGETITLE=r=>{const m=modeOf(r);if(!m)return r[0].toUpperCase()+r.slice(1);const t=MODES[m].tabs.find(t=>t[0]===r||(t[3]||[]).includes(r));return MODES[m].n+' · '+t[1]};

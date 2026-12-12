@@ -296,3 +296,5 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
  .top .brand,.top .brand span{display:flex}.top .brand{padding:0 4px;width:auto;font-size:18px}.top .brand span{display:inline}
  .pgl svg{display:none}.pgl{font-size:13.5px}
 }
+/* logger: the lighter-loads note is one slim line with a way back to usual loads */
+.ldn{align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:0 0 8px;font-size:13.5px}.ldn span{min-width:0}.ldn .lk{flex:none;min-height:36px;font-weight:700;color:var(--acc-x)}

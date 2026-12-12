@@ -30,7 +30,7 @@ PAGES.session=()=>{const A=S.lift.active;
  const tot=A.ex.reduce((n,e)=>n+e.sets.filter(s=>!s.wu).length,0),done=A.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done&&!s.wu).length,0);
  NEXT=null;A.ex.some((X,e)=>X.sets.some((st,i)=>{if(!st.done){NEXT={e,i};return true}}));
  return `<div class="sess"><header class="sh"><div class="sh1"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b>${A.past?`<small>Logging for ${relDay(A.past)}</small>`:`<small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small>`}${S.sample?'<span class="chip n sm2">Sample data</span>':''}</div><button class="ib phonly" data-a="aiopen" aria-label="Assistant">${ico('coach',20)}</button><button class="btn pri sm" data-a="finish">Finish</button></div>
- ${S.d.ld&&S.d.ld<1?`<p class="ldn p-plan"><i class="bi">${ico('spark',16)}</i><span><b>Loads −${Math.round((1-S.d.ld)*100)}% today</b> ${esc(S.d.ldr||'Penta Brief')}. Your usual numbers come back tomorrow.</span></p>`:''}
+ ${S.d.ld&&S.d.ld<1?`<p class="ldn p-plan"><span><b>Loads −${Math.round((1-S.d.ld)*100)}% today</b> · ${esc(S.d.ldr||'short night')}</span><button class="lk" data-a="ldoff">Use usual loads</button></p>`:''}
  <div class="spr"><div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${tot}" aria-label="Sets done"><i style="width:${tot?done/tot*100:0}%"></i></div><small class="num">${done} of ${tot} sets</small></div>
  <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><small class="rst">Rest${NEXT?`<em>Next: ${esc(EXI[A.ex[NEXT.e].id].n)}, set ${NEXT.i+1}</em>`:''}</small><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></header>
  <div class="sxs">${A.ex.map(exCard).join('')}</div>
@@ -50,6 +50,7 @@ function summary(A){const sets=[],prs=[],mus={};let vol=0;A.ex.forEach(X=>{const
 const hits=m=>Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>MNAME[x[0]]);
 
 Object.assign(ACT,{
+ ldoff(){S.d.ld=0;S.d.ldr='';save();paint();toast('Back to your usual loads')},
  startToday(){if(S.lift.active){nav('session');return}const k=plannedKey();if(!k){ACT.build();return}const T=S.lift.tpl[k],m=lowOn()?'min':S.d.len||'full';newSession(T.name+(m==='full'?'':' · '+LENS[m][0].toLowerCase()),k,lenEx(T,m))},
  resume(){nav('session')},
  startTpl(d){const T=S.lift.tpl[d.k];closeModal();newSession(T.name,d.k,T.ex)},
