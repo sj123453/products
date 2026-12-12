@@ -1,7 +1,7 @@
 /* Move: today's workout, the week, recovery honeycomb, recent sessions; routine editor and session builder */
 const moveSeg=cur=>`<div class="seg p-move">${[['progress','Lifts'],['history','Workouts']].map(([k,n])=>`<a class="${cur===k?'on':''}" href="#/${k}">${n}</a>`).join('')}</div>`;
 const relDay=date=>{const t=todayStr();if(date===t)return'Today';if(date===iso(addD(new Date(),-1)))return'Yesterday';const d=fromIso(date);return DAYS[dIdx(d)]+' '+d.getDate()+' '+MONL[d.getMonth()].slice(0,3)};
-const estMin=T=>Math.round(T.ex.reduce((n,e)=>n+e.s,0)*3.4+6);
+const estMin=T=>Math.round(T.ex.reduce((n,e,i)=>n+e.s*(i&&T.ex[i-1].ss?2.4:3.4),0)+6);
 const recCol=p=>p>=.85?'var(--move)':'var(--mut)';
 
 const prChips=ids=>ids.length?`<div class="prl">${ids.map(id=>`<span class="chip pr">${hexMark('kept',14)}${esc(EXI[id].n)} · PR</span>`).join('')}</div>`:'';

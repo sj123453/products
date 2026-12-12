@@ -310,3 +310,13 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .dzf{position:sticky;bottom:-1px;margin:14px -4px 0;padding:12px 4px 4px;background:var(--card);border-top:1px solid var(--hair)}.dzf .acts{margin:0}
 .dzlive{margin:0 0 8px;font-size:13.5px;color:var(--mut);text-align:center}.dzlive b{color:var(--ink)}.dzm small{line-height:1;margin-left:2px}.dzsum{padding-top:12px}
 .bf .dzm small{display:inline;margin:0 0 0 2px;font-size:11px;font-weight:600;color:inherit}
+/* exercise figures: looping mannequin in the form cue, small still in lists */
+.fig{display:block;width:100%;max-width:300px;aspect-ratio:200/172;margin:0 auto;color:var(--ink);--fgap:var(--bg2)}.fig svg{display:block;width:100%;height:100%}
+.cuex{display:grid;gap:8px;margin-top:10px}.cuex .cue{margin:0}.cuex .fig{background:var(--bg2);border-radius:14px;padding:4px 0}
+.fgt{flex:none;width:54px;height:47px;border-radius:12px;background:var(--bg2);color:var(--ink);--fgap:var(--bg2);display:grid;place-items:center;overflow:hidden}.fgt svg{width:100%;height:100%}
+.pk{gap:12px}.pk>span:not(.fgt){flex:1;min-width:0}.dzr{grid-template-columns:auto minmax(0,1fr) auto}.dzr .fgt{grid-row:1}
+@media(min-width:1000px){.cuex{grid-template-columns:200px 1fr;align-items:center}}
+.chip.ssl{background:color-mix(in srgb,var(--c,var(--move)) 18%,transparent);color:var(--cx,var(--ink));font-weight:700;margin-right:6px}
+.rbar #rtime{flex:none;min-width:max-content}.rbar .rst{flex:1 1 0}.rbar .rst em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:560px){.rbar .btn{padding:0 10px}.rbar{gap:5px}}
+.dzr .fgt{width:46px;height:40px}.dzs .ib{width:34px;height:34px}.dzs .num{min-width:52px;font-size:13px}.dzr{gap:6px 8px}

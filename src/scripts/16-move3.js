@@ -5,7 +5,7 @@ Object.assign(IC,{plates:'<path d="M2.500 12h19"/><rect x="5" y="6.500" width="3
 
 /* ---------- session length: never zero ---------- */
 const LENS={full:['Full','Every exercise and every set'],short:['Short','Only the big compound lifts'],min:['Minimum','One key lift. Never zero, so the habit keeps going']};
-function lenEx(T,m){if(m==='full')return T.ex;const big=T.ex.filter(e=>EXI[e.id].big);if(m==='min')return[big[0]||T.ex[0]];return big.length>=2?big:T.ex.slice(0,Math.max(2,Math.ceil(T.ex.length/2)))}
+function lenEx(T,m){if(m==='full')return T.ex;const big=T.ex.filter(e=>EXI[e.id].big),u=a=>a.map(e=>Object.assign({},e,{ss:0}));if(m==='min')return u([big[0]||T.ex[0]]);return u(big.length>=2?big:T.ex.slice(0,Math.max(2,Math.ceil(T.ex.length/2))))}
 
 /* ---------- plate calculator ---------- */
 const PLT={kg:[25,20,15,10,5,2.5,1.25],lb:[45,35,25,10,5,2.5]},BARS={kg:[20,15,10],lb:[45,35,25]};
