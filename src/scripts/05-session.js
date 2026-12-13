@@ -34,7 +34,7 @@ PAGES.session=()=>{const A=S.lift.active;
  const tot=A.ex.reduce((n,e)=>n+e.sets.filter(s=>!s.wu).length,0),done=A.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done&&!s.wu).length,0);
  NEXT=ssNext(A);
  return `<div class="sess"><header class="sh"><div class="sh1"><button class="ib" data-a="leave" aria-label="Leave workout">${ico('x',20)}</button><div class="sn2"><b>${esc(A.name)}</b>${A.past?`<small>Logging for ${relDay(A.past)}</small>`:`<small class="num" id="el">${fmtT((Date.now()-A.start)/1000)}</small>`}${S.sample?'<span class="chip n sm2">Sample data</span>':''}</div><button class="ib phonly" data-a="aiopen" aria-label="Assistant">${ico('coach',20)}</button><button class="btn pri sm" data-a="finish">Finish</button></div>
- ${S.d.ld&&S.d.ld<1?`<p class="ldn p-plan"><span><b>Loads −${Math.round((1-S.d.ld)*100)}% today</b> · ${esc(S.d.ldr||'short night')}</span><button class="lk" data-a="ldoff">Use usual loads</button></p>`:''}
+ ${S.d.ld&&S.d.ld<1?`<p class="ldn p-plan"><span><b>Lighter lifts −${Math.round((1-S.d.ld)*100)}% today</b> · ${esc(S.d.ldr||'short night')}</span><button class="lk" data-a="ldoff">Back to usual weights</button></p>`:''}
  <div class="spr"><div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${tot}" aria-label="Sets done"><i style="width:${tot?done/tot*100:0}%"></i></div><small class="num">${done} of ${tot} sets</small></div>
  <div class="rbar" id="rbar" ${REST.end>Date.now()?'':'hidden'}><small class="rst">Rest${NEXT?`<em>Next: ${esc(EXI[A.ex[NEXT.e].id].n)}, set ${NEXT.i+1}</em>`:''}</small><span class="num" id="rtime">${fmtT((REST.end-Date.now())/1000)}</span><button class="btn sm" data-a="rminus">-15</button><button class="btn sm" data-a="rplus">+15</button><button class="btn sm pri" data-a="rskip">Skip</button></div></header>
  <div class="sxs">${A.ex.map(exCard).join('')}</div>
@@ -77,14 +77,14 @@ Object.assign(ACT,{
  sadde(){openPicker(id=>{S.lift.active.ex.push({id,sets:Array.from({length:3},()=>({w:'',r:'',done:0}))});save();closeModal();paint()})},
  rplus(){REST.end+=15000;restTick()},rminus(){REST.end=Math.max(Date.now()+1000,REST.end-15000);restTick()},rskip(){REST.end=0;restTick()},
  leave(){openModal(`<h2>Leave workout?</h2><p class="mut" style="margin-bottom:16px">Your sets are saved. You can come back to this workout from Move.</p><div class="acts"><button class="btn ghost" data-a="discard">Discard workout</button><button class="btn pri" data-a="leave2">Leave it paused</button></div>`)},
- leave2(){closeModal();nav('move')},
- discard(){S.lift.active=null;REST.end=0;save();closeModal();nav('move')},
+ leave2(){closeModal();nav('workout')},
+ discard(){S.lift.active=null;REST.end=0;save();closeModal();nav('workout')},
  finish(){const A=S.lift.active,m=summary(A);if(!m.n){toast('<b>Log at least one set first</b>','move');return}
   openModal(`<h2>Finish workout?<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2><div class="stats" style="margin-bottom:14px"><div class="stat"><b class="num">${m.dur}</b><small>minutes</small></div><div class="stat"><b class="num">${m.n}</b><small>sets</small></div><div class="stat"><b class="num">${volTxt(m.vol)}</b><small>volume</small></div></div>
   ${m.prs.length?`<div class="prl">${m.prs.map(id=>`<span class="chip p-plan">${hexMark('kept',14)}${esc(EXI[id].n)}</span>`).join('')}</div><p class="mut" style="margin:8px 0 14px">${m.prs.length} personal record${m.prs.length>1?'s':''}. Nice work.</p>`:''}
   <p class="mut" style="margin-bottom:16px">Worked: ${hits(m.mus).slice(0,5).join(', ')}</p><div class="acts"><button class="btn ghost" data-a="mclose">Keep going</button><button class="btn pri" data-a="finish2">Save workout</button></div>`)},
  finish2(){const A=S.lift.active,m=summary(A),ex=A.ex.map(X=>Object.assign({id:X.id,sets:X.sets.filter(s=>s.done&&!s.wu).map(s=>({w:+s.w||0,r:+s.r||0,done:1}))},X.feel?{feel:X.feel}:{})).filter(X=>X.sets.length),rec={id:A.id,date:A.past||todayStr(),at:Date.now(),name:A.name,tpl:A.tpl,dur:m.dur,ex,vol:m.vol,prs:m.prs};if(A.note&&A.note.trim())rec.note=A.note.trim();if(!A.past){const sl=lastSleep();if(sl>0)rec.sl=sl;if(S.d.ld&&S.d.ld<1)rec.ld=S.d.ld}
-  S.lift.sessions.push(rec);S.lift.active=null;REST.end=0;save();closeModal();nav('move');update();toast(`<b>Workout saved</b><span>${m.n} sets · ${volTxt(m.vol)}</span>`,'move')}
+  S.lift.sessions.push(rec);S.lift.active=null;REST.end=0;save();closeModal();nav('workout');update();toast(`<b>Workout saved</b><span>${m.n} sets · ${volTxt(m.vol)}</span>`,'move')}
 });
 
 /* exercise picker: search plus muscle filter; calls back with the exercise id */

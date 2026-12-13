@@ -70,7 +70,7 @@ function laborsOf(){const L=nonResc(),srt=[...L].sort((a,b)=>a.date<b.date?-1:1)
  ['run21','21 days','Keep Move 21 days running',longest('move')>=21],
  ['skill','Skill climber','Reach step three on a skill ladder',LADS.some(l=>ladAt(l.id)>=2)]];
  A.push(['all','All twelve','Finish the other eleven',A.every(x=>x[3])]);return A}
-function laborsCard(){const A=laborsOf(),n=A.filter(x=>x[3]).length;return `<section class="card p-move"><h2>The Twelve Labors<small>${n} of 12</small></h2><div class="lbg">${A.map(([,t,d,on])=>`<div class="lb ${on?'on':''}">${hexMark(on?'kept':'planned',26)}<div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div><p class="hint">Each one is checked against what you have actually logged.</p></section>`}
+function laborsCard(){const A=laborsOf(),n=A.filter(x=>x[3]).length;return `<section class="card p-move"><h2>12 milestones<small>${n} of 12</small></h2><div class="lbg">${A.map(([,t,d,on])=>`<div class="lb ${on?'on':''}">${hexMark(on?'kept':'planned',26)}<div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div><p class="hint">Each one is checked against what you have actually logged.</p></section>`}
 
 /* ---------- Stats: consistency grid, muscle balance, measurements ---------- */
 function consistCard(){const t0=addD(weekStart(),-77),td=todayStr();let n=0,tot=0,cells='';

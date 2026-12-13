@@ -18,7 +18,7 @@ Object.assign(IC,{
 });
 const MORD=['move','fuel','rest','mind','plan'],MALL=[...MORD];
 /* hide the pillars you do not use: they leave the mode bar, Home, Today and the star maths. Move and Plan always stay. */
-function applyOff(){const o=S.set.off||[],ord=(S.set.ord||[]).filter((p,i,a)=>PKALL.includes(p)&&a.indexOf(p)===i);PKALL.forEach(p=>{if(!ord.includes(p))ord.push(p)});S.set.ord=ord;const use=ord.filter(p=>!o.includes(p));PK.splice(0,PK.length,...use);MORD.splice(0,MORD.length,...use);if(!MORD.includes(lastMode))lastMode=MORD[0]||'plan'}
+function applyOff(){const o=S.set.off||[],ord=(S.set.ord||[]).filter((p,i,a)=>PKALL.includes(p)&&a.indexOf(p)===i);PKALL.forEach(p=>{if(!ord.includes(p))ord.push(p)});S.set.ord=ord;const use=ord.filter(p=>!o.includes(p));PK.splice(0,PK.length,...use);MORD.splice(0,MORD.length,...use);if(!MORD.includes(lastMode))lastMode=MORD[0]||'plan';MODES.move.tabs=moveTabs();ALIAS.move=life()?'cardio':'workout'}
 const MODES={
  move:{n:'Move',tabs:[['workout','Workout','move',['session']],['cardio','Cardio','pulse'],['challenges','Challenges','flag'],['progress','Stats','chart',['history']]]},
  fuel:{n:'Fuel',tabs:[['log','Food log','list'],['protein','Protein','chart'],['diet','Diet','plan'],['kitchen','Kitchen','cart']]},

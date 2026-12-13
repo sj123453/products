@@ -12,10 +12,10 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   // Home: one today card, one row per pillar (each with a kept mark), one coach tip, sample note
   ok(await p.locator('.brief').count()===1&&await p.locator('.hrw').count()===5,name+': AI Brief leads Home with five equal pillar rows');
   ok(await p.locator('.hrw').count()===5&&await p.locator('.hrw .hck').count()===5,name+': five pillar rows with kept marks');
-  ok(await p.locator('.card.focus').count()===0,name+': no workout card competes with the Brief on Home');
+  ok(await p.locator('.card.focus').count()===1&&await p.locator('.t3').count()===1,name+': Today in 3 is the one main card on Home');
   ok(await p.locator('.sdn').count()===1,name+': sample-data note shown');
   // Logger: start, log a prefilled set, beat a record, rest timer, add set, finish, save
-  await p.evaluate(()=>{S.lift.week[dow()]='push';save()});await go('move');
+  await p.evaluate(()=>{S.lift.week[dow()]='push';save()});await go('workout');
   await p.locator('[data-a=startToday]').first().click();await p.waitForSelector('.sess');
   ok(await p.locator('.sx').count()>=4,name+': workout opens with the template exercises');
   ok((await p.locator('.sp').first().innerText()).includes('×'),name+': previous performance shown beside the set');
@@ -32,11 +32,11 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   await go('history');ok(await p.locator('.hs').count()===n0+1,name+': history lists the new workout');
   await go('progress');ok(await p.locator('.rkt').count()===4&&await p.locator('.lc').count()===1,name+': ranks and exercise chart render');
   // Builder
-  await go('move');await p.locator('[data-a=build]').first().click();await p.locator('.chip[data-k=legs]').click();ok(await p.locator('.dzr').count()>=3,name+': designer builds a leg session');await p.locator('[data-a=dzmp]').click();await p.locator('[data-a=dzmus][data-m=biceps]').click();ok(await p.locator('.dzr').count()>=2,name+': designer follows picked muscles');await p.locator('.chip[data-k=legs]').click();await p.locator('[data-a=dzgo]').click();await p.waitForSelector('.sess');
+  await go('workout');await p.locator('[data-a=build]').first().click();await p.locator('.chip[data-k=legs]').click();ok(await p.locator('.dzr').count()>=3,name+': designer builds a leg session');await p.locator('[data-a=dzmp]').click();await p.locator('[data-a=dzmus][data-m=biceps]').click();ok(await p.locator('.dzr').count()>=2,name+': designer follows picked muscles');await p.locator('.chip[data-k=legs]').click();await p.locator('[data-a=dzgo]').click();await p.waitForSelector('.sess');
   ok((await S()).lift.active.ex.some(e=>['squat','leg_press','goblet','rdl','leg_curl','lunge','leg_ext','hip_thrust','calf','glute_bridge'].includes(e.id)),name+': builder makes a legs session');
   await p.evaluate(()=>{S.lift.active=null;save()});
   // Routine: set today to rest
-  await go('move');await p.locator('.wc.td').click();await p.locator('.opt',{hasText:'Rest day'}).click();
+  await go('workout');await p.locator('.wc.td').click();await p.locator('.opt',{hasText:'Rest day'}).click();
   ok((await S()).lift.week[(await p.evaluate(()=>dow()))]===null,name+': routine day changed to rest');
   // Fuel, Rest, Mind, Plan, Calendar (unchanged flows)
   await go('fuel');await p.locator('.qa .chip').first().click();await p.locator('.drop').nth(7).click();

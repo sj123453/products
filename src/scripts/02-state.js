@@ -72,7 +72,7 @@ const sessionsOn=date=>S.lift.sessions.filter(s=>s.date===date);
 const trainedToday=()=>sessionsOn(todayStr()).length>0;
 const plannedKey=(d=dow())=>d===dow()&&S.lift.ovr&&S.lift.ovr.d===todayStr()?S.lift.ovr.k:S.lift.week[d];
 const weekTarget=()=>S.lift.week.filter(Boolean).length;
-/* Low-battery mode: every pillar is kept at a smaller bar (a short lift, 60% protein, two wind-down steps, one priority) */
+/* Easy day mode: every pillar is kept at a smaller bar (a short lift, 60% protein, two wind-down steps, one priority) */
 const lowOn=()=>!!(S.set&&S.set.low),needP=()=>Math.round(S.set.p*(lowOn()?.6:1)),needPri=()=>lowOn()?1:3,needWind=()=>lowOn()?2:4,windN=()=>Object.values(S.d.wind).filter(Boolean).length;
 
 /* quests: derived ones tick themselves from what you log; manual ones are tapped */
