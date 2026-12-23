@@ -12,7 +12,7 @@ const waterCard=()=>`<section class="card"><h2>Water<small class="num">${S.d.wat
 
 /* ---------- smart log: type a food, say roughly how much (ported from Areviax) ---------- */
 const SL={q:'',f:null,amt:'',meal:null};
-const slFocus=()=>{const i=$('#slq');if(!i)return;$('#slcard').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});i.focus({preventScroll:true})};
+const slFocus=()=>{const i=$('#slq');if(!i)return;i.focus()};
 const AMW={palm:85,palms:85,fist:150,fists:150,handful:50,handfuls:50,cup:150,cups:150,thumb:15,tbsp:15,tablespoon:15,tablespoons:15,tsp:5,teaspoon:5,teaspoons:5,slice:30,slices:30,scoop:30,scoops:30,bowl:250,bowls:250,plate:300,plates:300,mug:250,mugs:250,glass:250,glasses:250,can:330,cans:330,bottle:500,bottles:500,shot:25,shots:25,pint:568,pints:568,rasher:15,rashers:15,egg:50,eggs:50,piece:30,pieces:30,portion:120,portions:120,small:100,medium:150,large:200,pack:50,packs:50,packet:50,packets:50};
 const FRW={whole:1,half:.5,quarter:.25,'three quarters':.75,third:1/3,'two thirds':2/3},FRA={whole:'whole',wholes:'whole',half:'half',halves:'half',quarter:'quarter',quarters:'quarter','three quarters':'three quarters','three quarter':'three quarters',third:'third',thirds:'third','two thirds':'two thirds','two third':'two thirds'},CNW={one:1,two:2,three:3,four:4,five:5,six:6};
 const PALMU=['breast','thigh','fillet','steak','chop'],plu=u=>/[^aeiou]y$/i.test(u)?u.slice(0,-1)+'ies':u+'s';

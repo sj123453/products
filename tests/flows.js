@@ -114,7 +114,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   // Food log (Areviax-clear): add straight to a meal, one-tap water
   await go('log');await p.locator('[data-a=mealadd][data-m=dinner]').click();await p.waitForTimeout(200);ok(/dinner/i.test(await p.locator('#slcard h2').innerText())&&await p.evaluate(()=>document.activeElement.id==='slq'),name+': Add dinner opens the search for dinner');
   await go('sleep');await p.waitForTimeout(100);ok(await p.evaluate(()=>document.documentElement.hasAttribute('data-rain')),name+': rain falls in Rest');await go('log');ok(await p.evaluate(()=>!document.documentElement.hasAttribute('data-rain')),name+': no rain outside Rest');
-  {const w=await p.evaluate(()=>S.d.water);await p.locator('[data-a=water1]').click();ok(await p.evaluate(x=>S.d.water===Math.min(20,x+1),w),name+': water tile adds a glass')}
+  {await p.evaluate(()=>{S.d.water=2;save();paint()});const w=2;await p.locator('[data-a=water]').nth(w).click();ok(await p.evaluate(x=>S.d.water===x+1,w),name+': a water drop adds a glass')}
   // Pillars you use: hiding Fuel takes it off the mode bar and Home
   await go('settings');await p.locator('[data-a=poff][data-p=fuel]').click();await go('home');
   ok(await p.locator('.md[data-m=fuel]').count()===0&&await p.locator('.hrw').count()===4,name+': hidden pillar leaves the mode bar and Home');

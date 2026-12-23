@@ -1194,6 +1194,21 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .tpl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}.tpl>div:first-child{min-width:0}
 @media(max-width:700px){.tpl{grid-template-columns:1fr}.tpa{justify-content:flex-start}.tpa .btn{padding:0 16px}}
 
+/* Fuel: calm dashboard (gauge, three macro bars, week) and an always-there search bar */
+.nuth{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.nuth h2{margin:0}.nuth .seg{width:auto;flex:none}.nuth .seg.sm button{padding:0 12px;min-height:36px}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,1.7fr) minmax(0,1fr);align-items:center;gap:4px;margin:8px 0 18px}
+.gl,.gr{display:grid;gap:2px;text-align:center}.gl b,.gr b{font-size:20px}.gl small,.gr small{color:var(--mut);font-size:13px}
+.gc{position:relative}.gau{display:block;width:100%;height:auto;overflow:visible}
+.gt{fill:none;stroke:var(--line2);stroke-width:14;stroke-linecap:round}.gp{fill:none;stroke:var(--c);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .6s}.gp.over{stroke:var(--now)}
+.gm{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:2px}.gm b{font-size:34px;line-height:1;letter-spacing:-.025em}.gm small{color:var(--mut);font-size:13px}
+.mcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.mcol{display:grid;gap:7px;text-align:center}.mcol small{color:var(--mut);font-size:13px}.mbar{display:block;height:5px;border-radius:3px;background:var(--line2);overflow:hidden}.mbar b{display:block;height:100%;border-radius:3px;background:var(--c)}.m-c .mbar b{background:color-mix(in srgb,var(--c) 55%,var(--card))}.m-f .mbar b{background:var(--dim)}.mcol span{font-size:13.5px;font-weight:700}
+.wkn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:128px}.wkn .wd{display:grid;grid-template-rows:1fr auto;gap:5px;justify-items:center;height:100%}.wkn .wb{display:block;position:relative;width:100%;max-width:28px;height:100%;border-radius:7px;background:var(--t2);overflow:hidden}.wkn .wb b{position:absolute;left:0;right:0;bottom:0;background:var(--line2);border-radius:7px}.wkn .td .wb b{background:var(--c)}.wkn small{font-size:11.5px;color:var(--dim);font-weight:650}
+.sbw{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:var(--z-sticky);max-width:720px;margin:0 auto}
+.sbar{position:relative;display:flex;align-items:center;gap:8px}.sbar .inp{flex:1;min-width:0;padding-left:46px;height:52px;border-radius:999px;box-shadow:0 6px 22px rgba(0,0,0,.2)}.sbi{position:absolute;left:17px;display:grid;color:var(--dim);pointer-events:none}.sbd{width:52px;height:52px;border-radius:50%;background:var(--btn);color:var(--btn-ink);flex:none;box-shadow:0 6px 22px rgba(0,0,0,.2)}
+.ssheet{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:min(60vh,520px);overflow:auto;box-shadow:0 14px 44px rgba(0,0,0,.3)}.ssheet[hidden]{display:none}.ssheet h2{display:flex;justify-content:space-between;align-items:center}
+.sbsp{height:140px}
+@media(min-width:1000px){.sbw{position:sticky;left:auto;right:auto;bottom:16px;margin:0;max-width:none}.sbsp{display:none}}
+
 </style>
 </head>
 <body>
@@ -2550,7 +2565,7 @@ const waterCard=()=>`<section class="card"><h2>Water<small class="num">${S.d.wat
 
 /* ---------- smart log: type a food, say roughly how much (ported from Areviax) ---------- */
 const SL={q:'',f:null,amt:'',meal:null};
-const slFocus=()=>{const i=$('#slq');if(!i)return;$('#slcard').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});i.focus({preventScroll:true})};
+const slFocus=()=>{const i=$('#slq');if(!i)return;i.focus()};
 const AMW={palm:85,palms:85,fist:150,fists:150,handful:50,handfuls:50,cup:150,cups:150,thumb:15,tbsp:15,tablespoon:15,tablespoons:15,tsp:5,teaspoon:5,teaspoons:5,slice:30,slices:30,scoop:30,scoops:30,bowl:250,bowls:250,plate:300,plates:300,mug:250,mugs:250,glass:250,glasses:250,can:330,cans:330,bottle:500,bottles:500,shot:25,shots:25,pint:568,pints:568,rasher:15,rashers:15,egg:50,eggs:50,piece:30,pieces:30,portion:120,portions:120,small:100,medium:150,large:200,pack:50,packs:50,packet:50,packets:50};
 const FRW={whole:1,half:.5,quarter:.25,'three quarters':.75,third:1/3,'two thirds':2/3},FRA={whole:'whole',wholes:'whole',half:'half',halves:'half',quarter:'quarter',quarters:'quarter','three quarters':'three quarters','three quarter':'three quarters',third:'third',thirds:'third','two thirds':'two thirds','two third':'two thirds'},CNW={one:1,two:2,three:3,four:4,five:5,six:6};
 const PALMU=['breast','thigh','fillet','steak','chop'],plu=u=>/[^aeiou]y$/i.test(u)?u.slice(0,-1)+'ies':u+'s';
@@ -3862,6 +3877,29 @@ function templatesCard(){return `<section class="card p-move"><h2>Templates<smal
 Object.assign(ACT,{
  tplgo(d){const t=TPL.find(x=>x.k===d.k);if(t)newSession(t.n,null,t.ex)},
  tplsave(d){const t=TPL.find(x=>x.k===d.k);if(!t)return;const k='t'+t.k+uid().slice(0,3);S.lift.tpl[k]={name:t.n,ex:t.ex.map(e=>({...e}))};save();paint();toast(`<b>Saved</b><span>${esc(t.n)} is in Your workouts</span>`,'move')}});
+
+/* Fuel > Food log, reworked after MacroFactor's calm dashboard: one gauge with what is left, three thin macro bars, the week, your meals,
+   and a search bar that is always at the bottom so logging a food is one tap and a few letters. */
+Object.assign(IC,{search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'});
+const FVIEW=()=>S.set.fview==='con'?'con':'rem';
+function fuelGauge(){const t=fuelTot(),g=Math.max(1,S.set.kcal),v=FVIEW(),rem=Math.round(g-t.k),eaten=Math.round(t.k),over=rem<0,pct=Math.min(1,t.k/g),main=v==='rem'?Math.abs(rem):eaten,lab=v==='rem'?(over?'Over':'Remaining'):'Consumed',oth=v==='rem'?eaten:Math.max(0,rem),olab=v==='rem'?'Consumed':'Remaining';
+ const arc='M16 100 A84 84 0 0 1 184 100';
+ return `<div class="gwrap"><div class="gl"><b class="num">${oth.toLocaleString()}</b><small>${olab}</small></div><div class="gc"><svg class="gau" viewBox="0 0 200 108" role="img" aria-label="${eaten} of ${g} kcal eaten"><path d="${arc}" class="gt" pathLength="100"/><path d="${arc}" class="gp${over?' over':''}" pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:${100-pct*100}"/></svg><div class="gm"><b class="num">${main.toLocaleString()}</b><small>${lab}</small></div></div><div class="gr"><b class="num">${g.toLocaleString()}</b><small>Target</small></div></div>`}
+function fuelMacros(){const t=fuelTot(),v=FVIEW();return `<div class="mcols">${[['Protein',t.p,S.set.p,'p'],['Fat',t.f,S.set.f,'f'],['Carbs',t.c,S.set.c,'c']].map(([n,x,g,k])=>`<div class="mcol m-${k}"><small>${n}</small><i class="mbar"><b style="width:${Math.min(1,x/Math.max(1,g))*100}%"></b></i><span class="num">${v==='rem'?Math.max(0,Math.round(g-x))+' g left':Math.round(x)+' / '+g+' g'}</span></div>`).join('')}</div>`}
+function fuelWeek(){const g=S.set.kcal,W=Array.from({length:7},(_,i)=>{const d=addD(new Date(),i-6),k=iso(d),td=i===6,v=td?Math.round(fuelTot().k):Math.round((S.days[k]&&S.days[k].k)||0);return{l:td?'T':DAYS[dIdx(d)].slice(0,1),v,td}}),mx=Math.max(g*1.15,...W.map(x=>x.v));
+ return `<div class="wkn" role="img" aria-label="Calories for the last 7 days">${W.map(x=>`<div class="wd${x.td?' td':''}"><span class="wb"><b style="height:${x.v/mx*100}%"></b></span><small>${x.l}</small></div>`).join('')}</div>`}
+const mealsCard2=()=>`<section class="card"><h2>Today’s meals<small class="num">${MEALS.reduce((a,[k])=>a+S.d.meals[k].length,0)} logged</small></h2>${MEALS.map(([k,n])=>{const it=S.d.meals[k];return `<div class="meal"><h3>${n}<small class="num">${it.reduce((a,x)=>a+x.k,0)} kcal</small><button class="madd" data-a="mealadd" data-m="${k}" aria-label="Add to ${n.toLowerCase()}">${ico('plus',16)}</button></h3>${it.map(x=>`<div class="it"><span>${esc(x.n)}</span><small class="num">${x.k} kcal · ${x.p} g P</small><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="fdel" data-m="${k}" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">${ico('x',16)}</button></div>`).join('')}</div>`}).join('')}</section>`;
+PAGES.log=()=>{const t=fuelTot(),pl=Math.round(Math.max(0,S.set.p-t.p)),mn=SL.meal&&MEALS.find(x=>x[0]===SL.meal),open=SL.q.trim().length>=2||!!SL.f;
+ return `${dayHead({k:'Fuel · Food log',big:'Today',status:'',cls:'p-fuel',nav:railBtn()})}${linkLine('fuel')}
+ <div class="grid g21"><div class="stack"><section class="card nut p-fuel"><div class="nuth"><h2>Nutrition</h2><div class="seg sm" role="group" aria-label="Show">${[['con','Consumed'],['rem','Remaining']].map(([k,n])=>`<button class="${FVIEW()===k?'on':''}" data-a="fview" data-v="${k}" aria-pressed="${FVIEW()===k}">${n}</button>`).join('')}</div></div>${fuelGauge()}${fuelMacros()}</section>
+  ${mealsCard2()}</div>
+ <div class="stack"><section class="card"><h2>This week<small>kcal a day</small></h2>${fuelWeek()}</section>${waterCard()}
+  <section class="card"><h2>Quick add</h2><div class="qa">${FOODQ.map((f,i)=>`<button class="chip" data-a="qadd" data-i="${i}">+ ${f[0]} · ${f[1]}</button>`).join('')}</div>${pl>0?`<p class="hint" style="margin-top:12px">${pl} g of protein to go. Greek yoghurt plus a shake is about 45 g.</p><button class="btn sm" style="margin-top:10px" data-a="combo">${ico('plus',16)}Add both</button>`:''}</section></div></div>
+ <div class="sbsp"></div>
+ <div class="sbw"><section class="card ssheet p-fuel" id="slcard" ${open?'':'hidden'}><h2>${mn?'Add to '+mn[1].toLowerCase():'Add food'}<button class="ib" data-a="slclose" aria-label="Close search">${ico('x',18)}</button></h2><div id="slres">${slRes()}</div><div id="slsel">${slSel()}</div></section>
+ <div class="sbar"><label class="vh" for="slq">Search for a food</label><span class="sbi">${ico('search',18)}</span><input class="inp" id="slq" type="search" autocomplete="off" placeholder="Search for a food" value="${esc(SL.q)}"><button class="ib sbd" data-a="mealnew" aria-label="Type a whole meal">${ico('edit',18)}</button></div></div>`};
+Object.assign(ACT,{fview(d){S.set.fview=d.v;save();paint()},slclose(){SL.q='';SL.f=null;SL.amt='';paint()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='slq'){const c=$('#slcard');c&&(c.hidden=!(SL.q.trim().length>=2||SL.f))}});
 
 /* shell: router, the mode bar, page links, events, ticker */
 const LOGO='<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="3.600" height="14" rx="1.200"/><rect x="6.400" y="5" width="3.600" height="18" rx="1.200"/><rect x="11.800" y="2" width="3.600" height="21" rx="1.200"/><rect x="17.200" y="6" width="3.600" height="17" rx="1.200"/><rect x="22.600" y="11" width="3.600" height="12" rx="1.200"/></svg>';
