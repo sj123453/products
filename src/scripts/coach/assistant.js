@@ -1,5 +1,5 @@
 /* Assistant: the app-wide AI slot. A button on every page (including mid-workout) opens a panel that shares the Coach conversation.
-   WHERE YOUR AI PLUGS IN: replace PentadAI.reply(text, ctx, tools) in 10-coach.js (or set window.PentadAI.reply from another script).
+   WHERE YOUR AI PLUGS IN: replace PentadAI.reply(text, ctx, tools) in coach/coach.js (or set window.PentadAI.reply from another script).
    - ctx   = plain JSON of everything: name/level/streak, move (routine, recovery, lastSessions), fuel, rest, mind, plan (goals, today),
              where (page the user is on), session (the workout in progress: sets, weights in kg, next set, rest timer) and week (whole calendar).
    - tools = PentadTools: tools.spec lists the actions with their arguments (feed it to your model as function definitions);

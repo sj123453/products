@@ -1,0 +1,10 @@
+/* workout page: template carousel, rulers, cardio and sport */
+.tcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none}.tcar::-webkit-scrollbar{display:none}
+.tc{flex:0 0 min(236px,78%);scroll-snap-align:start;display:grid;align-content:start;gap:6px;padding:14px;border-radius:18px;border:1.5px solid var(--line2);background:var(--card2,var(--card))}.tc.sp{border-color:var(--move)}
+.tc h3{font-size:16px;line-height:1.2}.tc p{margin:0;font-size:13.5px;line-height:1.4;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:57px}.tc small{color:var(--dim);font-size:12.5px}
+.tcm{display:flex;gap:2px;margin-bottom:2px}.tcm .micon{width:30px;height:32px}.tc .tpa{margin-top:6px}
+.rulr{display:grid;gap:0}.rb{display:flex;align-items:baseline;gap:5px}.rb b{font-size:34px;letter-spacing:-.02em;line-height:1}.rb i{font-style:normal;color:var(--mut);font-weight:600;font-size:14px}
+.rk{height:16px;margin:-8px 14px 0;background:repeating-linear-gradient(90deg,var(--line2) 0 1.5px,transparent 1.5px calc(100%/var(--n)));pointer-events:none;-webkit-mask:linear-gradient(#000,#000) ;opacity:.9}
+.cqr{display:grid;gap:14px;margin:14px 0 12px}.cqr.two{grid-template-columns:1fr 1fr}.cqr small{display:block;color:var(--mut);font-weight:650;font-size:12.5px;margin-bottom:2px}
+#cqc .chips.scroll{margin:0 -4px;padding:0 4px 4px}
+@media(max-width:420px){.cqr.two{gap:8px}.rb b{font-size:28px}}

@@ -954,7 +954,7 @@ a.chk .dim{margin-left:auto}
 .mdots{display:flex;gap:3px;flex-wrap:wrap}
 .mc small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc small.tr{color:var(--move-x);font-weight:600}
 @media(max-width:600px){.mc{min-height:58px;padding:5px;border-radius:9px}.mc small{font-size:12px}}
-/* bars: scroll down hides the top bar, scroll up hides the tab bar (18-bars.js); near the top both show */
+/* bars: scroll down hides the top bar, scroll up hides the tab bar (core/bars.js); near the top both show */
 .top,.upn,.tabbar{transition:transform .34s var(--ease)}
 html[data-hidetop] .top{transform:translateY(-100%)}
 html[data-hidetop] .upn{transform:translateY(calc(-100% - var(--top-h)))}
@@ -2854,7 +2854,7 @@ Object.assign(FORM,{
 });
 
 /* Coach: chat UI + the AI seam.
-   PentadAI.reply(text, ctx, tools) is the ONLY place the model plugs in (see src/scripts/12-assistant.js for ctx, tools and the panel).
+   PentadAI.reply(text, ctx, tools) is the ONLY place the model plugs in (see src/scripts/coach/assistant.js for ctx, tools and the panel).
    Return {text, actions:[{label, do:"go"|"event"|"start"|"tool", args|name}]}. The rules below are a stand-in so the screen works. */
 const ctxNow=()=>{const ft=fuelTot(),n=nextEvent(),L=level();return{
  name:S.set.name,level:L.lvl,rank:L.rank,streak:S.streak,quests:{done:dayScore(),total:ACTS.length},
@@ -2937,7 +2937,7 @@ Object.assign(FORM,{set(f){const v=Object.fromEntries(new FormData(f));
  Object.assign(S.set,{name:v.name.trim()||S.set.name,kcal:+v.kcal||S.set.kcal,p:+v.p||S.set.p,steps:+v.steps||S.set.steps,water:clamp(+v.water||S.set.water,1,12)});S.d.water=Math.min(S.d.water,S.set.water);if(v.trainAt&&v.trainAt!==S.set.trainAt){S.set.trainAt=v.trainAt;S.lift.at={};syncLift()}update();toast('<b>Saved</b>')}});
 
 /* Assistant: the app-wide AI slot. A button on every page (including mid-workout) opens a panel that shares the Coach conversation.
-   WHERE YOUR AI PLUGS IN: replace PentadAI.reply(text, ctx, tools) in 10-coach.js (or set window.PentadAI.reply from another script).
+   WHERE YOUR AI PLUGS IN: replace PentadAI.reply(text, ctx, tools) in coach/coach.js (or set window.PentadAI.reply from another script).
    - ctx   = plain JSON of everything: name/level/streak, move (routine, recovery, lastSessions), fuel, rest, mind, plan (goals, today),
              where (page the user is on), session (the workout in progress: sets, weights in kg, next set, rest timer) and week (whole calendar).
    - tools = PentadTools: tools.spec lists the actions with their arguments (feed it to your model as function definitions);

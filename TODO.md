@@ -1,6 +1,6 @@
 # Pentad: not built yet
 
-Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/23-insight.js`). Keep the two in step.
+Kept here and shown to users in Settings > Coming soon (`SOON` in `src/scripts/home/insight.js`). Keep the two in step.
 
 ## Next up (asked for by the owner, needed soon)
 - Workout section to full Areviax feature parity, with a clean look (features only, not Areviax styling).

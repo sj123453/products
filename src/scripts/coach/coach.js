@@ -1,5 +1,5 @@
 /* Coach: chat UI + the AI seam.
-   PentadAI.reply(text, ctx, tools) is the ONLY place the model plugs in (see src/scripts/12-assistant.js for ctx, tools and the panel).
+   PentadAI.reply(text, ctx, tools) is the ONLY place the model plugs in (see src/scripts/coach/assistant.js for ctx, tools and the panel).
    Return {text, actions:[{label, do:"go"|"event"|"start"|"tool", args|name}]}. The rules below are a stand-in so the screen works. */
 const ctxNow=()=>{const ft=fuelTot(),n=nextEvent(),L=level();return{
  name:S.set.name,level:L.lvl,rank:L.rank,streak:S.streak,quests:{done:dayScore(),total:ACTS.length},

@@ -1,0 +1,35 @@
+/* phone: fewer bars. The "Up next" bar only on Home and in Plan; no logo in the top bar (Home is in every tab bar) */
+@media(max-width:999px){
+ html:not([data-upn]) .upn{display:none}
+ .top .brand{display:none}
+ .top{padding:0 10px}
+}
+/* page header: the sample chip sits beside the title, not on a row of its own */
+.pht1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pht1 .chip{font-size:12px;min-height:28px;padding:0 10px}
+@media(max-width:999px){.phr:not(:has(>:not(.deskonly))){display:none}.ph{margin-bottom:24px}}
+/* laptop: the top bar has the assistant button, so the floating one only shows mid-workout (where the top bar is hidden) */
+@media(min-width:1000px){html:not([data-route=session]) .aifab{display:none}}
+.dtr{align-items:center}.dtr .ib{width:36px;height:36px}
+/* Home hub (same page in every mode): today card, one row per pillar, one coach tip */
+.modes{grid-template-columns:repeat(var(--mn,5),minmax(0,1fr))}.md-ind{width:calc((100% - 8px) / var(--mn,5))}
+.hgrid{display:grid;gap:16px}
+@media(min-width:1000px){.hgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"hero list" "tip list";align-items:start}.hhero{grid-area:hero}.hlist{grid-area:list}.htip{grid-area:tip}}
+.hht{font-family:var(--display);font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
+.hhs{color:var(--mut);margin-bottom:16px}
+.hup{display:flex;align-items:center;gap:12px;width:100%;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);text-align:left;color:var(--ink);font:inherit;background:none}
+.hup .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}a.hup .dot{background:var(--dim)}
+.hup>span:first-of-type{flex:1;min-width:0;display:flex;flex-direction:column}
+.hup small{font-size:12px;color:var(--mut)}.hup b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hup .num{color:var(--mut);font-size:13px;white-space:nowrap}.hup svg{color:var(--dim);flex:none}
+.hrw{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);color:var(--ink)}
+.hlist h2{margin-bottom:6px}.hlist h2+.hrw{border-top:0}
+.hic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--cx);background:color-mix(in srgb,var(--c) 15%,var(--card));flex:none}
+.hmid{flex:1;min-width:0;display:flex;flex-direction:column}.hmid b{font-weight:700}
+.hmid small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hst{font-weight:750;font-size:17px;display:flex;align-items:baseline;gap:3px;white-space:nowrap}.hst small{font-size:12px;color:var(--mut);font-weight:500}
+.hck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;flex:none;color:var(--on)}
+.hrw.on .hck{background:var(--c);border-color:var(--c)}
+@media(hover:hover){.hrw:hover .hmid b{text-decoration:underline;text-underline-offset:3px}}
+.htip .ins b{font-size:15.5px}.htip .ins p{margin:4px 0 12px;font-size:14px}
+.card h2.hht{display:block;font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
