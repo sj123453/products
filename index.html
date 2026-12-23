@@ -1211,6 +1211,17 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .sbsp{height:140px}
 @media(min-width:1000px){.sbw{position:sticky;left:auto;right:auto;bottom:16px;margin:0;max-width:none}.sbsp{display:none}}
 
+/* workout page: template carousel, rulers, cardio and sport */
+.tcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none}.tcar::-webkit-scrollbar{display:none}
+.tc{flex:0 0 min(236px,78%);scroll-snap-align:start;display:grid;align-content:start;gap:6px;padding:14px;border-radius:18px;border:1.5px solid var(--line2);background:var(--card2,var(--card))}.tc.sp{border-color:var(--move)}
+.tc h3{font-size:16px;line-height:1.2}.tc p{margin:0;font-size:13.5px;line-height:1.4;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:57px}.tc small{color:var(--dim);font-size:12.5px}
+.tcm{display:flex;gap:2px;margin-bottom:2px}.tcm .micon{width:30px;height:32px}.tc .tpa{margin-top:6px}
+.rulr{display:grid;gap:0}.rb{display:flex;align-items:baseline;gap:5px}.rb b{font-size:34px;letter-spacing:-.02em;line-height:1}.rb i{font-style:normal;color:var(--mut);font-weight:600;font-size:14px}
+.rk{height:16px;margin:-8px 14px 0;background:repeating-linear-gradient(90deg,var(--line2) 0 1.5px,transparent 1.5px calc(100%/var(--n)));pointer-events:none;-webkit-mask:linear-gradient(#000,#000) ;opacity:.9}
+.cqr{display:grid;gap:14px;margin:14px 0 12px}.cqr.two{grid-template-columns:1fr 1fr}.cqr small{display:block;color:var(--mut);font-weight:650;font-size:12.5px;margin-bottom:2px}
+#cqc .chips.scroll{margin:0 -4px;padding:0 4px 4px}
+@media(max-width:420px){.cqr.two{gap:8px}.rb b{font-size:28px}}
+
 </style>
 </head>
 <body>
@@ -3066,13 +3077,13 @@ const wkKey=d=>iso(weekStart(fromIso(d)));
 /* ---------- Workout ---------- */
 PAGES.workout=()=>{const k=plannedKey(),T=S.lift.tpl[k],wc=weekCount(),wt=Math.max(1,weekTarget());
  return `${dayHead({k:'Move · Workout',big:S.lift.active?'Workout in progress':trainedToday()?'Done for today':T?T.name:missed()?'Catch up: '+esc(S.lift.tpl[missed().k].name):'Rest day',status:`${wc} of ${wt} this week`,pct:wc/wt,label:'Sessions this week',cls:'p-move',nav:railBtn()})}
- <div class="grid g21"><div class="stack">${todayCard()}${quickTiles()}
-  <section class="card p-move"><h2>Your workouts<button class="btn sm" data-a="editw">${ico('edit',16)}Edit</button></h2>${Object.entries(S.lift.tpl).map(([key,t])=>{const days=S.lift.week.map((x,i)=>x===key?DAYS[i]:'').filter(Boolean);return `<div class="rs"><div><b>${esc(t.name)}</b><small>${t.ex.length} exercises · about ${estMin(t)} min${days.length?' · '+days.join(', '):''}</small></div><button class="btn sm" data-a="startTpl" data-k="${key}" aria-label="Start ${esc(t.name)}">${ico('play',16)}Start</button></div>`}).join('')}</section>${templatesCard()}</div>
- <div class="stack">${weekCard()}${toolsCard()}</div></div>`};
+ <div class="grid g21"><div class="stack">${todayCard()}${quickTiles()}${readCard()}
+  <section class="card p-move"><h2>Your workouts<button class="btn sm" data-a="editw">${ico('edit',16)}Edit</button></h2>${Object.entries(S.lift.tpl).map(([key,t])=>{const days=S.lift.week.map((x,i)=>x===key?DAYS[i]:'').filter(Boolean);return `<div class="rs"><div><b>${esc(t.name)}</b><small>${t.ex.length} exercises · about ${estMin(t)} min${days.length?' · '+days.join(', '):''}</small></div><button class="btn sm" data-a="startTpl" data-k="${key}" aria-label="Start ${esc(t.name)}">${ico('play',16)}Start</button></div>`}).join('')}</section>${templatesCard()}${cardioQuick()}</div>
+ <div class="stack">${weekCard()}${recentCard()}${toolsCard()}</div></div>`};
 
 /* ---------- Cardio ---------- */
-const CT={run:['Run','route'],ride:['Ride','route'],walk:['Walk','route'],row:['Row','route'],swim:['Swim','route']};
-const pace=c=>{if(c.type==='ride')return(c.km/(c.min/60)).toFixed(1)+' km/h';const m=c.min/c.km,mm=Math.floor(m),ss=Math.round((m-mm)*60);return mm+':'+pad(ss===60?0:ss)+' /km'};
+const CT={run:['Run','route'],ride:['Ride','route'],walk:['Walk','route'],row:['Row','route'],swim:['Swim','route'],hike:['Hike','route'],football:['Football','route'],basketball:['Basketball','route'],tennis:['Tennis','route'],boxing:['Boxing','route'],rope:['Jump rope','route'],hiit:['HIIT','route']};
+const pace=c=>{if(!c.km)return c.min+' min';if(c.type==='ride')return(c.km/(c.min/60)).toFixed(1)+' km/h';const m=c.min/c.km,mm=Math.floor(m),ss=Math.round((m-mm)*60);return mm+':'+pad(ss===60?0:ss)+' /km'};
 const cardioWeek=k=>S.cardio.filter(c=>wkKey(c.date)===k);
 const cardioWeeks=()=>{const t0=weekStart(),o=[];for(let w=-7;w<=0;w++){const k=iso(addD(t0,w*7)),a=cardioWeek(k);o.push({k,km:a.reduce((n,c)=>n+c.km,0),min:a.reduce((n,c)=>n+c.min,0),cur:w===0})}return o};
 let CARD={type:'run'};
@@ -3081,7 +3092,7 @@ PAGES.cardio=()=>{const W=cardioWeeks(),cw=W[7],list=[...S.cardio].sort((a,b)=>a
  ${walkCard()}
  <div class="grid g21"><div class="stack">
   <section class="card focus p-move"><h2>Weekly distance<small>kilometres, last 8 weeks</small></h2><div class="bars vol">${W.map(x=>`<div class="b ${x.cur?'hi':''}"><div class="pl"><em class="num">${x.km?Math.round(x.km):''}</em><i style="height:${x.km/mx*100}%"></i></div><span class="lb num">${fromIso(x.k).getDate()}</span></div>`).join('')}</div></section>
-  <section class="card p-move"><h2>Recent<small>${list.length} logged</small></h2>${list.length?list.slice(0,8).map(c=>`<div class="rs"><div><b>${CT[c.type][0]} · ${c.km} km</b><small>${relDay(c.date)} · ${c.min} min · ${pace(c)}</small></div><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="carddel" data-id="${c.id}" aria-label="Delete">${ico('trash',17)}</button></div>`).join(''):'<p class="mut">Nothing logged yet. A run, a ride or a walk counts: tap Log cardio.</p>'}</section></div>
+  <section class="card p-move"><h2>Recent<small>${list.length} logged</small></h2>${list.length?list.slice(0,8).map(c=>`<div class="rs"><div><b>${CT[c.type][0]}${c.km?' · '+c.km+' km':''}</b><small>${relDay(c.date)} · ${c.min} min${c.km?' · '+pace(c):''}${c.eff?' · '+c.eff.toLowerCase():''}</small></div><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="carddel" data-id="${c.id}" aria-label="Delete">${ico('trash',17)}</button></div>`).join(''):'<p class="mut">Nothing logged yet. A run, a ride or a walk counts: tap Log cardio.</p>'}</section></div>
  <div class="stack"><section class="card p-move"><h2>Personal bests</h2>${fast?`<div class="rs"><div><b>Fastest run pace</b><small>${relDay(fast.date)} · ${fast.km} km</small></div><span class="num">${pace(fast)}</span></div><div class="rs"><div><b>Longest run</b><small>${relDay(far.date)}</small></div><span class="num">${far.km} km</span></div>`:'<p class="mut">Log a run and your bests show up here.</p>'}</section>
   <section class="card p-move"><h2>This week</h2><div class="stats"><div class="stat"><b class="num">${cw.km.toFixed(1).replace(/\.0$/,'')}</b><small>km</small></div><div class="stat"><b class="num">${cw.min}</b><small>minutes</small></div><div class="stat"><b class="num">${cardioWeek(W[7].k).length}</b><small>sessions</small></div></div><p class="hint">Aim for 150 active minutes a week. Easy effort counts.</p></section></div></div>`};
 Object.assign(ACT,{
@@ -3875,7 +3886,8 @@ const TPL=[
  {k:'new',n:'Beginner full body',d:'Easy to learn, light on kit.',ex:[['goblet',3,'8-12'],['db_press',3,'8-12'],['db_row',3,'8-12'],['glute_bridge',3,'10-15'],['plank',3,'20-40']]},
  {k:'bw',n:'No kit',d:'Bodyweight only, at home or in a hotel.',ex:[['pushup',4,'8-15'],['bw_squat',4,'15-20'],['lunge',3,'10-12'],['dip',3,'6-12'],['glute_bridge',3,'15-20'],['plank',3,'30-60']]}
 ].map(t=>({...t,ex:t.ex.map(e=>Array.isArray(e)?{id:e[0],s:e[1],r:e[2]}:e).filter(e=>EXI[e.id])}));
-function templatesCard(){return `<section class="card p-move"><h2>Templates<small>${TPL.length}</small></h2>${TPL.map(t=>`<div class="rs tpl${t.sp?' sp':''}"><div><b>${esc(t.n)}${t.sp?' <span class="chip tfc">Special</span>':''}</b><small>${esc(t.d)} ${t.ex.length} exercises · about ${estMin(t)} min</small></div><div class="tpa"><button class="btn sm" data-a="tplgo" data-k="${t.k}" aria-label="Start ${esc(t.n)}">${ico('play',16)}Start</button><button class="btn sm ghost" data-a="tplsave" data-k="${t.k}" aria-label="Add ${esc(t.n)} to my workouts">Save</button></div></div>`).join('')}</section>`}
+const tplMus=t=>{const c={};t.ex.forEach(e=>{const m=EXI[e.id].m;c[m]=(c[m]||0)+e.s});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])};
+function templatesCard(){return `<section class="card p-move"><h2>Templates<small>${TPL.length}</small></h2><div class="tcar" tabindex="0" aria-label="Template workouts. Scroll sideways.">${TPL.map(t=>`<article class="tc${t.sp?' sp':''}"><div class="tcm">${tplMus(t).map(mIcon).join('')}</div><h3>${esc(t.n)}${t.sp?' <span class="chip tfc">Special</span>':''}</h3><p>${esc(t.d)}</p><small class="num">${t.ex.length} exercises · about ${estMin(t)} min</small><div class="tpa"><button class="btn sm pri" data-a="tplgo" data-k="${t.k}" aria-label="Start ${esc(t.n)}">${ico('play',16)}Start</button><button class="btn sm ghost" data-a="tplsave" data-k="${t.k}" aria-label="Add ${esc(t.n)} to my workouts">Save</button></div></article>`).join('')}</div></section>`}
 Object.assign(ACT,{
  tplgo(d){const t=TPL.find(x=>x.k===d.k);if(t)newSession(t.n,null,t.ex)},
  tplsave(d){const t=TPL.find(x=>x.k===d.k);if(!t)return;const k='t'+t.k+uid().slice(0,3);S.lift.tpl[k]={name:t.n,ex:t.ex.map(e=>({...e}))};save();paint();toast(`<b>Saved</b><span>${esc(t.n)} is in Your workouts</span>`,'move')}});
@@ -3902,6 +3914,21 @@ PAGES.log=()=>{const t=fuelTot(),pl=Math.round(Math.max(0,S.set.p-t.p)),mn=SL.me
  <div class="sbar"><label class="vh" for="slq">Search for a food</label><span class="sbi">${ico('search',18)}</span><input class="inp" id="slq" type="search" autocomplete="off" placeholder="Search for a food" value="${esc(SL.q)}"><button class="ib sbd" data-a="mealnew" aria-label="Type a whole meal">${ico('edit',18)}</button></div></div>`};
 Object.assign(ACT,{fview(d){S.set.fview=d.v;save();paint()},slclose(){SL.q='';SL.f=null;SL.amt='';paint()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='slq'){const c=$('#slcard');c&&(c.hidden=!(SL.q.trim().length>=2||SL.f))}});
+
+/* Workout page, in the spirit of Areviax's Forge: what is ready to train, a quick cardio and sport log with rulers, and your recent sessions. */
+const rulr=(id,min,max,step,val,unit,k,tk)=>`<div class="rulr"><div class="rb"><b class="num">${val}</b><i>${unit}</i></div><input class="rng rl" type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-cq="${k}" style="--p:${(val-min)/(max-min)*100}%" aria-label="${unit}"><div class="rk" style="--n:${(max-min)/(tk||step)}"></div></div>`;
+const CQ={s:'run',i:'Moderate',m:30,k:5},CQD=['run','ride','swim','row','walk','hike'],CQS=['run','ride','swim','row','walk','hike','football','basketball','tennis','boxing','rope','hiit'];
+function cardioQuick(){if(S.lift.active)return '';const dist=CQD.includes(CQ.s);
+ return `<section class="card p-move" id="cqc"><h2>Cardio and sport<small>${cardioMin()} min today</small></h2><div class="chips scroll" role="group" aria-label="Sport">${CQS.map(k=>`<button class="chip n ${CQ.s===k?'on':''}" data-a="cqs" data-k="${k}" aria-pressed="${CQ.s===k}">${CT[k][0]}</button>`).join('')}</div>
+ <div class="cqr${dist?' two':''}"><div><small>Time</small>${rulr('cq-m',5,120,5,CQ.m,'min','m')}</div>${dist?`<div><small>Distance</small>${rulr('cq-k',0,42,.5,CQ.k,'km','k',2)}</div>`:''}</div>
+ <div class="seg sm" role="group" aria-label="Intensity">${['Easy','Moderate','Hard'].map(n=>`<button class="${CQ.i===n?'on':''}" data-a="cqi" data-k="${n}" aria-pressed="${CQ.i===n}">${n}</button>`).join('')}</div><button class="btn pri" style="width:100%;margin-top:12px" data-a="cqlog">Log session</button></section>`}
+function readCard(){if(S.lift.active)return '';const r=recovery();return `<section class="card p-move"><h2>Ready to train<small>tap to build around</small></h2><div class="mtg">${MUSCLES.map(m=>{const x=r[m],c=x.pct>=.85?'var(--move)':x.pct>=.55?'var(--now)':'var(--mut)';return `<button class="mt" data-a="rdgo" data-m="${m}" aria-label="${MNAME[m]}, ${x.pct>=.85?'ready':Math.round(Math.min(1,x.pct)*100)+'% recovered'}">${mIcon(m)}<span>${MNAME[m]}</span><i class="mtr" style="--p:${Math.round(Math.min(1,x.pct)*100)}%;--c:${c}"></i></button>`}).join('')}</div></section>`}
+function recentCard(){const L=[...S.lift.sessions].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at).slice(0,4);return `<section class="card p-move"><h2>Recent sessions<a class="lk" href="#/history">See all</a></h2>${L.length?L.map(x=>`<div class="rs"><div><b>${esc(x.name)}</b><small>${relDay(x.date)} · ${x.dur} min · ${volTxt(x.vol)}${x.prs&&x.prs.length?' · '+x.prs.length+' PR':''}</small></div></div>`).join(''):'<p class="mut">Nothing yet. Finish a workout and it shows here.</p>'}<button class="btn sm ghost" style="margin-top:10px" data-a="pastnew">${ico('clock',16)}Forgot to log one?</button></section>`}
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('.rng.rl')){const b=t.closest('.rulr').querySelector('.rb b');b&&(b.textContent=(+t.value)%1?(+t.value).toFixed(1):t.value);t.style.setProperty('--p',((t.value-t.min)/(t.max-t.min)*100)+'%');if(t.dataset.cq)CQ[t.dataset.cq]=+t.value}});
+Object.assign(ACT,{
+ cqs(d){CQ.s=d.k;paint()},cqi(d){CQ.i=d.k;paint()},
+ cqlog(){const dist=CQD.includes(CQ.s);S.cardio.push({id:uid(),date:todayStr(),type:CQ.s,km:dist?CQ.k:0,min:CQ.m,eff:CQ.i});save();paint();toast(`<b>${CT[CQ.s][0]} logged</b><span>${CQ.m} min${dist&&CQ.k?' · '+CQ.k+' km':''} · ${CQ.i.toLowerCase()}</span>`,'move')},
+ rdgo(d){closeModal();dzInit();DES.mus=[d.m];DES.seed++;dzRegen();dzDraw()}});
 
 /* shell: router, the mode bar, page links, events, ticker */
 const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M14 2.200 26.500 9H1.500z"/><rect x="3" y="10.200" width="22" height="1.800" rx=".4"/><rect x="4.200" y="13.200" width="2.200" height="10"/><rect x="8.550" y="13.200" width="2.200" height="10"/><rect x="12.900" y="13.200" width="2.200" height="10"/><rect x="17.250" y="13.200" width="2.200" height="10"/><rect x="21.600" y="13.200" width="2.200" height="10"/><rect x="2" y="24.200" width="24" height="2.200" rx=".4"/></svg>';
