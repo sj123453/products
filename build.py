@@ -15,6 +15,9 @@ def assets():
 def cat(pattern): return "\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(os.path.join(root, pattern))))
 html = open(os.path.join(root, "src/index.html"), encoding="utf-8").read()
 out = html.replace("/*STYLES*/", cat("src/styles/*.css")).replace("/*SCRIPTS*/", assets()+"\n"+cat("src/scripts/*.js"))
+lp = os.path.join(root, "src/landing/index.html")
+if os.path.exists(lp) and "--check" not in sys.argv:
+    open(os.path.join(root, "landing.html"), "w", encoding="utf-8").write(open(lp, encoding="utf-8").read().replace("/*FONT*/", open(os.path.join(root, "src/styles/00-font.css"), encoding="utf-8").read()))
 dest = os.path.join(root, "index.html")
 if "--check" in sys.argv:
     cur = open(dest, encoding="utf-8").read() if os.path.exists(dest) else ""

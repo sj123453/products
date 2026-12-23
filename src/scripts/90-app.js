@@ -1,5 +1,5 @@
 /* shell: router, the mode bar, page links, events, ticker */
-const LOGO='<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="3.600" height="14" rx="1.200"/><rect x="6.400" y="5" width="3.600" height="18" rx="1.200"/><rect x="11.800" y="2" width="3.600" height="21" rx="1.200"/><rect x="17.200" y="6" width="3.600" height="17" rx="1.200"/><rect x="22.600" y="11" width="3.600" height="12" rx="1.200"/></svg>';
+const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M14 2.200 26.500 9H1.500z"/><rect x="3" y="10.200" width="22" height="1.800" rx=".4"/><rect x="4.200" y="13.200" width="2.200" height="10"/><rect x="8.550" y="13.200" width="2.200" height="10"/><rect x="12.900" y="13.200" width="2.200" height="10"/><rect x="17.250" y="13.200" width="2.200" height="10"/><rect x="21.600" y="13.200" width="2.200" height="10"/><rect x="2" y="24.200" width="24" height="2.200" rx=".4"/></svg>';
 const base=r=>r==='home'?'plan':modeOf(r)||lastMode;
 const pillOf=r=>r==='home'?'home':modeOf(r)||lastMode;
 const showRail=r=>r!=='session'&&(modeOf(r)==='plan'||S.railOn);
