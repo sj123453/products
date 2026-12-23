@@ -1222,6 +1222,12 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 #cqc .chips.scroll{margin:0 -4px;padding:0 4px 4px}
 @media(max-width:420px){.cqr.two{gap:8px}.rb b{font-size:28px}}
 
+/* Fuel extras: supplements, why these numbers, catch-up */
+.supf{display:flex;gap:8px;margin-top:12px}.supf .inp{flex:1;min-width:0;height:44px}.supf .btn{min-height:44px}
+.why{margin-top:16px;border-top:1px solid var(--hair);padding-top:4px}.why>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:650;color:var(--mut);list-style:none}.why>summary::-webkit-details-marker{display:none}.why>summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--dim)}.why[open]>summary::after{content:"\2212"}
+.why p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--mut)}.why p b{color:var(--ink)}
+.catch .rs small{display:block}.catch h2 small{display:block;font-weight:500;margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -3905,9 +3911,9 @@ function fuelWeek(){const g=S.set.kcal,W=Array.from({length:7},(_,i)=>{const d=a
 const mealsCard2=()=>`<section class="card"><h2>Today’s meals<small class="num">${MEALS.reduce((a,[k])=>a+S.d.meals[k].length,0)} logged</small></h2>${MEALS.map(([k,n])=>{const it=S.d.meals[k];return `<div class="meal"><h3>${n}<small class="num">${it.reduce((a,x)=>a+x.k,0)} kcal</small><button class="madd" data-a="mealadd" data-m="${k}" aria-label="Add to ${n.toLowerCase()}">${ico('plus',16)}</button></h3>${it.map(x=>`<div class="it"><span>${esc(x.n)}</span><small class="num">${x.k} kcal · ${x.p} g P</small><button class="ib" style="width:44px;height:44px;border:0;background:none" data-a="fdel" data-m="${k}" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">${ico('x',16)}</button></div>`).join('')}</div>`}).join('')}</section>`;
 PAGES.log=()=>{const t=fuelTot(),pl=Math.round(Math.max(0,S.set.p-t.p)),mn=SL.meal&&MEALS.find(x=>x[0]===SL.meal),open=SL.q.trim().length>=2||!!SL.f;
  return `${dayHead({k:'Fuel · Food log',big:'Today',status:'',cls:'p-fuel',nav:railBtn()})}${linkLine('fuel')}
- <div class="grid g21"><div class="stack"><section class="card nut p-fuel"><div class="nuth"><h2>Nutrition</h2><div class="seg sm" role="group" aria-label="Show">${[['con','Consumed'],['rem','Remaining']].map(([k,n])=>`<button class="${FVIEW()===k?'on':''}" data-a="fview" data-v="${k}" aria-pressed="${FVIEW()===k}">${n}</button>`).join('')}</div></div>${fuelGauge()}${fuelMacros()}</section>
+ <div class="grid g21"><div class="stack"><section class="card nut p-fuel"><div class="nuth"><h2>Nutrition</h2><div class="seg sm" role="group" aria-label="Show">${[['con','Consumed'],['rem','Remaining']].map(([k,n])=>`<button class="${FVIEW()===k?'on':''}" data-a="fview" data-v="${k}" aria-pressed="${FVIEW()===k}">${n}</button>`).join('')}</div></div>${fuelGauge()}${fuelMacros()}${fuelWhy()}</section>
   ${mealsCard2()}</div>
- <div class="stack"><section class="card"><h2>This week<small>kcal a day</small></h2>${fuelWeek()}</section>${waterCard()}
+ <div class="stack">${catchCard()}<section class="card"><h2>This week<small>kcal a day</small></h2>${fuelWeek()}</section>${waterCard()}${suppCard()}
   <section class="card"><h2>Quick add</h2><div class="qa">${FOODQ.map((f,i)=>`<button class="chip" data-a="qadd" data-i="${i}">+ ${f[0]} · ${f[1]}</button>`).join('')}</div>${pl>0?`<p class="hint" style="margin-top:12px">${pl} g of protein to go. Greek yoghurt plus a shake is about 45 g.</p><button class="btn sm" style="margin-top:10px" data-a="combo">${ico('plus',16)}Add both</button>`:''}</section></div></div>
  <div class="sbsp"></div>
  <div class="sbw"><section class="card ssheet p-fuel" id="slcard" ${open?'':'hidden'}><h2>${mn?'Add to '+mn[1].toLowerCase():'Add food'}<button class="ib" data-a="slclose" aria-label="Close search">${ico('x',18)}</button></h2><div id="slres">${slRes()}</div><div id="slsel">${slSel()}</div></section>
@@ -3929,6 +3935,21 @@ Object.assign(ACT,{
  cqs(d){CQ.s=d.k;paint()},cqi(d){CQ.i=d.k;paint()},
  cqlog(){const dist=CQD.includes(CQ.s);S.cardio.push({id:uid(),date:todayStr(),type:CQ.s,km:dist?CQ.k:0,min:CQ.m,eff:CQ.i});save();paint();toast(`<b>${CT[CQ.s][0]} logged</b><span>${CQ.m} min${dist&&CQ.k?' · '+CQ.k+' km':''} · ${CQ.i.toLowerCase()}</span>`,'move')},
  rdgo(d){closeModal();dzInit();DES.mus=[d.m];DES.seed++;dzRegen();dzDraw()}});
+
+/* Fuel extras ported from Areviax: a supplements checklist, "why these numbers", and a catch-up prompt when you are behind on calories. */
+const SUPD=['Multivitamin','Fish oil','Vitamin D','Magnesium','Creatine','Zinc','Probiotic'];
+const supC=()=>S.fu.sup||(S.fu.sup=[]),supT=()=>S.d.sup||(S.d.sup=[]);
+function suppCard(){const all=[...SUPD,...supC()],t=supT();return `<section class="card p-fuel"><h2>Supplements<small class="num">${t.length} today</small></h2><div class="chips">${all.map(n=>`<button class="chip n ${t.includes(n)?'on':''}" data-a="supt" data-n="${esc(n)}" aria-pressed="${t.includes(n)}">${t.includes(n)?'✓ ':''}${esc(n)}</button>`).join('')}</div><form class="supf" data-f="supadd"><label class="vh" for="sup-n">Add another</label><input class="inp" id="sup-n" name="n" maxlength="24" placeholder="Add another, like Krill oil" autocomplete="off"><button class="btn sm" type="submit">Add</button></form></section>`}
+function fuelWhy(){const g=S.fu.goal&&GOALS[S.fu.goal],bw=S.lift.bw||70,m=S.fu.maint||S.set.kcal,d=g?Math.round(g[2]*100):0;
+ return `<details class="why"><summary>Why these numbers?</summary><p><b>Calories, ${S.set.kcal.toLocaleString()}.</b> ${g?`Your Diet goal is ${esc(g[0].toLowerCase())} (${esc(g[1].toLowerCase())}), which puts you ${d===0?'right at':Math.abs(d)+'% '+(d>0?'above':'below')} your maintenance of about ${m.toLocaleString()} kcal.`:'This is the number you set in Settings.'}</p><p><b>Protein, ${S.set.p} g.</b> About ${(S.set.p/bw).toFixed(1)} g for every kg you weigh (${dw(bw)} ${U()}). Training breaks muscle down and protein is what rebuilds it.</p><p><b>Carbs and fat.</b> Fat takes about a quarter of your calories. Carbs fill the rest and fuel your training.</p><p class="fn">Change them in Settings, or let the Diet tab suggest numbers from your goal.</p></details>`}
+const CATCH=[...FOODQ,['Peanut butter toast',320,12,30,16],['Oats and milk',380,16,56,9],['Handful of nuts',180,6,6,16],['Pasta, large bowl',620,22,110,8],['Cheese sandwich',420,20,38,20],['Smoothie',300,12,50,5]];
+function catchOpts(gap){const o=[];CATCH.forEach((a,i)=>{o.push({k:a[1],i:[i],n:a[0]});CATCH.forEach((b,j)=>{if(j>i)o.push({k:a[1]+b[1],i:[i,j],n:a[0]+' + '+b[0]})})});return o.filter(x=>x.k<=gap+120&&x.k>=gap*.55).sort((a,b)=>Math.abs(a.k-gap)-Math.abs(b.k-gap)||a.i.length-b.i.length).slice(0,3)}
+function catchCard(){const t=fuelTot(),gap=Math.round(S.set.kcal-t.k),h=new Date().getHours();if(h<16||gap<350||lowOn())return '';const o=catchOpts(gap);if(!o.length)return '';
+ return `<section class="card catch p-fuel"><h2>${gap.toLocaleString()} kcal to go<small>a few easy ways to close it</small></h2>${o.map(x=>`<div class="rs"><div><b>${esc(x.n)}</b><small class="num">${x.k} kcal · ${x.i.reduce((s,i)=>s+CATCH[i][2],0)} g protein</small></div><button class="btn sm" data-a="cuadd" data-i="${x.i.join(',')}" aria-label="Add ${esc(x.n)}">${ico('plus',16)}Add</button></div>`).join('')}</section>`}
+Object.assign(ACT,{
+ supt(d){const t=supT(),i=t.indexOf(d.n);i<0?t.push(d.n):t.splice(i,1);save();paint()},
+ cuadd(d,t){const names=[];d.i.split(',').forEach(i=>{const x=CATCH[+i];addFood(defMeal(),x);names.push(x[0])});update(t);toast(`<b>Added</b><span>${esc(names.join(' + '))}</span>`,'fuel')}});
+Object.assign(FORM,{supadd(f){const n=(new FormData(f).get('n')||'').trim().slice(0,24);if(!n)return;if(![...SUPD,...supC()].some(x=>x.toLowerCase()===n.toLowerCase()))supC().push(n);const t=supT();if(!t.includes(n))t.push(n);save();paint()}});
 
 /* shell: router, the mode bar, page links, events, ticker */
 const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M14 2.200 26.500 9H1.500z"/><rect x="3" y="10.200" width="22" height="1.800" rx=".4"/><rect x="4.200" y="13.200" width="2.200" height="10"/><rect x="8.550" y="13.200" width="2.200" height="10"/><rect x="12.900" y="13.200" width="2.200" height="10"/><rect x="17.250" y="13.200" width="2.200" height="10"/><rect x="21.600" y="13.200" width="2.200" height="10"/><rect x="2" y="24.200" width="24" height="2.200" rx=".4"/></svg>';
