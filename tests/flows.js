@@ -32,9 +32,10 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   await go('history');ok(await p.locator('.hs').count()===n0+1,name+': history lists the new workout');
   await go('progress');ok(await p.locator('.rkt').count()===4&&await p.locator('.lc').count()===1,name+': ranks and exercise chart render');
   // Builder
-  await go('workout');await p.locator('[data-a=build]').first().click();await p.locator('.chip[data-k=legs]').click();ok(await p.locator('.dzr').count()>=3,name+': designer builds a leg session');await p.locator('[data-a=dzmp]').click();await p.locator('[data-a=dzmus][data-m=biceps]').click();ok(await p.locator('.dzr').count()>=2,name+': designer follows picked muscles');await p.locator('.chip[data-k=legs]').click();await p.locator('[data-a=dzgo]').click();await p.waitForSelector('.sess');
+  await go('workout');await p.locator('[data-a=build]').first().click();await p.locator('.chip[data-k=legs]').click();ok(await p.locator('.dzr').count()>=3,name+': designer builds a leg session');ok(await p.locator('.mtg .mt').count()===10&&await p.locator('.rng').count()===1&&await p.locator('.eqg .eq').count()===7,name+': designer has muscle tiles, a time slider and kit tiles');await p.locator('[data-a=dzmus][data-m=biceps]').click();ok(await p.locator('.dzr').count()>=2,name+': designer follows picked muscles');await p.locator('.chip[data-k=legs]').click();await p.locator('[data-a=dzgo]').click();await p.waitForSelector('.sess');
   ok((await S()).lift.active.ex.some(e=>['squat','leg_press','goblet','rdl','leg_curl','lunge','leg_ext','hip_thrust','calf','glute_bridge'].includes(e.id)),name+': builder makes a legs session');
   await p.evaluate(()=>{S.lift.active=null;save()});
+  await go('workout');ok(await p.locator('.tpl').count()>=10,name+': templates listed');await p.evaluate(()=>ACT.tplgo({k:'tf'}));await p.waitForSelector('.sess');ok((await S()).lift.active.ex.every(e=>e.tf&&e.sets[e.sets.length-1].dp),name+': Till failure is all failure sets with a drop set last');ok(await p.locator('.sr.dpr').count()>=5,name+': drop rows shown');await p.evaluate(()=>{S.lift.active=null;save()});
   // Routine: set today to rest
   await go('workout');await p.locator('.wc.td').click();await p.locator('.opt',{hasText:'Rest day'}).click();
   ok((await S()).lift.week[(await p.evaluate(()=>dow()))]===null,name+': routine day changed to rest');
