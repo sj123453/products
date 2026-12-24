@@ -17,6 +17,7 @@ styles/features/home-for-everyone.css
 styles/features/diagrams-and-fuel-dashboard.css
 styles/features/workout-extras.css
 styles/features/fuel-extras.css
+styles/features/tidy.css
 
 scripts/move/lift-data.js
 scripts/move/lift-more.js
@@ -55,4 +56,5 @@ scripts/move/templates.js
 scripts/fuel/food-log.js
 scripts/move/workout-extras.js
 scripts/fuel/fuel-extras.js
+scripts/core/accordion.js
 scripts/core/app.js

@@ -1168,10 +1168,10 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .micon{width:34px;height:36px;object-fit:contain;display:block}.eicon{width:40px;height:40px;object-fit:contain;display:block}
 .bf small em{font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;color:var(--dim);margin-left:6px}
 .mtg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
-.mt{display:grid;justify-items:center;gap:4px;padding:8px 2px 9px;border-radius:14px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;position:relative;min-height:84px}
-.mt span{font-size:11.5px;font-weight:650;line-height:1.1}.mt.on{border-color:var(--c,var(--move));background:color-mix(in srgb,var(--move) 14%,var(--card))}
+.mtile{display:grid;justify-items:center;gap:4px;padding:8px 2px 9px;border-radius:14px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;position:relative;min-height:84px}
+.mtile span{font-size:11.5px;font-weight:650;line-height:1.1}.mtile.on{border-color:var(--c,var(--move));background:color-mix(in srgb,var(--move) 14%,var(--card))}
 .mtr{position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:2px;background:var(--line2);overflow:hidden}.mtr::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c);border-radius:2px}
-.mt .micon{margin-bottom:5px}
+.mtile .micon{margin-bottom:5px}
 .dzla{display:flex;gap:14px;margin-top:8px}.dzla .lk{font-size:13px}
 .dzbig{display:flex;align-items:baseline;justify-content:space-between}.dzbig b{font-size:34px;letter-spacing:-.02em}.dzbig b i{font-size:15px;font-style:normal;color:var(--mut);font-weight:600}
 .rng{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;--p:50%;cursor:pointer;margin:4px 0 0}
@@ -1187,9 +1187,9 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .eq span{font-size:11.5px;font-weight:650;line-height:1.15}.eq.on{border-color:var(--move);background:color-mix(in srgb,var(--move) 14%,var(--card))}.eq svg{opacity:.7}
 .dzmo{margin:4px 0 8px;border-top:1px solid var(--hair);padding-top:8px}.dzmo>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;font-size:14px;color:var(--mut);list-style:none}.dzmo>summary::-webkit-details-marker{display:none}.dzmo>summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--dim)}.dzmo[open]>summary::after{content:"\2212"}
 .dzr{grid-template-columns:auto minmax(0,1fr) auto auto}.dzr .dzk{width:38px;height:38px;font-size:20px;letter-spacing:.1em}.dzb[hidden]{display:none}.dzr .dzs{grid-column:auto}
-@media(max-width:700px){.dzr{grid-template-columns:auto minmax(0,1fr) auto}.dzr .dzk{grid-column:3;grid-row:1}.dzr .dzs{grid-column:2/-1;grid-row:2;justify-content:flex-start}.mt{min-height:80px}.eq{min-height:74px}}
-.mt span{font-size:11px;letter-spacing:-.01em}
-@media(max-width:700px){.dz2{grid-template-columns:1fr;gap:10px}.mt span{font-size:10.5px}}
+@media(max-width:700px){.dzr{grid-template-columns:auto minmax(0,1fr) auto}.dzr .dzk{grid-column:3;grid-row:1}.dzr .dzs{grid-column:2/-1;grid-row:2;justify-content:flex-start}.mtile{min-height:80px}.eq{min-height:74px}}
+.mtile span{font-size:11px;letter-spacing:-.01em}
+@media(max-width:700px){.dz2{grid-template-columns:1fr;gap:10px}.mtile span{font-size:10.5px}}
 .tpl{align-items:flex-start}.tpl small{display:block;line-height:1.35;margin-top:2px}.tpa{display:flex;gap:6px;flex:none}.tpa .btn{min-height:40px}
 .chip.tfc{height:20px;min-height:0;padding:0 8px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--move);color:#000;vertical-align:2px;margin-left:6px}
 .rs.sp{border-left:3px solid var(--move);padding-left:10px}
@@ -1227,6 +1227,17 @@ html[data-route=home] .tabbar~.qfab{bottom:20px}
 .why{margin-top:16px;border-top:1px solid var(--hair);padding-top:4px}.why>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:650;color:var(--mut);list-style:none}.why>summary::-webkit-details-marker{display:none}.why>summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--dim)}.why[open]>summary::after{content:"\2212"}
 .why p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--mut)}.why p b{color:var(--ink)}
 .catch .rs small{display:block}.catch h2 small{display:block;font-weight:500;margin-top:2px}
+
+
+/* tidy screens: folded sections on long pages, one-row muscle strip on phones */
+.card.accc{padding-top:6px;padding-bottom:6px}
+details.acc>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center}details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary>h2{margin:0;flex:1;min-width:0}
+details.acc>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-3px 6px 0 12px;transition:transform .2s}
+details.acc[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+details.acc[open]{padding-bottom:12px}details.acc[open]>summary{margin-bottom:6px}
+@media(max-width:700px){.mtg.rdy{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;padding:2px 2px 6px;margin:6px -4px 0;scrollbar-width:none}.mtg.rdy::-webkit-scrollbar{display:none}.mtg.rdy .mtile{flex:0 0 76px;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){details.acc>summary::after{transition:none}}
 
 </style>
 </head>
@@ -3657,7 +3668,7 @@ function dzDraw(){DES.res.forEach(x=>{if(DES.tf){x.tf=1;x.r='to failure'}else if
 const dzChip=(a,g,k,n,on,x)=>`<button class="chip n ${on?'on':''}" data-a="${a}" data-g="${g}" data-k="${k}" aria-pressed="${on}">${n}</button>`;
 function dzHTML(){const o=DES,r=recovery(),ex=o.res,sets=ex.reduce((a,x)=>a+x.s,0),est=estMin({ex}),fav=dzFav(),cov={};ex.forEach(x=>{const L=EXI[x.id];cov[L.m]=(cov[L.m]||0)+x.s;L.s.forEach(m=>cov[m]=(cov[m]||0)+x.s*.5)});
  const tired=Object.keys(cov).filter(m=>r[m].pct<.55&&cov[m]>=2),diff=est-o.mins;
- const effM=dzMus(o),mt=m=>{const x=r[m],on=effM.includes(m),c=x.pct>=.85?'var(--move)':x.pct>=.55?'var(--now)':'var(--mut)';return `<button class="mt ${on?'on':''}" data-a="dzmus" data-m="${m}" aria-pressed="${on}" aria-label="${MNAME[m]}, ${x.pct>=.85?'ready':Math.round(Math.min(1,x.pct)*100)+'% recovered'}">${mIcon(m)}<span>${MNAME[m]}</span><i class="mtr" style="--p:${Math.round(Math.min(1,x.pct)*100)}%;--c:${c}"></i></button>`},mrow=m=>{const x=r[m],on=o.mus.includes(m);return `<button class="chip n dzm ${on?'on':''}" data-a="dzmus" data-m="${m}" aria-pressed="${on}"><i class="dzd" style="--c:${x.pct>=.85?'var(--move)':x.pct>=.55?'var(--now)':'var(--mut)'}"></i>${MNAME[m]}<small>${x.pct>=.85?'ready':Math.round(x.pct*100)+'%'}</small></button>`};
+ const effM=dzMus(o),mt=m=>{const x=r[m],on=effM.includes(m),c=x.pct>=.85?'var(--move)':x.pct>=.55?'var(--now)':'var(--mut)';return `<button class="mtile ${on?'on':''}" data-a="dzmus" data-m="${m}" aria-pressed="${on}" aria-label="${MNAME[m]}, ${x.pct>=.85?'ready':Math.round(Math.min(1,x.pct)*100)+'% recovered'}">${mIcon(m)}<span>${MNAME[m]}</span><i class="mtr" style="--p:${Math.round(Math.min(1,x.pct)*100)}%;--c:${c}"></i></button>`},mrow=m=>{const x=r[m],on=o.mus.includes(m);return `<button class="chip n dzm ${on?'on':''}" data-a="dzmus" data-m="${m}" aria-pressed="${on}"><i class="dzd" style="--c:${x.pct>=.85?'var(--move)':x.pct>=.55?'var(--now)':'var(--mut)'}"></i>${MNAME[m]}<small>${x.pct>=.85?'ready':Math.round(x.pct*100)+'%'}</small></button>`};
  return `<h2>Design a workout<button class="ib" data-a="mclose" aria-label="Close">${ico('x',18)}</button></h2>
  <div class="bf"><small>Focus</small><div class="chips scroll">${Object.entries(SESSION_TYPES).map(([k,t])=>dzChip('dzset','type',k,t.n,!o.mus.length&&o.type===k)).join('')}</div></div>
  <div class="bf"><small>Muscles <em>tap to change. The bar shows how recovered each one is</em></small><div class="mtg">${MUSCLES.map(mt).join('')}</div><div class="dzla">${o.rd.length?'<button class="lk" data-a="dzready">Use my ready muscles</button>':''}${o.mus.length?'<button class="lk" data-a="dzclr">Back to '+esc(SESSION_TYPES[o.type].n)+'</button>':''}</div></div>
@@ -3928,7 +3939,7 @@ function cardioQuick(){if(S.lift.active)return '';const dist=CQD.includes(CQ.s);
  return `<section class="card p-move" id="cqc"><h2>Cardio and sport<small>${cardioMin()} min today</small></h2><div class="chips scroll" role="group" aria-label="Sport">${CQS.map(k=>`<button class="chip n ${CQ.s===k?'on':''}" data-a="cqs" data-k="${k}" aria-pressed="${CQ.s===k}">${CT[k][0]}</button>`).join('')}</div>
  <div class="cqr${dist?' two':''}"><div><small>Time</small>${rulr('cq-m',5,120,5,CQ.m,'min','m')}</div>${dist?`<div><small>Distance</small>${rulr('cq-k',0,42,.5,CQ.k,'km','k',2)}</div>`:''}</div>
  <div class="seg sm" role="group" aria-label="Intensity">${['Easy','Moderate','Hard'].map(n=>`<button class="${CQ.i===n?'on':''}" data-a="cqi" data-k="${n}" aria-pressed="${CQ.i===n}">${n}</button>`).join('')}</div><button class="btn pri" style="width:100%;margin-top:12px" data-a="cqlog">Log session</button></section>`}
-function readCard(){if(S.lift.active)return '';const r=recovery();return `<section class="card p-move"><h2>Ready to train<small>tap to build around</small></h2><div class="mtg">${MUSCLES.map(m=>{const x=r[m],c=x.pct>=.85?'var(--move)':x.pct>=.55?'var(--now)':'var(--mut)';return `<button class="mt" data-a="rdgo" data-m="${m}" aria-label="${MNAME[m]}, ${x.pct>=.85?'ready':Math.round(Math.min(1,x.pct)*100)+'% recovered'}">${mIcon(m)}<span>${MNAME[m]}</span><i class="mtr" style="--p:${Math.round(Math.min(1,x.pct)*100)}%;--c:${c}"></i></button>`}).join('')}</div></section>`}
+function readCard(){if(S.lift.active)return '';const r=recovery();return `<section class="card p-move"><h2>Ready to train<small>tap to build around</small></h2><div class="mtg rdy">${MUSCLES.map(m=>{const x=r[m],c=x.pct>=.85?'var(--move)':x.pct>=.55?'var(--now)':'var(--mut)';return `<button class="mtile" data-a="rdgo" data-m="${m}" aria-label="${MNAME[m]}, ${x.pct>=.85?'ready':Math.round(Math.min(1,x.pct)*100)+'% recovered'}">${mIcon(m)}<span>${MNAME[m]}</span><i class="mtr" style="--p:${Math.round(Math.min(1,x.pct)*100)}%;--c:${c}"></i></button>`}).join('')}</div></section>`}
 function recentCard(){const L=[...S.lift.sessions].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at).slice(0,4);return `<section class="card p-move"><h2>Recent sessions<a class="lk" href="#/history">See all</a></h2>${L.length?L.map(x=>`<div class="rs"><div><b>${esc(x.name)}</b><small>${relDay(x.date)} · ${x.dur} min · ${volTxt(x.vol)}${x.prs&&x.prs.length?' · '+x.prs.length+' PR':''}</small></div></div>`).join(''):'<p class="mut">Nothing yet. Finish a workout and it shows here.</p>'}<button class="btn sm ghost" style="margin-top:10px" data-a="pastnew">${ico('clock',16)}Forgot to log one?</button></section>`}
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('.rng.rl')){const b=t.closest('.rulr').querySelector('.rb b');b&&(b.textContent=(+t.value)%1?(+t.value).toFixed(1):t.value);t.style.setProperty('--p',((t.value-t.min)/(t.max-t.min)*100)+'%');if(t.dataset.cq)CQ[t.dataset.cq]=+t.value}});
 Object.assign(ACT,{
@@ -3950,6 +3961,16 @@ Object.assign(ACT,{
  supt(d){const t=supT(),i=t.indexOf(d.n);i<0?t.push(d.n):t.splice(i,1);save();paint()},
  cuadd(d,t){const names=[];d.i.split(',').forEach(i=>{const x=CATCH[+i];addFood(defMeal(),x);names.push(x[0])});update(t);toast(`<b>Added</b><span>${esc(names.join(' + '))}</span>`,'fuel')}});
 Object.assign(FORM,{supadd(f){const n=(new FormData(f).get('n')||'').trim().slice(0,24);if(!n)return;if(![...SUPD,...supC()].some(x=>x.toLowerCase()===n.toLowerCase()))supC().push(n);const t=supT();if(!t.includes(n))t.push(n);save();paint()}});
+
+/* Long pages fold their secondary cards into one-line sections (open or closed is remembered). Add a title to ACC_CLOSED to fold a card by default. */
+const ACC_CLOSED={progress:['Lift ranks','Bodyweight','Muscle balance','Trophies','Sleep and your lifts','Consistency'],settings:['Your pillars','Calendar panel','Chat AI','Your data','Coming soon'],review:['How you earned them','Balance this week','Trophies','You','Your best week','90-day focus'],challenges:['Skill ladders','12 milestones'],workout:['Cardio and sport'],protein:['Shake builder','Protein-rich foods']};
+function accordion(page,html){const closed=ACC_CLOSED[page];if(!closed)return html;const t=document.createElement('template');t.innerHTML=html;
+ t.content.querySelectorAll('section.card').forEach(c=>{if(c.parentElement&&c.parentElement.closest('.card'))return;const h=c.querySelector(':scope > h2');if(!h)return;const title=h.firstChild?h.firstChild.textContent.trim():'';if(!closed.includes(title))return;
+  const key=page+'/'+title,pref=(S.set.acc||{})[key],d=document.createElement('details');d.className='acc';d.dataset.k=key;d.open=pref==null?false:!!pref;
+  const s=document.createElement('summary');s.appendChild(h);d.appendChild(s);while(c.firstChild)d.appendChild(c.firstChild);c.appendChild(d);c.classList.add('accc')});
+ return t.innerHTML}
+Object.keys(ACC_CLOSED).forEach(p=>{const f=PAGES[p];if(f)PAGES[p]=(...a)=>accordion(p,f(...a))});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('acc')&&d.dataset.k){(S.set.acc||(S.set.acc={}))[d.dataset.k]=d.open;save()}},true);
 
 /* shell: router, the mode bar, page links, events, ticker */
 const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M14 2.200 26.500 9H1.500z"/><rect x="3" y="10.200" width="22" height="1.800" rx=".4"/><rect x="4.200" y="13.200" width="2.200" height="10"/><rect x="8.550" y="13.200" width="2.200" height="10"/><rect x="12.900" y="13.200" width="2.200" height="10"/><rect x="17.250" y="13.200" width="2.200" height="10"/><rect x="21.600" y="13.200" width="2.200" height="10"/><rect x="2" y="24.200" width="24" height="2.200" rx=".4"/></svg>';

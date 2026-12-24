@@ -1,0 +1,10 @@
+
+/* tidy screens: folded sections on long pages, one-row muscle strip on phones */
+.card.accc{padding-top:6px;padding-bottom:6px}
+details.acc>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center}details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary>h2{margin:0;flex:1;min-width:0}
+details.acc>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-3px 6px 0 12px;transition:transform .2s}
+details.acc[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+details.acc[open]{padding-bottom:12px}details.acc[open]>summary{margin-bottom:6px}
+@media(max-width:700px){.mtg.rdy{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;padding:2px 2px 6px;margin:6px -4px 0;scrollbar-width:none}.mtg.rdy::-webkit-scrollbar{display:none}.mtg.rdy .mtile{flex:0 0 76px;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){details.acc>summary::after{transition:none}}
