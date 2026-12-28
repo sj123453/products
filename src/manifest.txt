@@ -52,6 +52,7 @@ scripts/move/designer.js
 scripts/move/figures.js
 scripts/home/life.js
 scripts/move/muscles.js
+scripts/move/exercise-search.js
 scripts/move/templates.js
 scripts/fuel/food-log.js
 scripts/move/workout-extras.js

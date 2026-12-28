@@ -74,4 +74,10 @@
  X('woodchop','Cable woodchop','core',[],'cable',0,'w','10-15','Pivot through the hips, arms stay long, control the return.');
  X('bike_crunch','Bicycle crunch','core',[],'bodyweight',0,'bw','12-20','Slow elbow to opposite knee. No pulling on the neck.');
  X('mtn_climb','Mountain climber','core',['quads'],'bodyweight',0,'time','20-40','Plank position, drive the knees in fast with a steady back.');
- X('kb_carry','Farmer carry','core',['back','shoulders'],'kettlebell',0,'time','30-60','Walk tall with a heavy bell in each hand. Ribs down.')})();
+ X('kb_carry','Farmer carry','core',['back','shoulders'],'kettlebell',0,'time','30-60','Walk tall with a heavy bell in each hand. Ribs down.');
+ X('assist_dip','Assisted dip','chest',['triceps','shoulders'],'machine',0,'bw','8-12','Kneel on the pad, chest up. Lower until the shoulders are just below the elbows. Log how much help you get as a minus.');
+ X('weighted_pu','Weighted pull-up','back',['biceps'],'bodyweight',1,'bw','4-8','Belt or vest. Start from a dead hang, chin over the bar, lower under control.');
+ X('weighted_dip','Weighted dip','chest',['triceps','shoulders'],'bodyweight',1,'bw','5-10','Belt or vest. Lean slightly forward, lower until the shoulders are just below the elbows.');
+ X('neutral_pu','Neutral-grip pull-up','back',['biceps'],'bodyweight',1,'bw','5-10','Palms facing in. Dead hang to chin over the handles, no kipping.');
+ X('band_pu','Band-assisted pull-up','back',['biceps'],'band',0,'bw','6-10','Loop a band over the bar and under your knee or foot. Thicker band means more help.');
+})();

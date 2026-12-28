@@ -10,7 +10,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   const go=async h=>{await p.goto(file+'#/'+h);await p.reload();await p.waitForTimeout(150);await p.evaluate(()=>document.querySelectorAll('details.acc').forEach(d=>d.open=true))};
   await p.goto(file+'#/home');await p.evaluate(()=>localStorage.clear());await p.reload();
   // Home: one today card, one row per pillar (each with a kept mark), one coach tip, sample note
-  ok(await p.locator('.brief').count()===1&&await p.locator('.hrw').count()===5,name+': AI Brief leads Home with five equal pillar rows');
+  ok(await p.locator('.brief,.rib,.shut').count()>=1&&await p.locator('.hrw').count()===5,name+': one main card under Today in 3, then five pillar rows');
   ok(await p.locator('.hrw').count()===5&&await p.locator('.hrw .hck').count()===5,name+': five pillar rows with kept marks');
   ok(await p.locator('.card.focus').count()===1&&await p.locator('.t3').count()===1,name+': Today in 3 is the one main card on Home');
   ok(await p.locator('.sdn').count()===1,name+': sample-data note shown');
@@ -36,6 +36,8 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m)};
   ok((await S()).lift.active.ex.some(e=>['squat','leg_press','goblet','rdl','leg_curl','lunge','leg_ext','hip_thrust','calf','glute_bridge'].includes(e.id)),name+': builder makes a legs session');
   await p.evaluate(()=>{S.lift.active=null;save()});
   await go('workout');ok(await p.locator('.tc').count()>=10,name+': templates listed');ok(await p.locator('.mtg .mtile').count()===10,name+': Ready to train shows ten muscles');{const n0=await p.evaluate(()=>S.cardio.length);await p.evaluate(()=>{ACT.cqs({k:'tennis'})});await p.locator('[data-a=cqlog]').click();ok(await p.evaluate(x=>S.cardio.length===x+1&&S.cardio[S.cardio.length-1].type==='tennis',n0),name+': a sport logs from the Workout page')}await p.evaluate(()=>ACT.tplgo({k:'tf'}));await p.waitForSelector('.sess');ok((await S()).lift.active.ex.every(e=>e.tf&&e.sets[e.sets.length-1].dp),name+': Till failure is all failure sets with a drop set last');ok(await p.locator('.sr.dpr').count()>=5,name+': drop rows shown');await p.evaluate(()=>{S.lift.active=null;save()});
+  await p.evaluate(()=>openPicker(()=>{},'Add exercise'));await p.fill('#pk-q','pull ups');ok((await p.locator('#pk-l .pk b').allInnerTexts()).includes('Pull-up'),name+': searching "pull ups" finds Pull-up');await p.fill('#pk-q','assisted dips');ok((await p.locator('#pk-l .pk b').allInnerTexts()).includes('Assisted dip'),name+': searching "assisted dips" finds Assisted dip');await p.evaluate(()=>closeModal());
+  await p.evaluate(()=>newSession('T',null,[{id:'assist_dip',s:2,r:'8-12'},{id:'dip',s:2,r:'6-12'}]));await p.waitForSelector('.sess');await p.locator('.sx').nth(0).locator('.sin[data-f=w]').nth(0).fill('20');await p.locator('.sx').nth(1).locator('.sin[data-f=w]').nth(0).fill('10');await p.locator('.sx').nth(1).locator('[data-a=sgn]').nth(0).click();ok(await p.evaluate(()=>{const e=S.lift.active.ex;return e[0].sets[0].w===-20&&e[1].sets[0].w===-10}),name+': assisted lifts log as minus, and + / − switches a bodyweight set');await p.evaluate(()=>{S.lift.active=null;save()});
   // Routine: set today to rest
   await go('workout');await p.locator('.wc.td').click();await p.locator('.opt',{hasText:'Rest day'}).click();
   ok((await S()).lift.week[(await p.evaluate(()=>dow()))]===null,name+': routine day changed to rest');

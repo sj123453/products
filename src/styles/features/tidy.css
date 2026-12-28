@@ -8,3 +8,15 @@ details.acc[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 details.acc[open]{padding-bottom:12px}details.acc[open]>summary{margin-bottom:6px}
 @media(max-width:700px){.mtg.rdy{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;padding:2px 2px 6px;margin:6px -4px 0;scrollbar-width:none}.mtg.rdy::-webkit-scrollbar{display:none}.mtg.rdy .mtile{flex:0 0 76px;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){details.acc>summary::after{transition:none}}
+
+/* logging bodyweight and assisted lifts: a + / − switch, and a one-line hint of what to log */
+.lgh{margin:10px 0 2px;font-size:13px;line-height:1.4;color:var(--mut)}
+.sr.bwrow{grid-template-columns:28px minmax(0,1fr) 104px 58px 48px}
+.wsg{display:flex;align-items:center;gap:4px}.wsg .sin{flex:1;min-width:0;width:100%}
+.sgn{flex:none;width:34px;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);font-size:18px;font-weight:800;cursor:pointer;padding:0}
+@media(max-width:420px){.sr.bwrow{grid-template-columns:24px minmax(0,1fr) 98px 54px 46px}}
+
+/* simpler Home: one slim goal row, quiet footer */
+.gcard{padding-top:14px;padding-bottom:12px}.gcard h2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:17px}.gcard h2 .lk{font-size:13px;font-weight:600}.gcard .chips.scroll{margin:0 -4px;padding:0 4px 2px}
+.t3f{gap:18px;padding-top:6px;border-top:0}.t3f .lk{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:650;color:var(--mut);background:none;border:0;cursor:pointer;padding:0}.t3f .lk.on{color:var(--cx,var(--move))}
+.dq{margin-bottom:10px}

@@ -41,12 +41,27 @@ function chromeUpdate(r){const m=base(r),pm=pillOf(r),mi=pm==='home'?0:MORD.inde
 const PAGETITLE=r=>{const m=modeOf(r);if(!m)return r[0].toUpperCase()+r.slice(1);const t=MODES[m].tabs.find(t=>t[0]===r||(t[3]||[]).includes(r));return MODES[m].n+' · '+t[1]};
 const mIdx=x=>x==='home'?-1:MORD.indexOf(modeOf(x));
 const dirOf=(a,b)=>{const ia=mIdx(a),ib=mIdx(b);if((ia<0&&a!=='home')||(ib<0&&b!=='home'))return 0;if(ia!==ib)return Math.sign(ib-ia);return Math.sign(tabIdx(b)-tabIdx(a))};
+/* Repaint without the flash: when the page is the same, patch what changed instead of replacing everything (images, animations, scroll rows and focus stay as they are). */
+function mAttrs(x,y){for(const a of [...x.attributes])if(!y.hasAttribute(a.name))x.removeAttribute(a.name);for(const a of [...y.attributes])if(x.getAttribute(a.name)!==a.value)x.setAttribute(a.name,a.value)}
+function mKids(a,b){const A=[...a.childNodes],B=[...b.childNodes];
+ for(let i=0;i<B.length;i++){const x=A[i],y=B[i];
+  if(!x){a.appendChild(y.cloneNode(true));continue}
+  if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(y.nodeType===1&&x.id!==y.id)){a.replaceChild(y.cloneNode(true),x);continue}
+  if(y.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}
+  mAttrs(x,y);
+  if(x.dataset&&x.dataset.fig!==undefined&&x.dataset.fig===y.dataset.fig)continue;
+  if(y.nodeName==='INPUT'){if(x.type==='checkbox'||x.type==='radio')x.checked=y.checked;else if(x.value!==y.value)x.value=y.value;continue}
+  if(y.nodeName==='TEXTAREA'){if(x.value!==y.value)x.value=y.value;continue}
+  mKids(x,y);
+  if(y.nodeName==='SELECT'&&x.selectedIndex!==y.selectedIndex)x.selectedIndex=y.selectedIndex}
+ while(a.childNodes.length>B.length)a.removeChild(a.lastChild)}
+function morph(el,html){const t=document.createElement('template');t.innerHTML=html;mKids(el,t.content)}
 function paint(){if(ALIAS[rawRoute()]){location.replace('#/'+ALIAS[rawRoute()]);return}if(MALL.some(m=>!MORD.includes(m)&&MODES[m].tabs.some(t=>t[0]===route()))){location.replace('#/home');return}if(route()==='workout'&&S.lift.active){location.replace('#/session');return}const r=route(),fresh=r!==lastRoute,y=scrollY,m=base(r),cls='p-'+m;
  if(lastRoute==='breathe'&&r!=='breathe')stopBreath();
  if(lastRoute==='focus'&&r!=='focus')stopFocus();
  const dir=fresh&&lastRoute?dirOf(lastRoute,r):0,wide=matchMedia('(min-width:1000px)').matches,sm=fresh&&lastRoute&&pillOf(lastRoute)===pillOf(r),an=!fresh?'':dir===0?'fade':wide?(sm?(dir>0?'dn':'up'):'fade'):(dir>0?'rt':'lf');
  chromeUpdate(r);
- $('#main').innerHTML=`<section class="pg ${cls} ${an}">${PAGES[r]()}</section>`;
+ const html=`<section class="pg ${cls} ${an}">${PAGES[r]()}</section>`,mn=$('#main');if(!fresh&&mn.firstElementChild)morph(mn,html);else mn.innerHTML=html;
  document.title=(r==='home'?'':PAGETITLE(r)+' · ')+'Pentad';
  if(fresh){scrollTo(0,0);closeSheet()}else scrollTo(0,y);lastRoute=r}
 function update(src){settle(src||null);save();paint()}

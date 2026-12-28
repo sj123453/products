@@ -75,7 +75,7 @@ function aiOpen(){const c=ctxNow();_aiRet=document.activeElement;if(!S.chat.leng
   <div class="sug" id="aisug">${aiSugHTML(c)}</div>
   <form class="cin" data-f="chat"><input name="t" placeholder="Ask or tell the assistant" aria-label="Message the assistant" autocomplete="off"><button class="btn pri" type="submit" aria-label="Send">${ico('send',18)}</button></form>
   <details class="aiacc"><summary>What it can see and do</summary><p>It sees your routine, recovery, history, the workout in progress (sets, weights, rest timer), food and water, sleep, mood, goals and your calendar. It can open pages, add calendar events, start a workout, log a set, start the rest timer and log water. It suggests each action as a button and nothing changes until you tap it.</p></details>
-  <p class="aidemo">${PentadAI.live?'Answers come from Claude using only what is in this app. It suggests; you tap to confirm.':'It suggests; you tap to confirm.'}</p></section>`;
+  <p class="aidemo" id="aist">${PentadAI.stateText()}</p></section>`;PentadAI.check().then(()=>{const e=$('#aist');e&&(e.textContent=PentadAI.stateText())});
  document.body.classList.add('aiopen');const a=$('#aichat');a.scrollTop=a.scrollHeight;setTimeout(()=>{const i=$('#ai .cin input');i&&i.focus({preventScroll:true})},60)}
 function aiClose(){$('#ai').innerHTML='';document.body.classList.remove('aiopen');_aiRet&&_aiRet.focus&&_aiRet.focus({preventScroll:true});_aiRet=null}
 document.body.insertAdjacentHTML('beforeend',`<div id="ai"></div><button class="aifab" id="aifab" data-a="aiopen" aria-label="Open assistant">${ico('coach',20)}<span>Assistant</span></button>`);
