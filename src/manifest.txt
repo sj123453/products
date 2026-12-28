@@ -41,6 +41,7 @@ scripts/move/workout-cardio.js
 scripts/plan/today-review.js
 scripts/move/tools.js
 scripts/plan/scheduling.js
+scripts/plan/week-builder.js
 scripts/core/bars.js
 scripts/rest/rain.js
 scripts/home/brief.js

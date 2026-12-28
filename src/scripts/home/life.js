@@ -27,3 +27,5 @@ Object.assign(ACT,{
  goalskip(){S.set.goal='all';save();paint()},
  t3tick(d){const o=t3d();o[d.k]=!o[d.k];save();paint()},
  walk(d){const m=+d.m||20;S.cardio.push({id:uid(),date:todayStr(),type:'walk',km:Math.round(m*.083*10)/10,min:m});save();paint();toast('<b>Walk logged</b><span>'+m+' min · '+cardioMin()+' min today</span>','move')}});
+const ADDON=[['fuel','Fuel','Food log, macros and water'],['mind','Mind','Mood, breathing and a journal']];
+const addonRows=()=>{const o=ADDON.filter(([p])=>!PK.includes(p));return o.length?`<div class="addons"><small>Optional add-ons</small>${o.map(([p,n,d])=>`<button class="addon p-${p}" data-a="poff" data-p="${p}"><span class="hic">${ico(PL[p].ic,20)}</span><span><b>Add ${n}</b><small>${d}</small></span>${ico('plus',16)}</button>`).join('')}</div>`:''};

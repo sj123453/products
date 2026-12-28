@@ -37,7 +37,7 @@ function mkEvents(set){const E=[];
 function freeAt(day,start,len){let t=start;S.events.filter(e=>e.day===day&&e.k!=='lift').sort((a,b)=>a.start-b.start).forEach(e=>{if(e.start<t+len&&e.start+e.dur>t)t=e.start+e.dur});return Math.min(t,22*60)}
 function syncLift(){S.events=S.events.filter(e=>e.k!=='lift');const at=S.lift.at||{},t0=mins(S.set.trainAt||'18:00');S.lift.week.forEach((k,d)=>{const T=k&&S.lift.tpl[k];if(!T)return;const len=Math.max(30,Math.ceil((T.ex.reduce((n,e)=>n+e.s,0)*3.4+6)/15)*15);S.events.push({id:'lift'+d,day:d,start:at[d]!=null?at[d]:freeAt(d,t0,len),dur:len,title:T.name,p:'move',k:'lift'})})}
 
-function defaults(sample=true){const d=dow(),today=new Date(),set={name:sample?'Alex':'You',kcal:2600,p:160,c:300,f:75,bed:'23:00',wake:'06:45',water:8,steps:8000,sync:true};
+function defaults(sample=true){const d=dow(),today=new Date(),set={name:sample?'Alex':'You',kcal:2600,p:160,c:300,f:75,bed:'23:00',wake:'06:45',water:8,steps:8000,sync:true,off:['fuel','mind']};
  const s={v:2,day:todayStr(),streak:sample?12:0,freezes:sample?2:0,frozen:false,railOn:false,railV2:1,skin:'light',sample,set,
   d:freshDay(sample),paid:{},
   lift:{unit:'kg',bw:78,tpl:TPL_DEF(),week:WEEK_DEF(),sessions:sample?seedSessions(today):[],active:null,body:sample?seedBody(today):[]},

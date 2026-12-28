@@ -20,3 +20,13 @@ details.acc[open]{padding-bottom:12px}details.acc[open]>summary{margin-bottom:6p
 .gcard{padding-top:14px;padding-bottom:12px}.gcard h2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:17px}.gcard h2 .lk{font-size:13px;font-weight:600}.gcard .chips.scroll{margin:0 -4px;padding:0 4px 2px}
 .t3f{gap:18px;padding-top:6px;border-top:0}.t3f .lk{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:650;color:var(--mut);background:none;border:0;cursor:pointer;padding:0}.t3f .lk.on{color:var(--cx,var(--move))}
 .dq{margin-bottom:10px}
+
+/* plan my week */
+.wbc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 16px}.wbc .hmid{display:grid;gap:2px}.wbc small{color:var(--mut);font-size:13px}
+.wbp{display:grid;gap:6px;margin:14px 0 8px}.wbr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--t1);color:var(--dim)}.wbr.on{background:color-mix(in srgb,var(--move) 12%,var(--card));color:var(--ink)}
+.wbr b{font-size:13px;letter-spacing:.04em}.wbr span{display:grid}.wbr i{font-style:normal;font-weight:700}.wbr small{font-size:12.5px;color:var(--mut)}
+
+/* optional add-ons on Home */
+.addons{display:grid;gap:8px;margin:10px 0 4px}.addons>small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.addon{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--line2);background:transparent;color:var(--ink);text-align:left;cursor:pointer;min-height:56px}
+.addon b{display:block;font-size:15px}.addon small{display:block;font-size:13px;color:var(--mut)}.addon .hic{color:var(--cx)}
