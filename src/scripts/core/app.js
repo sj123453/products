@@ -56,7 +56,7 @@ function mKids(a,b){const A=[...a.childNodes],B=[...b.childNodes];
   if(y.nodeName==='SELECT'&&x.selectedIndex!==y.selectedIndex)x.selectedIndex=y.selectedIndex}
  while(a.childNodes.length>B.length)a.removeChild(a.lastChild)}
 function morph(el,html){const t=document.createElement('template');t.innerHTML=html;mKids(el,t.content)}
-function paint(){if(ALIAS[rawRoute()]){location.replace('#/'+ALIAS[rawRoute()]);return}if(MALL.some(m=>!MORD.includes(m)&&MODES[m].tabs.some(t=>t[0]===route()))){location.replace('#/home');return}if(route()==='workout'&&S.lift.active){location.replace('#/session');return}const r=route(),fresh=r!==lastRoute,y=scrollY,m=base(r),cls='p-'+m;
+function paint(){if(ALIAS[rawRoute()]){location.replace('#/'+ALIAS[rawRoute()]);return}if(MALL.some(m=>!MORD.includes(m)&&MODES[m].tabs.some(t=>t[0]===route()))){location.replace('#/home');return}if(route()==='workout'&&S.lift.active){location.replace('#/session');return}autoFit();const r=route(),fresh=r!==lastRoute,y=scrollY,m=base(r),cls='p-'+m;
  if(lastRoute==='breathe'&&r!=='breathe')stopBreath();
  if(lastRoute==='focus'&&r!=='focus')stopFocus();
  const dir=fresh&&lastRoute?dirOf(lastRoute,r):0,wide=matchMedia('(min-width:1000px)').matches,sm=fresh&&lastRoute&&pillOf(lastRoute)===pillOf(r),an=!fresh?'':dir===0?'fade':wide?(sm?(dir>0?'dn':'up'):'fade'):(dir>0?'rt':'lf');

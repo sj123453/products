@@ -30,3 +30,6 @@ details.acc[open]{padding-bottom:12px}details.acc[open]>summary{margin-bottom:6p
 .addons{display:grid;gap:8px;margin:10px 0 4px}.addons>small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
 .addon{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--line2);background:transparent;color:var(--ink);text-align:left;cursor:pointer;min-height:56px}
 .addon b{display:block;font-size:15px}.addon small{display:block;font-size:13px;color:var(--mut)}.addon .hic{color:var(--cx)}
+
+/* auto re-plan notice: show the whole sentence */
+.rpn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;padding:14px 16px;align-items:start}.rpn .hmid{display:grid;gap:3px;min-width:0}.rpn small{display:block;white-space:normal;overflow:visible;text-overflow:clip;color:var(--mut);font-size:13.5px;line-height:1.45}.rpb{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}.rpb .btn{min-height:40px}
